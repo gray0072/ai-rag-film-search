@@ -134,6 +134,9 @@ All five milestones of the [roadmap](docs/plan/roadmap.md) are done: store witho
 sales assistant (M3), real integrations: Stripe test mode, TMDB, accounts (M4), production readiness: observability,
 resilience, containers (M5), and the documentation with its website (I21). The demo environment is prepared but has no
 public URL yet.
+Next is **M7, a discoverable store**: SEO with server-rendered pages on Next.js, a URL per language, structured data
+and sitemaps, then numbers from the search consoles ([ADR-0014](docs/adr/0014-nextjs-web-app-for-seo.md),
+[guide ch. 15](docs/guide/15-seo-and-server-rendering.md), I23–I27).
 Ideas for later (MCP server, rerankers, agent frameworks, a semantic cache) are the
 [stretch goals](docs/plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting).
 

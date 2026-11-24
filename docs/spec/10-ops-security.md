@@ -47,6 +47,7 @@ Never committed: `.env`, `appsettings.*.local.json`, user-secrets, keys of any k
 - [ ] SQL only through EF Core / parameterized queries (vector and FTS queries included).
 - [ ] Dependency scanning (Dependabot) and secret scanning on GitHub.
 - [ ] Prompt-injection cases in the adversarial evaluation set.
+- [ ] SEO (M7, [spec 11](11-seo.md)): JSON-LD escapes `<` (movie data is untrusted); server-rendered public pages never read, forward or set cookies; the revalidation endpoint of the web app needs `Web:RevalidateSecret`; indexing only where `Seo:AllowIndexing` is true (I23, I24).
 
 ## 5. CI/CD
 
@@ -59,11 +60,12 @@ Decided in [ADR-0012](../adr/0012-deployment-docker-compose-vps.md): one Linux h
 
 - Services: `postgres` (pgvector), `migrate` (the Worker image with the `migrate` command: applies pending migrations and exits), `api`, `worker`, `web` (Caddy: TLS, the static Vite build, reverse proxy of `/api`, `/fake-checkout`, `/health`, `/alive`), optional `dashboard` (standalone Aspire dashboard on the loopback interface).
 - Images: chiseled .NET 10 images (non-root, no shell, ICU for `ru` / `sv`); the web image is Caddy with the build.
+- From I23 ([ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)): `proxy` (image `filmsearch-proxy`: Caddy with the Caddyfile; TLS, `/api`, `/fake-checkout`, `/health`, `/alive` to the API, everything else to `web`) and `web` (image `filmsearch-web`: the standalone Next.js server on Node 24, port 3000, calls the API at `Web:ApiInternalUrl`, traces over OTLP). Settings `Seo:AllowIndexing` (true only on the public demo) and `Seo:PublicBaseUrl` ([spec 11 §8](11-seo.md#8-environments)).
 - Environment `Demo` (`appsettings.Demo.json`): production behavior, migrations not on startup, seed and embedding index on first start, chat and embeddings (Qwen3-Embedding-8B) on OpenRouter, LM Studio on the Docker host for local runs (`CHAT_PROFILE` / `EMBEDDING_PROFILE=local`), the fake payment gateway by default (refused only in `Production`), Stripe test mode as a setting, data protection keys in a volume (`DataProtection:KeysPath`), stricter rate limits and token budgets.
 - Spend: the OpenRouter key of the demo has a credit limit (hard cap); the service-wide daily token budget refuses assistant turns with `serviceBudgetExceeded` before the cap is reached.
 - Deploy and rollback: `deploy.sh <tag>` (dump, migrate, start, wait for health); rollback to an earlier tag with the same script, across a non-backward-compatible migration with `restore.sh <dump> <tag>`. Migrations must be expand / contract so that the previous version runs on the new schema.
 
 ---
 
-**Previous:** [09 — Evaluation](09-evaluation.md) ·
+**Previous:** [09 — Evaluation](09-evaluation.md) · **Next:** [11 — SEO](11-seo.md) ·
 **See also:** [Docs hub](../README.md) · [ADRs](../adr/README.md) · [Guide](../guide/README.md)

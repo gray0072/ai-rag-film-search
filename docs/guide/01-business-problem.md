@@ -70,10 +70,19 @@ project measures what drives those numbers and can be measured offline:
 | Does it invent movies? | Grounding violation rate | Same report: 2–4% |
 | Is it fast enough? | p50 / p95 latency of search and of a chat turn | Reports, [Aspire traces](13-observability-and-cost.md) |
 | What does it cost? | Tokens and USD per answer, per owner per day | [Ch. 13](13-observability-and-cost.md) |
+| Can people find the store from outside? | Pages indexed per language, impressions, clicks, crawler visits (after M7) | [Ch. 15](15-seo-and-server-rendering.md), [spec 11 §10](../spec/11-seo.md#10-measurement) |
 
 The starting point matters as much as the target. Keyword search, the classic store, scores **Recall@10 = 0.30** on the
 golden set; on plot descriptions it finds the expected movie in the top 3 in 9 of 36 cases. Every later chapter is
 measured against that baseline.
+
+## Customers who never reach the store
+
+Everything above assumes the customer is already in the store. Most people who want a movie start somewhere else: a
+search engine, or more and more an AI assistant. A store whose pages cannot be read by those machines gets only the
+visitors it pays for. That is the problem of milestone M7, and of [ch. 15](15-seo-and-server-rendering.md): pages
+rendered on the server in three languages, structured data with real prices, and the numbers from the search consoles
+(`FR-SEO-*`, [spec 11](../spec/11-seo.md)).
 
 ## What the AI parts must *not* break
 

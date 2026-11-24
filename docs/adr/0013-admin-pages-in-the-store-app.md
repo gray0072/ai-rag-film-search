@@ -35,3 +35,7 @@ the operator's, changed with a restart.
 - One API addition was needed: `GET /api/admin/ai/profiles` (profile names and models without endpoints or keys).
 - New admin endpoints should get a page in the same change, with en/ru/sv texts and a web test.
 - To reverse: delete `src/web/src/pages/admin`, `src/web/src/features/admin` and the `admin` route; the API is unchanged.
+
+---
+
+**Previous:** [ADR-0012](0012-deployment-docker-compose-vps.md) · **Next:** [ADR-0014](0014-nextjs-web-app-for-seo.md) · **See also:** [All ADRs](README.md) · [Docs hub](../README.md)

@@ -31,6 +31,7 @@ Spec 02 fixes React 19 + TypeScript + Vite, React Router, TanStack Query and i18
 npm; shadcn/ui (Radix base, `new-york` style, neutral colors) with Tailwind CSS v4; openapi-typescript + openapi-fetch + openapi-react-query; the OpenAPI document is generated on every API build and committed.
 
 ## Consequences
+- (2026-11-24) From I23 the app runs on Next.js instead of Vite + React Router ([ADR-0014](0014-nextjs-web-app-for-seo.md)). The choices of this ADR (npm, shadcn/ui + Tailwind, the OpenAPI client and the committed document) stay; the generated types are also used by server code.
 - An API change shows up as a diff in `src/web/openapi/v1.json` in the same PR; the frontend regenerates `src/api/schema.d.ts` with `npm run gen:api`. CI fails if either file is stale, so the contract cannot drift silently.
 - Build-time generation runs `Program.cs` up to `builder.Build()` in the `GetDocument.Insider` process. Code that needs configuration (the database) is skipped there (`BuildTimeOpenApi.IsGeneratingDocument`). New modules that read required configuration at registration time must do the same or defer validation.
 - New UI components are added with `npx shadcn add <component>` and reviewed like our own code. shadcn uses its `cn` package (class merging) instead of a local `clsx` + `tailwind-merge` helper.

@@ -26,6 +26,8 @@ What an AI engineer does: builds products on top of foundation models. That mean
 | 16 | Shipping | I20 | Configuration and secrets per environment, hosted model limits, demo deployment. |
 | 17 | Model Context Protocol | S01 | Exposing your system as tools for other agents. |
 | 18 | Python ecosystem (light) | S05 | Reading and running notebooks, basic numpy / pandas / sklearn for analysis. Most AI material uses Python. |
+| 19 | Web rendering and SEO | I23, I24, I25 | CSR vs SSR vs SSG vs cached SSR with revalidation; the server/client component boundary; how crawlers (and AI crawlers that run no JavaScript) read a page; locale URLs and `hreflang`; structured data; Core Web Vitals; lab vs field metrics. |
+| 20 | AI-generated content with human review | I27 | Using your own retrieval to create pages, grounded generation of marketing text, review as a guardrail against scaled low-quality content, evaluating a content pipeline. |
 
 ## Habits to build in every AI iteration
 

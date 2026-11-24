@@ -21,6 +21,7 @@ Template: [0000-template.md](0000-template.md).
 | [0011](0011-ai-resilience-and-fallback.md) | AI resilience: a pipeline per profile, a fallback chat profile, keyword search without embeddings | Accepted |
 | [0012](0012-deployment-docker-compose-vps.md) | Deployment: Docker Compose on one host, Caddy in front, images from CI, migrations by the Worker | Accepted |
 | [0013](0013-admin-pages-in-the-store-app.md) | Admin pages in the store web app, over the admin API | Accepted |
+| [0014](0014-nextjs-web-app-for-seo.md) | Web app on Next.js: server-rendered public pages for SEO, a client app for the rest | Accepted |
 
 ---
 

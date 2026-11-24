@@ -149,6 +149,9 @@ dashboard or alerting yet. How to read a single turn: [observability runbook](..
 
 ## Known limitations and open follow-ups
 
+- **Not findable from outside yet.** The web app is a single-page app: search engines and AI assistants see almost
+  empty pages in English only. Planned as milestone M7 (SEO: [guide ch. 15](../guide/15-seo-and-server-rendering.md),
+  [roadmap](../plan/roadmap.md#milestones)); its numbers need the public demo.
 - **No public demo yet.** Everything up to a server is built and was run production-like locally; renting the server was
   postponed ([journal M5](../journal/m5-production-ready.md)).
 - **Assistant weak spots** ([I14](../../evals/reports/2026-11-18_I14_assistant-evaluation.md#follow-ups)): Gemma cannot

@@ -135,6 +135,6 @@ from the catalog and never moves money on its own, numbers for every decision, a
 
 ---
 
-**Previous:** [13. Observability and cost](13-observability-and-cost.md) · **Back to:** [Guide contents](README.md) ·
+**Previous:** [13. Observability and cost](13-observability-and-cost.md) · **Next:** [15. Being found: SEO and server rendering](15-seo-and-server-rendering.md) · **Back to:** [Guide contents](README.md) ·
 **See also:** [ADR-0011](../adr/0011-ai-resilience-and-fallback.md) · [ADR-0012](../adr/0012-deployment-docker-compose-vps.md) ·
 [Deploy runbook](../../deploy/README.md) · [Journal: M5](../journal/m5-production-ready.md)

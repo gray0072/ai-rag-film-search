@@ -16,6 +16,7 @@ Status values: `todo`, `in progress`, `done`, `skipped`. **This table is the sin
 | **M4 Real integrations** | Stripe test mode, TMDB sync + Worker, authentication | I15–I17 |
 | **M5 Production ready** | Observability and cost, resilience and caching, deployment | I18–I20 |
 | **M6 Showcase** | README, textbook, build journal, role handbook, documentation website, admin pages | I21, I22 |
+| **M7 Discoverable store** | SEO: Next.js with server-rendered public pages, locale URLs, structured data, sitemaps, measured in search consoles ([spec 11](../spec/11-seo.md), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)) | I23–I27 |
 
 ## Iterations
 
@@ -44,6 +45,11 @@ Status values: `todo`, `in progress`, `done`, `skipped`. **This table is the sin
 | I20 | [Containers and deployment](iterations/I20-deployment.md) | I15, I17 | 8 | 1–2 | done |
 | I21 | [Documentation and project showcase](iterations/I21-documentation.md) | I20 | 9 | 3–4 | done |
 | I22 | [Admin UI and I21 follow-ups](iterations/I22-admin-ui.md) | I21 | 10 | 1 | done |
+| I23 | [Next.js web app: server-rendered public pages, locale URLs](iterations/I23-nextjs-web-app.md) | I22 | 11 | 2–3 | todo |
+| I24 | [SEO: slugs, metadata, structured data, sitemaps, genre pages, revalidation](iterations/I24-seo-features.md) | I23 | 12 | 2 | todo |
+| I25 | [SEO launch and measurement](iterations/I25-seo-launch-measurement.md) | I24, public demo | 13 | 1 + 3 checkpoints over 8 weeks | todo |
+| I26 | [Person pages](iterations/I26-people-pages.md) (later) | I24 | 13 | 1 | todo |
+| I27 | [AI-assisted collections](iterations/I27-ai-collections.md) (later) | I24, I08, I22 | 13 | 2 | todo |
 
 IDs are stable and do not follow the execution order. Order is defined by **waves**.
 
@@ -84,9 +90,16 @@ flowchart TD
     I17 --> I20
     I20 --> I21[I21 Docs + showcase]
     I21 --> I22[I22 Admin UI]
+    I22 --> I23[I23 Next.js web app]
+    I23 --> I24[I24 SEO features]
+    I24 --> I25[I25 SEO launch + metrics]
+    PUB([public demo<br/>owner's step]) -.-> I25
+    I24 --> I26[I26 Person pages]
+    I24 --> I27[I27 AI collections]
+    I08 --> I27
 
     classDef ai fill:#e8f0fe,stroke:#3367d6;
-    class I05,I06,I07,I08,I11,I12,I14,I18 ai;
+    class I05,I06,I07,I08,I11,I12,I14,I18,I27 ai;
 ```
 
 Blue = AI-focused iterations.
@@ -106,6 +119,9 @@ Blue = AI-focused iterations.
 | 8 | **I19 ‖ I20** | |
 | 9 | I21 | Documentation only. |
 | 10 | I22 | Admin pages, search defaults setting, image labels (I21 follow-ups). |
+| 11 | I23 | Alone: the move to Next.js touches every page of the web app. |
+| 12 | I24 | Alone: slugs change every movie link. |
+| 13 | **I25 ‖ I26 ‖ I27** | I25 is mostly waiting for search engines (checkpoints at weeks 2, 4, 8) and needs the public demo; I26 and I27 fill the weeks. I26 and I27 both add catalog migrations. |
 
 Shortest path to a working AI assistant: I01 → I03 + I05 → I06 → I04 → I07 → I11 → I12 (+ I09 for checkout, I02/I10/I13 for UI).
 

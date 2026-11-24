@@ -52,13 +52,14 @@ flowchart LR
 | A user complains about an answer. How do I see what happened? | [Observability runbook](runbooks/observability.md) |
 | How do I deploy or roll back? | [Handbook: operator](handbook/operator.md), [deploy runbook](../deploy/README.md) |
 | Which problems came up while building it? | [Journal: problems and solutions](journal/README.md#problems-and-solutions) |
-| What is planned next? | [Roadmap: stretch goals](plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting) |
+| How will people find the store from Google or an AI assistant, and why Next.js? | [Guide ch. 15: being found](guide/15-seo-and-server-rendering.md), [ADR-0014](adr/0014-nextjs-web-app-for-seo.md), [spec 11 SEO](spec/11-seo.md) |
+| What is planned next? | [Roadmap: M7 Discoverable store](plan/roadmap.md#milestones) (SEO, I23–I27), [stretch goals](plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting) |
 
 ## Reference
 
 | Document | What it is |
 |---|---|
-| [Spec](spec/00-overview.md) | The source of truth for behavior: requirements, architecture, domain, API, search, assistant, payments, ingestion, evaluation, ops |
+| [Spec](spec/00-overview.md) | The source of truth for behavior: requirements, architecture, domain, API, search, assistant, payments, ingestion, evaluation, ops, SEO |
 | [ADRs](adr/README.md) | Architecture decisions with alternatives and consequences |
 | [Roadmap](plan/roadmap.md) and [iteration plans](plan/iterations/) | The plan: milestones, iterations, dependencies, tasks, acceptance criteria, results |
 | [Runbooks](runbooks/observability.md) and [deploy runbook](../deploy/README.md) | Step-by-step operations |

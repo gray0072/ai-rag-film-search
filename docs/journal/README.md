@@ -56,6 +56,8 @@ timeline
 | M6 | [I21 Documentation](../plan/iterations/I21-documentation.md) | 3–4 | S24–S27 | Writing against the code found stale facts in specs and runbooks; reference pages got navigation too |
 | | [I22 Admin UI](../plan/iterations/I22-admin-ui.md) | — (unplanned) | S28 | Follow-ups of I21: admin pages instead of `curl`, search defaults as a setting, image labels |
 
+M7 (SEO: Next.js, server-rendered pages, search console numbers; [roadmap](../plan/roadmap.md#milestones), I23–I27) is planned; its rows are added here as its iterations finish.
+
 Every iteration of M1–M5 took one session (I20 had a short follow-up), at the low end of the estimate; I21, documentation only, took the planned four. The estimate assumed a person; the agents
 wrote, tested and documented an iteration in a few hours. The time went into decisions, reviews and manual checks.
 

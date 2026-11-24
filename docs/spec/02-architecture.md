@@ -13,9 +13,10 @@ Why not microservices: for a single developer they add cost without new learning
 ```mermaid
 flowchart LR
     subgraph Client
-        WEB[React SPA<br/>Vite + TS]
+        BR[Browser]
     end
     subgraph Backend
+        WEB[FilmSearch web<br/>Next.js: server-rendered public pages,<br/>client components for the app]
         API[FilmSearch.Api<br/>ASP.NET Core]
         WRK[FilmSearch.Worker<br/>background jobs]
     end
@@ -30,7 +31,10 @@ flowchart LR
         STR[Stripe test mode]
         TMDB[TMDB API]
     end
-    WEB -- REST + SSE --> API
+    BR -- pages --> WEB
+    BR -- REST + SSE --> API
+    WEB -- REST, server side, anonymous --> API
+    WRK -. revalidate pages .-> WEB
     API --> PG
     WRK --> PG
     API -- chat, embeddings --> LMS
@@ -41,7 +45,9 @@ flowchart LR
     WRK -- import --> TMDB
 ```
 
-Local orchestration: **.NET Aspire AppHost** starts PostgreSQL (container with pgvector), the API, the Worker and the Vite dev server, and shows logs, traces and metrics in the Aspire dashboard. See [ADR-0005](../adr/0005-dotnet-aspire.md).
+Local orchestration: **.NET Aspire AppHost** starts PostgreSQL (container with pgvector), the API, the Worker and the web dev server (Vite until I23, Next.js from I23), and shows logs, traces and metrics in the Aspire dashboard. See [ADR-0005](../adr/0005-dotnet-aspire.md).
+
+**Web app (from I23, [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)):** a Next.js server. Public pages (catalog, movie, genre) are server components rendered from the API, cached and revalidated by tag; personal pages (search, cart, checkout, library, chat, sign-in, admin) are client components that call `/api` from the browser as before. Server rendering is anonymous (no cookies), reads data only through the API, and never calls rate-limited endpoints. Up to I22 the web app is a Vite SPA served as static files. Rules per route: [spec 11 §4](11-seo.md#4-rendering-and-caching-per-route).
 
 ## 3. Tech stack
 
@@ -57,10 +63,10 @@ Local orchestration: **.NET Aspire AppHost** starts PostgreSQL (container with p
 | Movie data | Seed JSON, then TMDB API | [ADR-0003](../adr/0003-movie-data-source-tmdb.md) |
 | Resilience | `Microsoft.Extensions.Http.Resilience` (Polly v8) | |
 | Observability | OpenTelemetry (ServiceDefaults), Aspire dashboard; Langfuse as an option | |
-| Frontend | React 19 + TypeScript + Vite, React Router, TanStack Query, i18next, shadcn/ui + Tailwind CSS v4 ([ADR-0007](../adr/0007-frontend-stack.md)) | API types generated from OpenAPI (openapi-typescript + openapi-fetch + openapi-react-query) |
+| Frontend | React 19 + TypeScript, TanStack Query, i18next, shadcn/ui + Tailwind CSS v4 ([ADR-0007](../adr/0007-frontend-stack.md)); Vite + React Router until I23, **Next.js (App Router, self-hosted)** from I23 ([ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)) | API types generated from OpenAPI (openapi-typescript + openapi-fetch + openapi-react-query), used in the browser and on the server |
 | Tests | xUnit, Shouldly, Testcontainers, Vitest + Testing Library, Playwright (smoke tests of a deployment, I20) | |
 | CI | GitHub Actions | |
-| Containers | Dockerfiles for Api, Worker, Web (Caddy); Docker Compose on one host | [ADR-0012](../adr/0012-deployment-docker-compose-vps.md) |
+| Containers | Dockerfiles for Api, Worker, Web (Caddy until I23; from I23 a Node image for Next.js and a Caddy proxy image); Docker Compose on one host | [ADR-0012](../adr/0012-deployment-docker-compose-vps.md), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md) |
 
 Exact package versions are fixed in iteration I01 and recorded in `Directory.Packages.props` (central package management).
 
@@ -82,7 +88,7 @@ Exact package versions are fixed in iteration I01 and recorded in `Directory.Pac
 │   ├── FilmSearch.Infrastructure/   # EF Core, migrations, Stripe, TMDB clients
 │   ├── FilmSearch.AI/               # providers, embeddings, search ranking, agent loop, prompts
 │   │   └── Prompts/                 # prompt templates as versioned files
-│   └── web/                         # React app (Vite)
+│   └── web/                         # React app (Vite; Next.js App Router from I23)
 ├── tests/
 │   ├── FilmSearch.UnitTests/
 │   └── FilmSearch.IntegrationTests/ # Testcontainers

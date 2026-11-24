@@ -23,6 +23,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, …) working in t
 | Background jobs, TMDB import | `src/FilmSearch.Worker`, `src/FilmSearch.Infrastructure/Ingestion` (from I16) |
 | Deployment: Dockerfiles, compose, Caddy, deploy scripts, runbook | [deploy/](deploy/README.md) (from I20) |
 | Documentation hub, guide, journal, handbook | [docs/README.md](docs/README.md) (I21) |
+| SEO: indexable pages, URLs per language, rendering per route, structured data (M7, Next.js from I23) | [docs/spec/11-seo.md](docs/spec/11-seo.md), [ADR-0014](docs/adr/0014-nextjs-web-app-for-seo.md) |
 | Documentation website (VitePress, GitHub Pages) and link checker | [tools/docs-site/](tools/docs-site/README.md) (I21) |
 
 ## Session workflow

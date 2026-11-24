@@ -27,6 +27,7 @@ flowchart LR
     P1[Part 1<br/>problem and shape<br/>ch. 1–3] --> P2[Part 2<br/>retrieval<br/>ch. 4–8]
     P2 --> P3[Part 3<br/>generation and agents<br/>ch. 9–10]
     P3 --> P4[Part 4<br/>prove it, keep it working<br/>ch. 11–14]
+    P4 --> P5[Part 5<br/>be found<br/>ch. 15]
     P2 -. measured by .-> E[ch. 11 evaluation]
     P3 -. measured by .-> E
 ```
@@ -65,6 +66,11 @@ is needed. The examples are in C# and SQL, but the ideas carry over to any stack
 13. **[Observability and cost.](13-observability-and-cost.md)** GenAI traces, token and cost accounting, feedback, Langfuse. *(I18)*
 14. **[Resilience and shipping.](14-resilience-and-shipping.md)** Retries, circuit breakers, fallback models, degraded modes, caching, containers,
     spending limits. *(I19, I20)*
+
+### Part 5. Being found
+15. **[SEO and server rendering.](15-seo-and-server-rendering.md)** Why a store needs organic search and AI answer
+    engines, how crawlers read pages, rendering strategies, locale URLs, structured data; Next.js and what it changes.
+    *(M7: I23–I27, ADR-0014, spec 11; planned, evidence after I25)*
 
 ### Advanced
 Deep dives for after the core chapters ([overview](advanced/README.md)):

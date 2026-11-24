@@ -66,6 +66,25 @@ IDs are referenced from iteration plans and tests. `FR` = functional, `NFR` = no
 | FR-USR-2 | After auth: register / log in with email and password (ASP.NET Core Identity). The anonymous cart is merged into the account on login. |
 | FR-USR-3 | Admin role for admin endpoints (ingestion, reindex) and the admin pages of the web app (I22). |
 
+### SEO (SEO)
+Planned for milestone M7 (I23–I27). Details and the exact rules: [spec 11](11-seo.md); decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
+
+| ID | Requirement |
+|---|---|
+| FR-SEO-1 | Public pages (catalog, movie, genre; later person and collection) are rendered on the server: the HTML response contains the main content (title, overview, prices, links) without JavaScript. (I23) |
+| FR-SEO-2 | Every locale has its own URL: English at the root, `/ru/…`, `/sv/…`, with `hreflang` alternates and `x-default`. No automatic redirect by browser language. (I23 routing, I24 alternates) |
+| FR-SEO-3 | Movie URLs use a stable slug from the English title and year; old id URLs redirect permanently (308). (I24) |
+| FR-SEO-4 | Every indexable page has a unique localized title, meta description, canonical URL, Open Graph and Twitter card. (I24) |
+| FR-SEO-5 | Movie pages carry JSON-LD `Movie` with one `Offer` per active offer (prices from the DB) and a `BreadcrumbList`; no third-party ratings as `aggregateRating`. (I24) |
+| FR-SEO-6 | Genre landing pages `/genres/{slug}` with a localized intro; a catalog filtered by exactly one genre has its canonical there. (I24) |
+| FR-SEO-7 | Search results, catalog filter and sort combinations, cart, checkout, library, chat, sign-in and admin pages are `noindex`; private areas are disallowed in `robots.txt`. (I23, I24) |
+| FR-SEO-8 | A sitemap index lists movies, genres and static pages with all locales as alternates and `lastmod` from the data. (I24) |
+| FR-SEO-9 | Unknown pages answer HTTP 404; API errors give 503 and are not cached. (I23, I24) |
+| FR-SEO-10 | A data change (TMDB import, seed, reindex) appears on public pages without a deploy: on-demand revalidation by the Worker, and pages at most 1 hour old. (I24) |
+| FR-SEO-11 | Indexing is off unless the environment enables it (`Seo:AllowIndexing`): otherwise `robots.txt` disallows everything and every response has `X-Robots-Tag: noindex`. (I23) |
+| FR-SEO-12 | Person pages `/people/{slug}` with the filmography; indexed when the person has at least 2 movies. (I26, later) |
+| FR-SEO-13 | Collections `/collections/{slug}`: drafted from a theme by hybrid search and the chat model, reviewed and published by an admin. (I27, later) |
+
 ## Non-functional requirements
 
 | ID | Requirement |
@@ -81,6 +100,7 @@ IDs are referenced from iteration plans and tests. `FR` = functional, `NFR` = no
 | NFR-9 Quality gate | CI: build, lint, unit and integration tests. Changes to AI behavior (prompts, models, search parameters) come with an evaluation report. |
 | NFR-10 i18n | All UI strings in resource files (`en`, `ru`, `sv`). No hard-coded user-facing text. |
 | NFR-11 Accessibility | Keyboard navigation, alt texts, sufficient contrast (basic level). |
+| NFR-12 Web performance and SEO quality (M7) | Core Web Vitals "good" at p75 (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms); Lighthouse mobile SEO ≥ 95 and performance ≥ 90 on catalog, movie and genre pages (lab, I24); field data reported in I25. |
 
 ---
 

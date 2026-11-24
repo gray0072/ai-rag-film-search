@@ -24,6 +24,8 @@ Rate limits (I19, spec 10 §4): `POST /api/search` 60 per minute per client IP; 
 | GET | `/api/movies/{id}` | Movie details: localized texts, genres, keywords, `directors`, `writers`, `cast` (top 10), active offers. 404 Problem Details for an unknown id. |
 | GET | `/api/movies/{id}/similar` | Similar movies (from I06): nearest neighbours of the movie's vector of the active embedding model, best first, without the movie itself. Query: `limit` (1–50, default 10). Response `[{ movie: MovieSummary, score }]` (`score` = cosine similarity). Empty while the movie has no vector; 404 for an unknown id. |
 | GET | `/api/genres` | Genres `{ id, slug, name }` with localized names, sorted by name. |
+| GET | `/api/movies/by-slug/{slug}` | I24, planned ([spec 11](11-seo.md)): the movie details of `/api/movies/{id}` found by slug; 404 for an unknown slug. From I24 `MovieSummary` and the details carry `slug`. |
+| GET | `/api/catalog/sitemap` | I24, planned: data for the web app's sitemaps. Query `page`, `pageSize` (≤ 10 000). Response `{ movies: [{ slug, updatedAt }], genres: [slug], page, pageSize, total }`; only movies with an active offer. Later also people (I26) and published collections (I27). |
 
 Locale: from `Accept-Language` (`en`, `ru`, `sv`; `sv-SE` → `sv`; anything else → `en`), echoed in `Content-Language`. Missing texts fall back to English per field. JSON enums are camelCase strings (`buy`, `rent`). Posters are TMDB paths (`posterPath`); the UI builds the image URL.
 
