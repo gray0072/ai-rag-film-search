@@ -2,7 +2,7 @@
 // docs/images/screenshots. It drives a running app (the AppHost's web URL or the local Docker stack) with a chat model
 // and an embedding model available, and buys a movie through the fake payment page.
 //
-//   BASE_URL=http://localhost:5173 npm run docs:screenshots [-- name…]
+//   BASE_URL=http://localhost:<web port> npm run docs:screenshots [-- name…]
 //
 // BASE_URL is the web URL from the Aspire dashboard (default https://localhost, the Docker stack). With
 // ASPIRE_LOGIN_URL (printed by the AppHost) it also captures the trace of an assistant turn. Names limit which files
@@ -115,14 +115,15 @@ await shot(page, "library");
 
 // Multilingual search: a Russian query with a negation, in the Russian UI.
 const ru = await newPage("ru-RU");
+// The UI language comes from the URL (I23, spec 11 §3), not from the browser.
 await ru.goto(
-    `/search?q=${encodeURIComponent("фильм про путешествие во времени, но без боевиков")}`,
+    `/ru/search?q=${encodeURIComponent("фильм про путешествие во времени, но без боевиков")}`,
 );
 await ru.getByRole("article").first().waitFor({ timeout: 60_000 });
 await shot(ru, "search-ru");
 
 const sv = await newPage("sv-SE");
-await sv.goto("/chat");
+await sv.goto("/sv/chat");
 await sv.getByRole("textbox").last().fill("Jag vill se en mysig film om Stockholm, gärna svensk.");
 await sv.keyboard.press("Enter");
 await sv

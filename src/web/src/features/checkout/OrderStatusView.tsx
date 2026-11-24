@@ -1,18 +1,18 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link } from "@/lib/router";
 import type { OrderView } from "@/api/types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { commerceErrorMessage } from "@/features/cart/commerceErrors";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { formatMoney } from "@/lib/format";
 import { payOrder } from "./checkout";
 
 /** The lines and total of an order. */
 export function OrderSummary({ order }: { order: OrderView }) {
   const { t } = useTranslation();
-  const language = currentLanguage();
+  const language = useLocale();
 
   return (
     <div className="rounded-md border">

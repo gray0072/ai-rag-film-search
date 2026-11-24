@@ -1,10 +1,12 @@
 # Demo environment: deploy and operate
 
-The demo runs on one Linux host with Docker Compose ([ADR-0012](../docs/adr/0012-deployment-docker-compose-vps.md)):
+The demo runs on one Linux host with Docker Compose ([ADR-0012](../docs/adr/0012-deployment-docker-compose-vps.md); the
+Next.js web server since I23, [ADR-0014](../docs/adr/0014-nextjs-web-app-for-seo.md)):
 
 ```text
-browser ──HTTPS──> web (Caddy: TLS, static app, reverse proxy) ──/api, /fake-checkout, /health──> api ──> postgres
-                                                                                      worker ──┘    │
+browser ──HTTPS──> proxy (Caddy: TLS, reverse proxy) ──/api, /fake-checkout, /health──> api ──> postgres
+                        │                                                     ▲        worker ──┘    │
+                        └──everything else──> web (Next.js :3000) ──catalog───┘                       │
                                         api, worker ──chat and embeddings──> OpenRouter               │
                                                         (local runs: LM Studio on the host)          │
                                         migrate (Worker image, `migrate`): run once per deploy ──────┘
@@ -15,11 +17,11 @@ browser ──HTTPS──> web (Caddy: TLS, static app, reverse proxy) ──/ap
 | [compose.yaml](compose.yaml) | The services, volumes and configuration (environment `Demo`, settings in `src/FilmSearch.Api/appsettings.Demo.json`) |
 | [compose.build.yaml](compose.build.yaml) | Builds the images from source instead of pulling them (local runs, the release workflow) |
 | [.env.example](.env.example) | Every setting of a server: copy to `.env` |
-| [Caddyfile](Caddyfile) | HTTPS, security headers, caching, SPA routes, proxy to the API |
-| [docker/](docker/) | Dockerfiles: `dotnet.Dockerfile` (targets `api`, `worker`), `web.Dockerfile` |
+| [Caddyfile](Caddyfile) | HTTPS, security headers, compression, proxy to the API and to the web server |
+| [docker/](docker/) | Dockerfiles: `dotnet.Dockerfile` (targets `api`, `worker`), `web.Dockerfile` (Next.js standalone server), `proxy.Dockerfile` (Caddy with the Caddyfile) |
 | [deploy.sh](deploy.sh), [backup.sh](backup.sh), [restore.sh](restore.sh) | Deploy / roll back, dump the database, restore a dump |
 
-Images: `ghcr.io/<owner>/filmsearch-api`, `-worker`, `-web`, tagged with the release tag (`v0.20.0`) by the
+Images: `ghcr.io/<owner>/filmsearch-api`, `-worker`, `-web`, `-proxy`, tagged with the release tag (`v0.20.0`) by the
 [release workflow](../.github/workflows/release.yml).
 
 ## Run it locally (production-like)
@@ -73,8 +75,8 @@ tests against `DEMO_URL`. By hand on the server: `./deploy.sh v0.20.0`.
 
 `deploy.sh`: pull → start PostgreSQL → `backup.sh` (dump to `backups/`, the last 10 are kept) → migrations
 (`docker compose run --rm migrate`) → start the new containers → wait for `Healthy` → write the tag to `.env` and a line
-to `deploy-history.log`. While the API restarts Caddy holds requests for up to 30 s, so a deploy has a few seconds of
-slow requests, not errors.
+to `deploy-history.log`. While the API or the web server restarts Caddy holds requests for up to 30 s, so a deploy has a
+few seconds of slow requests, not errors.
 
 **Migrations** run while the old version still serves requests and the previous version must keep working on the new
 schema, so that a rollback needs no restore: add columns and tables first (expand), stop using and drop them in a later
@@ -95,13 +97,14 @@ release (contract). A migration that cannot be written like that needs a restore
 
 | Task | Command (in the deploy folder) |
 |---|---|
-| Status, logs | `docker compose ps`, `docker compose logs -f api worker` |
+| Status, logs | `docker compose ps`, `docker compose logs -f api worker web` (Caddy: `docker compose logs proxy`) |
 | Restart one service | `docker compose restart worker` |
 | Backup now | `./backup.sh` (copy `backups/` off the server too) |
-| Traces, metrics, logs | `COMPOSE_PROFILES=dashboard` and `OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18889` in `.env`, `docker compose up -d`; then `ssh -L 18888:127.0.0.1:18888 <host>` and http://localhost:18888 (the login token is in `docker compose logs dashboard`) |
+| Traces, metrics, logs | `COMPOSE_PROFILES=dashboard`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18889` and `WEB_OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18890` in `.env`, `docker compose up -d`; then `ssh -L 18888:127.0.0.1:18888 <host>` and http://localhost:18888 (the login token is in `docker compose logs dashboard`) |
 | Switch the embedding model | Change the `openrouter` embedding profile (or `EMBEDDING_PROFILE`), `docker compose up -d`. The API queues a reindex with the new model on startup (Qwen3-Embedding-8B, 1024 dimensions: less than $0.01 for the catalog); until it ends, semantic results cover the movies embedded so far. The vectors of the old model stay, so switching back needs no reindex |
+| Search engines | `SEO_ALLOW_INDEXING=true` in `.env` only on the public demo, then `docker compose up -d web`; otherwise `robots.txt` disallows everything and every page says `X-Robots-Tag: noindex` |
 | Free disk | `docker image prune -a` (keeps the images of running containers) |
-| Find what the project left | `docker ps -a --filter name=filmsearch`, `docker images --filter label=project=filmsearch` (the api, worker and web images carry `LABEL project=filmsearch`) |
+| Find what the project left | `docker ps -a --filter name=filmsearch`, `docker images --filter label=project=filmsearch` (the api, worker, web and proxy images carry `LABEL project=filmsearch`) |
 
 Secrets live only in `.env` on the server and in the GitHub environment; nothing secret is in the images
 (`.dockerignore` excludes `.env`, user secrets are not used in containers).

@@ -1,0 +1,80 @@
+// @vitest-environment node
+import { NextRequest } from "next/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { proxy } from "./proxy";
+
+function request(path: string, cookie?: string) {
+  return new NextRequest(new URL(path, "https://filmsearch.example"), {
+    headers: cookie ? { cookie } : {},
+  });
+}
+
+/** The internal URL of a rewrite (Next.js passes it on in a header). */
+function rewrittenTo(response: Response) {
+  const target = response.headers.get("x-middleware-rewrite");
+  return target ? new URL(target).pathname + new URL(target).search : undefined;
+}
+
+describe("proxy (spec 11 §3)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("serves URLs without a prefix from the en segment", () => {
+    expect(rewrittenTo(proxy(request("/")))).toBe("/en");
+    expect(rewrittenTo(proxy(request("/movies/42?x=1")))).toBe("/en/movies/42?x=1");
+  });
+
+  it("redirects /en URLs permanently to the URL without the prefix", () => {
+    const response = proxy(request("/en/movies/42?page=2"));
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe("https://filmsearch.example/movies/42?page=2");
+    expect(proxy(request("/en")).headers.get("location")).toBe("https://filmsearch.example/");
+  });
+
+  it("passes Russian and Swedish URLs through", () => {
+    const response = proxy(request("/ru/movies/42"));
+    expect(response.status).toBe(200);
+    expect(rewrittenTo(response)).toBeUndefined();
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("sends an unknown prefix to a route that does not exist (404)", () => {
+    expect(rewrittenTo(proxy(request("/de/movies/42")))).toBe("/en/de/movies/42");
+  });
+
+  it("redirects / and the payment return pages by the language cookie only", () => {
+    const home = proxy(request("/", "filmsearch-locale=sv"));
+    expect(home.status).toBe(307);
+    expect(home.headers.get("location")).toBe("https://filmsearch.example/sv");
+
+    const success = proxy(request("/checkout/success?orderId=1", "filmsearch-locale=ru"));
+    expect(success.headers.get("location")).toBe(
+      "https://filmsearch.example/ru/checkout/success?orderId=1",
+    );
+
+    // Other pages keep their URL's language; English and unknown cookie values change nothing.
+    expect(rewrittenTo(proxy(request("/movies/42", "filmsearch-locale=ru")))).toBe("/en/movies/42");
+    expect(rewrittenTo(proxy(request("/", "filmsearch-locale=en")))).toBe("/en");
+    expect(rewrittenTo(proxy(request("/", "filmsearch-locale=xx")))).toBe("/en");
+  });
+
+  it("never redirects by the browser language", () => {
+    const response = proxy(
+      new NextRequest("https://filmsearch.example/", { headers: { "accept-language": "ru-RU" } }),
+    );
+    expect(rewrittenTo(response)).toBe("/en");
+  });
+
+  it("leaves robots.txt at the root", () => {
+    expect(rewrittenTo(proxy(request("/robots.txt")))).toBeUndefined();
+  });
+
+  it("marks every response noindex unless indexing is allowed (spec 11 §8)", () => {
+    expect(proxy(request("/")).headers.get("x-robots-tag")).toBe("noindex");
+    expect(proxy(request("/en/cart")).headers.get("x-robots-tag")).toBe("noindex");
+
+    vi.stubEnv("SEO_ALLOW_INDEXING", "true");
+    expect(proxy(request("/")).headers.get("x-robots-tag")).toBeNull();
+  });
+});

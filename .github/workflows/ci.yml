@@ -47,9 +47,9 @@ jobs:
         run: dotnet test --no-build --configuration Release
 
   web:
-    name: Web lint, typecheck, tests and build
+    name: Web lint, typecheck, tests, build and server rendering tests
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: src/web
@@ -85,3 +85,17 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # I23: the production build with `next start` against the stub API (e2e/stub-api): pages rendered on the server,
+      # URLs per language, status codes and the indexing guard.
+      - name: Server rendering tests (Playwright)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e:ssr
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-ssr
+          path: src/web/playwright-report
+          retention-days: 7

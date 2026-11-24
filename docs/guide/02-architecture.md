@@ -47,7 +47,7 @@ flowchart LR
 | AI | [`FilmSearch.AI`](../../src/FilmSearch.AI/) | Providers, embeddings, query understanding, agent loop, prompts. Business code sees only `IChatClient` and `IEmbeddingGenerator` |
 | Data and integrations | [`FilmSearch.Infrastructure`](../../src/FilmSearch.Infrastructure/) | EF Core, SQL for search, Stripe, TMDB, the job queue |
 | Hosts | [`FilmSearch.Api`](../../src/FilmSearch.Api/), [`FilmSearch.Worker`](../../src/FilmSearch.Worker/) | Endpoints and background jobs; each module registers itself (`AddXxxModule()`) |
-| Local orchestration | [`FilmSearch.AppHost`](../../src/FilmSearch.AppHost/AppHost.cs) | .NET Aspire starts PostgreSQL, the API, the Worker and Vite, and shows traces |
+| Local orchestration | [`FilmSearch.AppHost`](../../src/FilmSearch.AppHost/AppHost.cs) | .NET Aspire starts PostgreSQL, the API, the Worker and the Next.js web app, and shows traces |
 
 Full layout: [spec 02 §4](../spec/02-architecture.md#4-solution-layout-target).
 

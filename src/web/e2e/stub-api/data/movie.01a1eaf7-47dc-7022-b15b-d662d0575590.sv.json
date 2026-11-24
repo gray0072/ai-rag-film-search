@@ -1,0 +1,95 @@
+{
+  "id": "01a1eaf7-47dc-7022-b15b-d662d0575590",
+  "tmdbId": 1263337,
+  "imdbId": "tt7526136",
+  "title": "Heart of the Beast",
+  "originalTitle": "Heart of the Beast",
+  "originalLanguage": "en",
+  "releaseDate": "2026-09-19",
+  "year": 2026,
+  "runtimeMinutes": 101,
+  "overview": "Efter en omskakande flygolycka blir specialförbands-officeren James Belmont och hans militära tjänstehund, Odin, strandsatta djupt inne i Alaskas vildmark. För att överleva tvingas de tillsammans in i en brutal kamp mot naturens krafter.",
+  "tagline": "För att överleva måste de hålla ihop.",
+  "posterPath": "/6sYemVUn79UPKz1ZsSG6kPU4RVy.jpg",
+  "backdropPath": "/yE766yhgg98tKwTKd8CyNvAtmn6.jpg",
+  "voteAverage": 7.7,
+  "voteCount": 938,
+  "keywords": [
+    "alaska",
+    "dog",
+    "special forces",
+    "military",
+    "american wilderness",
+    "man vs nature",
+    "plane crash",
+    "survival thriller",
+    "extreme conditions"
+  ],
+  "genres": [
+    {
+      "id": 12,
+      "slug": "adventure",
+      "name": "Äventyr"
+    },
+    {
+      "id": 53,
+      "slug": "thriller",
+      "name": "Thriller"
+    }
+  ],
+  "directors": [
+    {
+      "id": "01a1eaf7-3ad6-7ce0-ab17-5b5cf7fa6de6",
+      "name": "David Ayer"
+    }
+  ],
+  "writers": [
+    {
+      "id": "01a1eaf7-480a-72e2-918d-793edd1748c1",
+      "name": "Cameron Alexander"
+    }
+  ],
+  "cast": [
+    {
+      "id": "01a1eaf7-3515-7567-b374-13c27587dfdb",
+      "name": "Brad Pitt",
+      "character": "James Belmont"
+    },
+    {
+      "id": "01a1eaf7-3873-785e-84b0-30b513152519",
+      "name": "J.K. Simmons",
+      "character": "Watkins"
+    },
+    {
+      "id": "01a1eaf7-480a-7659-a1aa-609d1d520659",
+      "name": "Anna Lambe",
+      "character": "Amber"
+    },
+    {
+      "id": "01a1eaf7-480a-7442-b9e0-dc1e23ef5680",
+      "name": "Justin Melnick",
+      "character": "Military Soldier"
+    },
+    {
+      "id": "01a1eaf7-480a-74bb-b55f-577533877810",
+      "name": "Shaun DeZern",
+      "character": "Military Soldier"
+    }
+  ],
+  "offers": [
+    {
+      "id": "01a1eaf7-47dc-7e29-8abc-8d57b9d8de96",
+      "type": "buy",
+      "priceMinor": 1499,
+      "currency": "USD",
+      "rentalHours": null
+    },
+    {
+      "id": "01a1eaf7-47dc-70f8-84d1-282d8f81a09c",
+      "type": "rent",
+      "priceMinor": 499,
+      "currency": "USD",
+      "rentalHours": 48
+    }
+  ]
+}

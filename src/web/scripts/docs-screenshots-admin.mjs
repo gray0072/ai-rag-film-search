@@ -2,7 +2,7 @@
 // It signs in as the admin of a running app, queues a stale-only reindex (so the job list has a fresh job) and asks
 // the active chat profile one question, so it needs the chat and embedding models of the active profiles.
 //
-//   BASE_URL=https://localhost:5173 ADMIN_EMAIL=admin@filmsearch.local ADMIN_PASSWORD=… npm run docs:screenshots:admin
+//   BASE_URL=http://localhost:<web port> ADMIN_EMAIL=admin@filmsearch.local ADMIN_PASSWORD=… npm run docs:screenshots:admin
 //
 // ADMIN_PASSWORD is Auth:Admin:Password (API user secrets locally, ADMIN_PASSWORD in deploy/.env). Names limit which
 // files are written (e.g. `-- admin-jobs`).

@@ -4,8 +4,11 @@ export type SupportedLanguage = (typeof supportedLanguages)[number];
 
 export const defaultLanguage: SupportedLanguage = "en";
 
-/** localStorage key for the language the user picked. */
-export const languageStorageKey = "filmsearch.language";
+/**
+ * Cookie with the language the visitor picked in the switcher (spec 11 §3). Only `/` and the payment return pages
+ * redirect by it; every other URL carries its language in the path.
+ */
+export const languageCookie = "filmsearch-locale";
 
 /**
  * Language names in the language itself (endonyms). They are the same in every UI locale on purpose,

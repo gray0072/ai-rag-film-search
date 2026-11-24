@@ -81,6 +81,7 @@ Rules:
 | [S27](sessions/2026-11-19_S27_docs-site.md) | 2026-11-19 | I21 | Documentation website (VitePress, GitHub Pages), link checker |
 | [S28](sessions/2026-11-19_S28_admin-ui.md) | 2026-11-19 | I22 | Admin UI, search defaults setting, image labels |
 | [S29](sessions/2026-11-24_S29_seo-options.md) | 2026-11-24 | M7 planning | SEO: pages, rendering options, Next.js decision (ADR-0014), spec 11, plans I23–I27 |
+| [S30](sessions/2026-11-24_S30_nextjs-web-app.md) | 2026-11-24 | I23 | Next.js web app: server-rendered catalog and movie pages, locale URLs, proxy image |
 
 ---
 

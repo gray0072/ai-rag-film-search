@@ -100,5 +100,6 @@ I19 hides most of it.)
 
 ---
 
-**Previous:** [M4 Real integrations](m4-real-integrations.md) · **Back to:** [Journal](README.md) ·
+**Previous:** [M4 Real integrations](m4-real-integrations.md) · **Next:** [M7 Discoverable store](m7-discoverable-store.md) ·
+**Back to:** [Journal](README.md) ·
 **See also:** [Operator guide](../handbook/operator.md) · [Spec 10 Ops and security](../spec/10-ops-security.md)

@@ -3,13 +3,13 @@ import { CreditCard, ShieldCheck } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link } from "@/lib/router";
 import { api, apiClient } from "@/api/client";
 import { ApiError, problemCode } from "@/api/problem";
 import type { ConfirmationView } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { commerceErrorMessage } from "@/features/cart/commerceErrors";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { formatDateTime, formatMoney } from "@/lib/format";
 import { redirectTo } from "@/lib/navigation";
 import { conversationQueryKey } from "./chatApi";
@@ -65,7 +65,7 @@ interface ConfirmationCardProps {
  */
 export function ConfirmationCard({ conversationId, confirmation }: ConfirmationCardProps) {
   const { t } = useTranslation();
-  const language = currentLanguage();
+  const language = useLocale();
   const queryClient = useQueryClient();
   const { summary } = confirmation;
   const now = useNow(30_000);

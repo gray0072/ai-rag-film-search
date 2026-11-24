@@ -24,7 +24,7 @@ No Aspire workload or Aspire CLI is needed: the AppHost uses the `Aspire.AppHost
 dotnet run --project src/FilmSearch.AppHost
 ```
 
-The console prints the Aspire dashboard login URL (`https://localhost:17180/login?t=...`). The dashboard shows the `postgres` container, the `filmsearch` database, the `api` and `worker` projects and the `web` app with logs, traces and metrics. Open the **web** URL from the dashboard to use the app; before the first start the AppHost runs `npm install` for it, which takes a minute. The web app's dev server proxies `/api` to the API.
+The console prints the Aspire dashboard login URL (`https://localhost:17180/login?t=...`). The dashboard shows the `postgres` container, the `filmsearch` database, the `api` and `worker` projects and the `web` app with logs, traces and metrics. Open the **web** URL from the dashboard to use the app; before the first start the AppHost runs `npm install` for it, which takes a minute. The web app is the Next.js dev server (I23): it renders the catalog and movie pages on the server from the API and rewrites the browser's `/api` calls to it. Every page has a URL per language: `/…` English, `/ru/…`, `/sv/…`.
 
 The API listens on `https://localhost:7180`:
 
@@ -67,8 +67,10 @@ Web app (in `src/web`):
 
 ```bash
 npm install
-npm run dev                          # Vite dev server without Aspire; needs the API on https://localhost:7180
+npm run dev                          # Next.js dev server without Aspire; needs the API on https://localhost:7180 and
+                                     # NODE_EXTRA_CA_CERTS with the exported dev certificate (see AGENTS.md)
 npm run lint && npm run typecheck && npm test && npm run build
+npm run e2e:ssr                      # after the build: server rendering tests against the stub API (no Docker)
 npm run gen:api                      # regenerate API types after an API change (the API build writes openapi/v1.json)
 ```
 
@@ -152,7 +154,7 @@ Reports go to `evals/reports/`; options, metrics and dataset rules: [evals/READM
 
 ## Demo environment
 
-The demo runs as containers on one Linux host with Docker Compose: Caddy (HTTPS, the static web app, reverse proxy), the API, the Worker and PostgreSQL with pgvector; chat and embeddings on OpenRouter ([ADR-0012](../adr/0012-deployment-docker-compose-vps.md)). The same stack runs locally from source:
+The demo runs as containers on one Linux host with Docker Compose: Caddy (HTTPS, reverse proxy), the Next.js web server, the API, the Worker and PostgreSQL with pgvector; chat and embeddings on OpenRouter ([ADR-0012](../adr/0012-deployment-docker-compose-vps.md)). The same stack runs locally from source:
 
 ```bash
 cd deploy

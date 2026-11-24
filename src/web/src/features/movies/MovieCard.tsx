@@ -1,9 +1,9 @@
 import { Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link } from "@/lib/router";
 import type { MovieSummary } from "@/api/types";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { formatMoney, formatRating } from "@/lib/format";
 import { cheapestOffer } from "./offers";
 import { Poster } from "./Poster";
@@ -16,7 +16,7 @@ interface MovieCardProps {
 
 export function MovieCard({ movie, children }: MovieCardProps) {
   const { t } = useTranslation();
-  const language = currentLanguage();
+  const language = useLocale();
   const offer = cheapestOffer(movie.offers);
 
   return (

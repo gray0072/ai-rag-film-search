@@ -63,8 +63,9 @@ that the solution works.
 
 ```mermaid
 flowchart LR
-    U([Customer]) --> WEB[React SPA<br/>Vite · TypeScript]
-    WEB -- REST + SSE --> API[ASP.NET Core API<br/>modular monolith]
+    U([Customer]) --> WEB[Next.js web app<br/>React · TypeScript]
+    U -- REST + SSE --> API[ASP.NET Core API<br/>modular monolith]
+    WEB -- server rendering --> API
     API --> PG[(PostgreSQL<br/>full-text + pgvector)]
     WRK[Worker<br/>job queue] --> PG
     API -- chat · embeddings --> AI[LM Studio or OpenRouter<br/>OpenAI-compatible]
@@ -75,7 +76,7 @@ flowchart LR
 ```
 
 .NET 10 · ASP.NET Core Minimal APIs · EF Core · PostgreSQL 17 + pgvector · Microsoft.Extensions.AI · .NET Aspire ·
-React 19 · TanStack Query · shadcn/ui + Tailwind CSS · Playwright · GitHub Actions. Details:
+React 19 · Next.js 16 · TanStack Query · shadcn/ui + Tailwind CSS · Playwright · GitHub Actions. Details:
 [architecture spec](docs/spec/02-architecture.md) and [architecture decisions](docs/adr/README.md).
 
 ## Quick start
@@ -134,9 +135,10 @@ All five milestones of the [roadmap](docs/plan/roadmap.md) are done: store witho
 sales assistant (M3), real integrations: Stripe test mode, TMDB, accounts (M4), production readiness: observability,
 resilience, containers (M5), and the documentation with its website (I21). The demo environment is prepared but has no
 public URL yet.
-Next is **M7, a discoverable store**: SEO with server-rendered pages on Next.js, a URL per language, structured data
-and sitemaps, then numbers from the search consoles ([ADR-0014](docs/adr/0014-nextjs-web-app-for-seo.md),
-[guide ch. 15](docs/guide/15-seo-and-server-rendering.md), I23–I27).
+**M7, a discoverable store**, is under way: since I23 the web app runs on Next.js, the catalog and movie pages come
+from the server with their content and prices, and every page has a URL per language (`/`, `/ru`, `/sv`). Next are
+slugs, metadata, structured data and sitemaps (I24), then numbers from the search consoles (I25)
+([ADR-0014](docs/adr/0014-nextjs-web-app-for-seo.md), [guide ch. 15](docs/guide/15-seo-and-server-rendering.md)).
 Ideas for later (MCP server, rerankers, agent frameworks, a semantic cache) are the
 [stretch goals](docs/plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting).
 

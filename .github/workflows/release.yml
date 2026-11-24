@@ -112,7 +112,7 @@ jobs:
         if: steps.meta.outputs.publish == 'true'
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker compose push api worker web
+          docker compose push api worker web proxy
 
   deploy:
     name: Deploy to the demo server

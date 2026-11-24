@@ -1,13 +1,20 @@
 import js from "@eslint/js";
+import nextPlugin from "@next/eslint-plugin-next";
 import prettier from "eslint-config-prettier";
 import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist", "coverage", "test-results", "playwright-report", "src/api/schema.d.ts"]),
+  globalIgnores([
+    ".next",
+    "next-env.d.ts",
+    "coverage",
+    "test-results",
+    "playwright-report",
+    "src/api/schema.d.ts",
+  ]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -15,11 +22,12 @@ export default defineConfig([
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
       reactHooks.configs.flat["recommended-latest"],
-      reactRefresh.configs.vite,
+      nextPlugin.configs["core-web-vitals"],
     ],
     languageOptions: {
       ecmaVersion: 2023,
-      globals: globals.browser,
+      // Client components run in the browser, server components and the proxy in Node.
+      globals: { ...globals.browser, ...globals.node },
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
@@ -28,6 +36,8 @@ export default defineConfig([
     rules: {
       // Numbers and other primitives in template strings are fine.
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      // `const { omitted, ...rest } = props` leaves `omitted` out of `rest` on purpose.
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
     },
   },
   {
@@ -51,14 +61,7 @@ export default defineConfig([
     },
   },
   {
-    // shadcn/ui components export variants next to the component (e.g. buttonVariants).
-    files: ["src/components/ui/**/*.tsx"],
-    rules: {
-      "react-refresh/only-export-components": "off",
-    },
-  },
-  {
-    files: ["eslint.config.js"],
+    files: ["eslint.config.js", "postcss.config.mjs", "e2e/**/*.mjs", "scripts/**/*.mjs"],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },

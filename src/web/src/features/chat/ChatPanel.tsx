@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cartQueryKey } from "@/features/cart/cart";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import {
   conversationQueryKey,
@@ -66,6 +66,7 @@ interface ChatPanelProps {
  */
 export function ChatPanel({ conversationId, onConversationCreated, className }: ChatPanelProps) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const [input, setInput] = useState("");
   const [turn, setTurn] = useState<KeyedTurn>();
@@ -127,7 +128,7 @@ export function ChatPanel({ conversationId, onConversationCreated, className }: 
     const progress = { userStored: false };
     try {
       if (id === undefined) {
-        const created = await createConversation(currentLanguage());
+        const created = await createConversation(locale);
         id = created;
         update((current) => ({ ...current, createdId: created }));
         onConversationCreated(created);

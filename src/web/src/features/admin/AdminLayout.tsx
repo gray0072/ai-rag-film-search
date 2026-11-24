@@ -1,7 +1,9 @@
+"use client";
+
 import { ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, NavLink, Outlet, useLocation } from "react-router";
+import { Navigate, NavLink, useLocation } from "@/lib/router";
 import { ErrorState, PageTitle } from "@/components/StatusMessages";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +23,7 @@ const sections = [
  * The admin pages (I22): visitors go to the login page, signed-in users without the `admin` role see "no access".
  * The API checks the role again on every `/api/admin` call; hiding the pages is only for the user.
  */
-export function AdminLayout() {
+export function AdminLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const location = useLocation();
   const user = useCurrentUser();
@@ -76,7 +78,7 @@ export function AdminLayout() {
           ))}
         </nav>
       </div>
-      <Outlet />
+      {children}
     </div>
   );
 }

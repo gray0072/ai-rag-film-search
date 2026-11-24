@@ -2,7 +2,7 @@
 
 > [Docs](../README.md) › [Spec](00-overview.md) › 11 — SEO
 
-Status: **planned** (milestone M7, iterations I23–I27). Decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
+Status: milestone M7. **I23 done** (server rendering, locale URLs, `noindex` of app pages, indexing guard); I24–I27 planned. Decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
 Why the store needs it: [guide ch. 15](../guide/15-seo-and-server-rendering.md). Requirements: `FR-SEO-*` and `NFR-12`
 in [spec 01](01-requirements.md#seo-seo).
 
@@ -31,6 +31,10 @@ Not goals: paid search, link building, a blog, AMP.
 | Search | `/search?q=…` | `noindex, follow` (search engines do not want internal search results) | I23 |
 | Cart, checkout, library, chat, sign-in, registration, admin | `/cart`, `/checkout/*`, `/library`, `/chat/*`, `/login`, `/register`, `/admin/*` | `noindex`, disallowed in `robots.txt` | I23 |
 | Not found | any unknown URL | HTTP 404 | I23 |
+
+I23 notes: `robots.txt` with indexing off disallows everything; the list of disallowed app pages comes with I24 (the pages
+already carry `noindex`). A 404 answers with the status and `noindex`, but Next.js sends a minimal HTML document for it
+(the root layout is below the `[locale]` segment) and the browser draws the not-found page; crawlers go by the status.
 
 ## 3. URLs and languages
 
@@ -65,7 +69,8 @@ Rules:
 - **Freshness** (`FR-SEO-10`): after a TMDB import, a seed load or a reindex the Worker calls the web app's
   revalidation endpoint with the changed movie ids (or `catalog` for everything); the endpoint needs the shared secret
   `Web:RevalidateSecret`. A failed call is logged and does not fail the job; the 1-hour limit catches it.
-- Errors (5xx from the API) are not cached; the page answers 503 with `Retry-After`.
+- Errors (5xx from the API) are not cached; the page answers 503 with `Retry-After` (I24; in I23 the page's error
+  boundary answers 500 with a retry button).
 - The browser calls `/api` directly through Caddy; Next.js never proxies the chat stream in production.
 
 ## 5. Metadata

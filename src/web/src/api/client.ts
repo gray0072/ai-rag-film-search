@@ -1,13 +1,20 @@
 import createFetchClient, { type Middleware } from "openapi-fetch";
 import createQueryHooks from "openapi-react-query";
-import { currentLanguage } from "@/i18n";
+import { defaultLanguage, type SupportedLanguage } from "@/i18n/languages";
 import type { ApiProblem } from "./problem";
 import type { paths } from "./schema";
+
+let apiLanguage: SupportedLanguage = defaultLanguage;
+
+/** The locale of the page (set by `LocaleProvider` from the URL), sent as `Accept-Language`. */
+export function setApiLanguage(language: SupportedLanguage): void {
+  apiLanguage = language;
+}
 
 /** The API returns translated titles and overviews for the UI language (spec 04). */
 const acceptLanguage: Middleware = {
   onRequest({ request }) {
-    request.headers.set("Accept-Language", currentLanguage());
+    request.headers.set("Accept-Language", apiLanguage);
     return request;
   },
 };
@@ -59,11 +66,13 @@ function fetchWithOwner(request: Request): Promise<Response> {
 }
 
 /**
- * Typed fetch client generated from the OpenAPI document (`npm run gen:api`).
- * Paths already start with `/api`; in development the Vite dev server proxies them to the API.
+ * Typed fetch client of the browser, generated from the OpenAPI document (`npm run gen:api`). Paths already start
+ * with `/api`: same origin, through Caddy in the deployment and through the Next.js dev server's rewrites in
+ * development. Server rendering has a client of its own (`src/server/api.ts`); this module is imported there only
+ * because client components are rendered on the server too, where queries do not run.
  */
 export const apiClient = createFetchClient<paths>({
-  baseUrl: window.location.origin,
+  baseUrl: typeof window === "undefined" ? "http://localhost" : window.location.origin,
   fetch: fetchWithOwner,
 });
 apiClient.use(acceptLanguage, problemDetails);

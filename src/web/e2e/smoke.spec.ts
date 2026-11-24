@@ -21,7 +21,26 @@ test("the catalog shows movies and a movie opens", async ({ page }) => {
   await expect(page.getByRole("heading", { name: title, level: 1 })).toBeVisible();
 });
 
-test("a client-side route loads directly", async ({ page }) => {
+test("the movie page is rendered on the server, per language", async ({ request }) => {
+  const list = await request.get("/api/movies?pageSize=1");
+  const movie = ((await list.json()) as { items: { id: string; title: string }[] }).items[0];
+  expect(movie).toBeDefined();
+  if (!movie) return;
+
+  // The HTML itself (no JavaScript) has the title: what crawlers and link previews see (I23).
+  const english = await request.get(`/movies/${movie.id}`);
+  expect(english.status()).toBe(200);
+  expect(await english.text()).toContain(movie.title.replaceAll("&", "&amp;"));
+  expect(english.headers()["set-cookie"]).toBeUndefined();
+
+  const russian = await request.get(`/ru/movies/${movie.id}`);
+  expect(await russian.text()).toContain('<html lang="ru"');
+
+  const unknown = await request.get("/movies/0190a000-0000-7000-8000-00000000dead");
+  expect(unknown.status()).toBe(404);
+});
+
+test("an app page loads directly", async ({ page }) => {
   await page.goto("/cart");
   await expect(page.getByRole("heading", { name: "Cart", level: 1 })).toBeVisible();
 });

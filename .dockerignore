@@ -22,3 +22,4 @@ tests/
 tools/
 deploy/*.env
 deploy/backups/
+**/.next/

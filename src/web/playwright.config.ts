@@ -10,6 +10,8 @@ const isLocal = new URL(baseURL).hostname === "localhost";
 
 export default defineConfig({
   testDir: "./e2e",
+  // e2e/ssr runs against the stub API (playwright.ssr.config.ts), not against a deployment.
+  testIgnore: ["ssr/**"],
   timeout: 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: true,

@@ -1,0 +1,134 @@
+{
+  "items": [
+    {
+      "id": "01a1eaf7-47dc-7022-b15b-d662d0575590",
+      "title": "Heart of the Beast",
+      "originalTitle": "Heart of the Beast",
+      "year": 2026,
+      "runtimeMinutes": 101,
+      "overview": "Efter en omskakande flygolycka blir specialförbands-officeren James Belmont och hans militära tjänstehund, Odin, strandsatta djupt inne i Alaskas vildmark. För att överleva tvingas de tillsammans in i en brutal kamp mot naturens krafter.",
+      "posterPath": "/6sYemVUn79UPKz1ZsSG6kPU4RVy.jpg",
+      "voteAverage": 7.7,
+      "voteCount": 938,
+      "genres": [
+        {
+          "id": 12,
+          "slug": "adventure",
+          "name": "Äventyr"
+        },
+        {
+          "id": 53,
+          "slug": "thriller",
+          "name": "Thriller"
+        }
+      ],
+      "offers": [
+        {
+          "id": "01a1eaf7-47dc-7e29-8abc-8d57b9d8de96",
+          "type": "buy",
+          "priceMinor": 1499,
+          "currency": "USD",
+          "rentalHours": null
+        },
+        {
+          "id": "01a1eaf7-47dc-70f8-84d1-282d8f81a09c",
+          "type": "rent",
+          "priceMinor": 499,
+          "currency": "USD",
+          "rentalHours": 48
+        }
+      ]
+    },
+    {
+      "id": "01a1eaf7-47dc-76d8-8c48-de4737e030a2",
+      "title": "The Odyssey",
+      "originalTitle": "The Odyssey",
+      "year": 2026,
+      "runtimeMinutes": 173,
+      "overview": "I en adaption av Homeros episka epos får vi följa Odysseus, den legendariske kungen av Ithaka, på hans långa och farofyllda resa hem efter det trojanska kriget. Under sin färd ställs han inför gudars nycker, mytologiska monstrum och prövningar som tänjer både hans list och hans mänsklighet till bristningsgränsen.",
+      "posterPath": "/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+      "voteAverage": 8.0,
+      "voteCount": 4999,
+      "genres": [
+        {
+          "id": 28,
+          "slug": "action",
+          "name": "Action"
+        },
+        {
+          "id": 12,
+          "slug": "adventure",
+          "name": "Äventyr"
+        },
+        {
+          "id": 14,
+          "slug": "fantasy",
+          "name": "Fantasy"
+        }
+      ],
+      "offers": [
+        {
+          "id": "01a1eaf7-47dc-7f4f-838f-de4e6d2fc27c",
+          "type": "buy",
+          "priceMinor": 1499,
+          "currency": "USD",
+          "rentalHours": null
+        },
+        {
+          "id": "01a1eaf7-47dc-741a-9562-8bf4615779c1",
+          "type": "rent",
+          "priceMinor": 499,
+          "currency": "USD",
+          "rentalHours": 48
+        }
+      ]
+    },
+    {
+      "id": "01a1eaf7-47dc-77cc-8290-c69352875d89",
+      "title": "Resident Evil",
+      "originalTitle": "Resident Evil",
+      "year": 2026,
+      "runtimeMinutes": 94,
+      "overview": "Bryan, en medicinsk kurir, dras ovetandes in i en desperat kamp för sin överlevnad när en ödesdiger och skräckfylld natt urartar i kaos.",
+      "posterPath": "/gAgWJhUSQWCgtKR8170nMkYlBda.jpg",
+      "voteAverage": 7.5,
+      "voteCount": 2297,
+      "genres": [
+        {
+          "id": 12,
+          "slug": "adventure",
+          "name": "Äventyr"
+        },
+        {
+          "id": 27,
+          "slug": "horror",
+          "name": "Skräck"
+        },
+        {
+          "id": 878,
+          "slug": "science-fiction",
+          "name": "Science Fiction"
+        }
+      ],
+      "offers": [
+        {
+          "id": "01a1eaf7-47dc-70f3-8e83-816e1cf2cac7",
+          "type": "buy",
+          "priceMinor": 1499,
+          "currency": "USD",
+          "rentalHours": null
+        },
+        {
+          "id": "01a1eaf7-47dc-7278-953d-6ee9b267eab9",
+          "type": "rent",
+          "priceMinor": 499,
+          "currency": "USD",
+          "rentalHours": 48
+        }
+      ]
+    }
+  ],
+  "page": 1,
+  "pageSize": 3,
+  "total": 3
+}

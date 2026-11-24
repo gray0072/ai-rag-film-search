@@ -1,13 +1,13 @@
 import { Check, ShoppingCart, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link } from "@/lib/router";
 import type { AssistantMovie, OfferItem } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { useAddToCart, useCart } from "@/features/cart/cart";
 import { commerceErrorMessage } from "@/features/cart/commerceErrors";
 import { sortOffers } from "@/features/movies/offers";
 import { Poster } from "@/features/movies/Poster";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { formatMoney, formatRating } from "@/lib/format";
 
 /**
@@ -16,7 +16,7 @@ import { formatMoney, formatRating } from "@/lib/format";
  */
 export function ChatMovieCard({ movie }: { movie: AssistantMovie }) {
   const { t } = useTranslation();
-  const language = currentLanguage();
+  const language = useLocale();
   const cart = useCart();
   const add = useAddToCart();
   const inCart = cart.data?.items.some((line) => line.movieId === movie.id) ?? false;

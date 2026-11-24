@@ -45,7 +45,7 @@ Status values: `todo`, `in progress`, `done`, `skipped`. **This table is the sin
 | I20 | [Containers and deployment](iterations/I20-deployment.md) | I15, I17 | 8 | 1–2 | done |
 | I21 | [Documentation and project showcase](iterations/I21-documentation.md) | I20 | 9 | 3–4 | done |
 | I22 | [Admin UI and I21 follow-ups](iterations/I22-admin-ui.md) | I21 | 10 | 1 | done |
-| I23 | [Next.js web app: server-rendered public pages, locale URLs](iterations/I23-nextjs-web-app.md) | I22 | 11 | 2–3 | todo |
+| I23 | [Next.js web app: server-rendered public pages, locale URLs](iterations/I23-nextjs-web-app.md) | I22 | 11 | 2–3 | done |
 | I24 | [SEO: slugs, metadata, structured data, sitemaps, genre pages, revalidation](iterations/I24-seo-features.md) | I23 | 12 | 2 | todo |
 | I25 | [SEO launch and measurement](iterations/I25-seo-launch-measurement.md) | I24, public demo | 13 | 1 + 3 checkpoints over 8 weeks | todo |
 | I26 | [Person pages](iterations/I26-people-pages.md) (later) | I24 | 13 | 1 | todo |

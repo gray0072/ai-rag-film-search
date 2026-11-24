@@ -1,6 +1,6 @@
 import { Sparkles, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { formatMoney, languageName } from "@/lib/format";
 import { chipKey, type FilterChip } from "./filters";
 import { useGenres } from "./useGenres";
@@ -58,7 +58,7 @@ export function FilterChips({ chips, isUnderstood, onRemove }: FilterChipsProps)
 function useChipLabel() {
   const { t } = useTranslation();
   const genres = useGenres();
-  const language = currentLanguage();
+  const language = useLocale();
   const genreName = (slug: string) =>
     genres.data?.find((genre) => genre.slug === slug)?.name ?? slug;
   const number = (value: number) => new Intl.NumberFormat(language).format(value);

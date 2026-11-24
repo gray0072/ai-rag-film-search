@@ -1,16 +1,18 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { useSearchParams } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 
 interface PaginationProps {
   page: number;
   pageSize: number;
   total: number;
+  /** Navigates to the new query string; default: the router (the catalog wraps it in a transition). */
+  onNavigate?: (params: URLSearchParams) => void;
 }
 
 /** Previous / next links that keep the rest of the query string (filters, sort, query). */
-export function Pagination({ page, pageSize, total }: PaginationProps) {
+export function Pagination({ page, pageSize, total, onNavigate }: PaginationProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -26,7 +28,7 @@ export function Pagination({ page, pageSize, total }: PaginationProps) {
     } else {
       params.set("page", String(next));
     }
-    setSearchParams(params);
+    (onNavigate ?? setSearchParams)(params);
     window.scrollTo({ top: 0 });
   };
 

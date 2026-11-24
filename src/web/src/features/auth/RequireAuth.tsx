@@ -1,6 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation } from "react-router";
+import { Navigate, useLocation } from "@/lib/router";
 import { ErrorState } from "@/components/StatusMessages";
 import { Skeleton } from "@/components/ui/skeleton";
 import { loginUrl, useCurrentUser } from "./auth";

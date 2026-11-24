@@ -31,7 +31,7 @@ Everything happens on `main`: no feature branches and no pull requests (owner's 
 ```mermaid
 flowchart TB
     apphost["FilmSearch.AppHost<br/>Aspire orchestration"] --> api & worker & web
-    web["src/web<br/>React + Vite"] -- "/api (typed client)" --> api
+    web["src/web<br/>Next.js + React"] -- "/api (typed client, browser)<br/>catalog API (server rendering)" --> api
     api["FilmSearch.Api<br/>endpoints per module"] --> core & infra & ai & sd
     worker["FilmSearch.Worker<br/>jobs, order expiry, migrate"] --> core & infra & ai & sd
     infra["FilmSearch.Infrastructure<br/>EF Core, search, commerce,<br/>ingestion, Stripe, TMDB"] --> core
@@ -48,8 +48,8 @@ flowchart TB
 | `src/FilmSearch.Api` | `Program.cs` (small: registers modules), `Modules/{Admin,AppInfo,Assistant,Catalog,Commerce,Identity,Ingestion,Search}` with request classes and endpoints, `Commerce/FakeGateway/` (the fake payment page), `Owners/` (anonymous owner cookie), `RateLimiting/`, `Localization/`, `Hosting/` (data protection), `OpenApi/`, `appsettings*.json` (also used by the Worker), `Assistant.http` |
 | `src/FilmSearch.Worker` | `WorkerHost` (same module registrations as the API plus `AddBackgroundWork`), `Program.cs` with the `migrate` command |
 | `src/FilmSearch.ServiceDefaults` | OpenTelemetry (meters, sources, OTLP and Langfuse exporters), `/health` and `/alive` |
-| `src/FilmSearch.AppHost` | PostgreSQL container, API, Worker, Vite app, optional Langfuse (`Langfuse.cs`) |
-| `src/web` | `src/api/` (generated `schema.d.ts`, typed `client.ts`), `src/pages/` (`admin/` for the admin pages), `src/features/{admin,auth,cart,chat,checkout,filters,movies}`, `src/components/ui` (shadcn/ui), `src/i18n/locales/{en,ru,sv}.json`, `src/test/` (test helpers), `e2e/` (Playwright), `openapi/v1.json` (written by the API build) |
+| `src/FilmSearch.AppHost` | PostgreSQL container, API, Worker, the Next.js dev server, optional Langfuse (`Langfuse.cs`) |
+| `src/web` | Next.js (I23, [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)): `src/app/[locale]/` (routes: thin server files that load data and pick a view; `layout.tsx` is the root layout with `<html lang>`), `src/proxy.ts` (locale URLs, `noindex` guard), `src/server/` (server API client and loaders, runtime config, metadata helpers), `src/views/` (page components, `admin/` for the admin pages), `src/features/{admin,auth,cart,chat,checkout,filters,movies}`, `src/components/app/` (providers, header, footer, `ClientPage`), `src/components/ui` (shadcn/ui), `src/lib/router.tsx` (locale-aware links and navigation), `src/api/` (generated `schema.d.ts`, browser `client.ts`), `src/i18n/` (`createI18n`, `LocaleProvider`, `paths.ts`, `locales/{en,ru,sv}.json`), `src/test/` (test helpers, memory router), `e2e/` (Playwright: smoke tests of a deployment, `ssr/` with `stub-api/`), `openapi/v1.json` (written by the API build) |
 | `tests/FilmSearch.UnitTests` | `AI/`, `Assistant/`, `Catalog/`, `Commerce/` (with captured `StripeEvents/`), `Evals/`, `Owners/`, `Search/`, `Tmdb/` |
 | `tests/FilmSearch.IntegrationTests` | One file per area (`CatalogApiTests`, `HybridSearchApiTests`, `AssistantApiTests`, `CommerceStripeTests`, `WorkerTests`, …) and `Infrastructure/` with the fixtures and fakes |
 | `tests/fixtures` | `TmdbStub` and recorded TMDB responses, shared by unit and integration tests |
@@ -102,9 +102,12 @@ From [AGENTS.md, "Engineering rules"](../../AGENTS.md#engineering-rules):
   `src/api/schema.d.ts`. Commit both; CI fails when either is stale. Never hand-write DTO types. Doc comments of types
   and endpoints in the OpenAPI document must be **single-line** (a multi-line comment gives `\r\n` on Windows and fails
   the CI check).
-- **Frontend.** TypeScript strict; calls through `api.useQuery("get", "/api/...")` from `src/api/client.ts` (sends
-  `Accept-Language`); server state in TanStack Query; shadcn/ui, Tailwind v4, `lucide-react`; assistant markdown
-  rendered without raw HTML.
+- **Frontend.** Next.js App Router. Public pages (catalog, movie) are server components: `page.tsx` loads through
+  `src/server` (anonymous, no cookies, catalog endpoints only) and passes props to a client view; every other page is a
+  client view in `ClientPage`. In the browser, calls go through `api.useQuery("get", "/api/...")` from
+  `src/api/client.ts` (sends the page's `Accept-Language`); server state in TanStack Query. Links and navigation through
+  `@/lib/router` in app paths without the locale (`<Link to="/cart">`); the locale from `useLocale()`. TypeScript
+  strict; shadcn/ui, Tailwind v4, `lucide-react`; assistant markdown rendered without raw HTML.
 - **i18n.** Every user-facing string goes to `en.json`, `ru.json` and `sv.json`; ESLint fails on letters in JSX text and
   in `alt` / `title` / `placeholder` / `aria-label` literals.
 - **New packages** need a reason in the iteration Result (or an ADR). Secrets never go to files in the repository.
@@ -116,7 +119,8 @@ From [AGENTS.md, "Engineering rules"](../../AGENTS.md#engineering-rules):
 |---|---|---|
 | Unit (`tests/FilmSearch.UnitTests`) | xUnit v3 on Microsoft.Testing.Platform, Shouldly | `AssistantHarness` (scripted model, in-memory store, fake search; `CreateTools()`), `AiTestHost` (real AI HTTP pipeline ending in `FakeProviderHandler`), `TmdbStub`, Stripe events captured with the Stripe CLI, `FakeTimeProvider` |
 | Integration (`tests/FilmSearch.IntegrationTests`) | Testcontainers (`pgvector/pgvector:pg17`), `WebApplicationFactory<Program>` | `PostgresFixture` (one container per assembly, `CreateDatabaseAsync` for a database of your own), `FilmSearchApiFactory`, `CatalogApiFixture` (seed loaded once), `CommerceFixtureBase` / `CommerceTimeFixture` / `StripeCommerceFixture`, `HashingEmbeddingGenerator`, `ScriptedChatClient` (`Chat.Script`, `Chat.ScriptStream`), `SwitchableChatClient`, `FakeStripeApi`, `AuthTestExtensions` (`CreateAdminClientAsync`, `RegisterAsync`), `TestWorker.StartAsync`, `MeterRecorder` / `SpanRecorder` |
-| Web (`src/web`, Vitest) | Testing Library | `mockApi({ "GET /api/movies/:id": movie, … })` with builders `aMovie`, `aCart`, `anOrder`, `aUser`; `renderApp(url)`; `sseResponse` / `controlledSse` for the chat |
+| Web (`src/web`, Vitest) | Testing Library | `mockApi({ "GET /api/movies/:id": movie, … })` with builders `aMovie`, `aCart`, `anOrder`, `aUser`; `renderApp(url)` (`/ru/…` for Russian; a memory router stands in for Next.js, server pages run their real loaders against `mockApi`); `sseResponse` / `controlledSse` for the chat |
+| Server rendering (`src/web/e2e/ssr`) | Playwright | `npm run build && npm run e2e:ssr`: `next start` against `e2e/stub-api` (recorded JSON); HTML without JavaScript, locale URLs, status codes, cookies, `noindex`. Runs in CI |
 | End to end (`src/web/e2e`) | Playwright | `npm run e2e` against a running stack (`E2E_BASE_URL`, default `https://localhost`; `E2E_ASSISTANT=1` also asks the assistant); `npx playwright install chromium` once |
 
 Rules that save time ([AGENTS.md, "Notes"](../../AGENTS.md#commands)):
@@ -142,7 +146,7 @@ git diff --exit-code -- src/web/openapi        # the build did not change the Op
 dotnet test                                    # unit + integration, Docker running
 cd src/web
 npm run gen:api && git diff --exit-code -- src/api/schema.d.ts
-npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
+npm run lint && npm run format:check && npm run typecheck && npm test && npm run build && npm run e2e:ssr
 ```
 
 Then push `main` and check the run: `gh run list --branch main`. A red run is fixed right away.
@@ -177,6 +181,28 @@ fits any filter of `GET /api/movies` and `POST /api/search`.
    counts). Web: `filters.test.ts` for the URL round trip, `CatalogPage.test.tsx` with `mockApi` checking the request.
 9. **Checks and docs.** Run [the pre-push list](#before-you-push); tick the plan tasks; write the Result; update
    [the customer page](customer.md) if users see the filter.
+
+## Walkthrough: a new page
+
+Example: a public "New releases" page at `/new` (server-rendered) and an app page at `/wishlist` (client).
+
+1. **Route.** Create `src/web/src/app/[locale]/new/page.tsx`. The `[locale]` folder gives it `/new`, `/ru/new` and
+   `/sv/new`; the proxy needs no change.
+2. **Server page (public).** An `async` server component: `const locale = await pageLocale(params)`, load with a function
+   in `src/server/catalog.ts` (through `serverApi(locale)`: no cookies, catalog endpoints only), `notFound()` for
+   missing data (before anything streams), then `return <NewReleasesPage movies={movies} />`. Add
+   `export const dynamic = "force-dynamic"` until the page has cache tags (I24).
+3. **Client page (personal).** `export const metadata = noindex;` and `return <ClientPage><WishlistPage /></ClientPage>`.
+   Behind sign-in: wrap the view in `<RequireAuth>`.
+4. **View.** `src/views/NewReleasesPage.tsx` with `"use client"` on top; props for server data, `api.useQuery` for
+   personal data; links with `Link` from `@/lib/router` (`to="/movies/{id}"`, never a locale prefix); texts through
+   `t()` with keys in `en.json`, `ru.json`, `sv.json`.
+5. **Metadata.** Public pages that must not be indexed (filters, parameters) return `noindex` from `generateMetadata`;
+   titles and descriptions per page follow the I24 templates ([spec 11 §5](../spec/11-seo.md#5-metadata)).
+6. **Tests.** Add the route to `src/test/appRoutes.tsx` (a server page with its loader in `ServerRoute`), a Vitest test
+   with `renderApp("/new")` and `mockApi`; for a public page an `e2e/ssr` case (HTML without JavaScript) with recorded
+   stub data in `e2e/stub-api`.
+7. **Navigation.** A header link in `src/components/app/layout/Header.tsx` (`NavLink`).
 
 ## Where decisions are written
 

@@ -37,15 +37,17 @@ A real `Production` environment would need Stripe (test mode only: live keys are
 
 ```mermaid
 flowchart LR
-    browser([Browser]) -- "HTTPS :443" --> web["web<br/>Caddy: TLS, static app,<br/>reverse proxy"]
-    web -- "/api, /fake-checkout,<br/>/health, /alive" --> api["api<br/>FilmSearch.Api :8080"]
+    browser([Browser]) -- "HTTPS :443" --> proxy["proxy<br/>Caddy: TLS,<br/>reverse proxy"]
+    proxy -- "/api, /fake-checkout,<br/>/health, /alive" --> api["api<br/>FilmSearch.Api :8080"]
+    proxy -- "everything else" --> web["web<br/>Next.js server :3000"]
+    web -- "catalog API,<br/>server rendering" --> api
     api --> pg[("postgres<br/>pgvector:pg17")]
     worker["worker<br/>FilmSearch.Worker"] --> pg
     migrate["migrate<br/>Worker image, 'migrate'<br/>(once per deploy)"] --> pg
     api -- "chat, embeddings" --> ai["OpenRouter<br/>(local runs: LM Studio<br/>on the host)"]
     worker -- "embeddings" --> ai
     worker -- "imports" --> tmdb["TMDB API"]
-    api & worker -. "OTLP (optional)" .-> dash["dashboard<br/>Aspire dashboard<br/>127.0.0.1:18888"]
+    api & worker & web -. "OTLP (optional)" .-> dash["dashboard<br/>Aspire dashboard<br/>127.0.0.1:18888"]
 ```
 
 | Service | Image | Notes |
@@ -54,19 +56,20 @@ flowchart LR
 | `migrate` | `<IMAGE_PREFIX>-worker:<tag>` with command `migrate` | Applies pending migrations and exits; `api` and `worker` wait for it ([ADR-0012](../adr/0012-deployment-docker-compose-vps.md)) |
 | `api` | `<IMAGE_PREFIX>-api:<tag>` (chiseled .NET, non-root, no shell) | Port 8080 inside the network; volume `dataprotection-keys` at `/var/lib/filmsearch/keys` |
 | `worker` | `<IMAGE_PREFIX>-worker:<tag>` | Background jobs (TMDB import, embedding reindex), order expiry |
-| `web` | `<IMAGE_PREFIX>-web:<tag>` (Caddy 2.11 with the Vite build) | Ports `HTTP_PORT` (80) and `HTTPS_PORT` (443, TCP and UDP); volumes `caddy-data`, `caddy-config` |
+| `web` | `<IMAGE_PREFIX>-web:<tag>` (the Next.js standalone server, Node 24, non-root) | Port 3000 inside the network; renders the catalog and movie pages from `http://api:8080` (I23, [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)); `SEO_ALLOW_INDEXING` |
+| `proxy` | `<IMAGE_PREFIX>-proxy:<tag>` (Caddy 2.11 with the Caddyfile) | Ports `HTTP_PORT` (80) and `HTTPS_PORT` (443, TCP and UDP); volumes `caddy-data`, `caddy-config`. Up to I22 this was the `web` service with the static app |
 | `dashboard` | `mcr.microsoft.com/dotnet/aspire-dashboard:13.6` | Only with `COMPOSE_PROFILES=dashboard`; loopback only, open through an SSH tunnel |
 
 The compose project is named `filmsearch`, so `docker compose ps` in `deploy/` and `docker ps --filter name=filmsearch`
 find everything. Files: [compose.yaml](../../deploy/compose.yaml), [compose.build.yaml](../../deploy/compose.build.yaml)
 (build from source), [Caddyfile](../../deploy/Caddyfile), [.env.example](../../deploy/.env.example), Dockerfiles in
-[deploy/docker/](../../deploy/docker/). Caddy proxies with `lb_try_duration 30s`: while the API restarts, requests wait
-instead of failing with 502. Server requirements and the one-time setup (DNS, deploy user, GHCR access, the GitHub
+[deploy/docker/](../../deploy/docker/). Caddy proxies with `lb_try_duration 30s`: while the API or the web server
+restarts, requests wait instead of failing with 502. Server requirements and the one-time setup (DNS, deploy user, GHCR access, the GitHub
 environment `demo`): [deploy runbook, "Set up a server"](../../deploy/README.md#set-up-a-server-once).
 
 ## Deploy, migrate, roll back
 
-**Release.** Pushing a tag `v*` runs the [release workflow](../../.github/workflows/release.yml): build the three images,
+**Release.** Pushing a tag `v*` runs the [release workflow](../../.github/workflows/release.yml): build the four images,
 start the whole stack on the runner (no OpenRouter key there: the API is `Degraded` and search is keyword only), run the
 Playwright smoke tests (`src/web/e2e`), push the images to GHCR, and, when the GitHub environment `demo` has
 `DEPLOY_HOST`, copy `compose.yaml` and the scripts to the server, run `./deploy.sh <tag>` over SSH and run the smoke
@@ -76,7 +79,7 @@ on every push to `main`.
 
 **`deploy.sh <tag>`** (on the server, in the deploy folder): pull the images (skipped with `SKIP_PULL=1`) → start
 `postgres` → `backup.sh` → `docker compose run --rm migrate` → `docker compose up -d --remove-orphans` → poll
-`http://api:8080/health` through the `web` container for up to 5 minutes. `Healthy` or `Degraded` (with a warning)
+`http://api:8080/health` through the `proxy` container for up to 5 minutes. `Healthy` or `Degraded` (with a warning)
 counts as success: the tag is written to `.env` and a line to `deploy-history.log`. On failure the script prints the
 rollback command.
 
@@ -113,10 +116,12 @@ makes `/health` Unhealthy. Health probes are left out of the traces. Health is m
 - **Development:** the Aspire dashboard (login URL in the AppHost console) has logs, traces and metrics of the API and
   the Worker. Optional Langfuse (six containers, `Langfuse:Enabled=true` in the AppHost user secrets) gets only the AI
   traces and the users' ratings as scores ([local setup](local-setup.md#observability)).
-- **Demo:** telemetry is exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. With `COMPOSE_PROFILES=dashboard` and
-  `OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18889` the standalone dashboard runs on the server's loopback; open it
+- **Demo:** telemetry is exported only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. With `COMPOSE_PROFILES=dashboard`,
+  `OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18889` (.NET, gRPC) and `WEB_OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18890`
+  (the web app, OTLP/HTTP) the standalone dashboard runs on the server's loopback; a page render of `web` and its API
+  calls are one trace; open it
   with `ssh -L 18888:127.0.0.1:18888 <host>` (the login token is in `docker compose logs dashboard`). It keeps data in
-  memory only. Container logs: `docker compose logs -f api worker` (Caddy logs JSON to stdout).
+  memory only. Container logs: `docker compose logs -f api worker web` (Caddy logs JSON to stdout: `docker compose logs proxy`).
 - **What is exported** (ServiceDefaults): ASP.NET Core, HttpClient, runtime and Npgsql instrumentation; the meters
   `FilmSearch`, `FilmSearch.AI`, `Polly` and `Microsoft.AspNetCore.RateLimiting`; the activity sources `FilmSearch`
   (search stages) and `FilmSearch.AI` (GenAI spans of every model call, the agent turn, tools).

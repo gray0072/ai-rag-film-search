@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, useNavigate, useSearchParams } from "@/lib/router";
 import { problemCode, problemStatus } from "@/api/problem";
 import { PageTitle } from "@/components/StatusMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -36,7 +36,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
     event.preventDefault();
     mutation.mutate(
       { body: { email: email.trim(), password } },
-      { onSuccess: () => void navigate(returnUrl, { replace: true }) },
+      {
+        onSuccess: () => {
+          navigate(returnUrl, { replace: true });
+        },
+      },
     );
   };
 

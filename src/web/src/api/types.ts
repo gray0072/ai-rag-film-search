@@ -4,6 +4,7 @@ type Schemas = components["schemas"];
 
 export type MovieSummary = Schemas["MovieSummary"];
 export type MovieDetails = Schemas["MovieDetails"];
+export type MoviePage = Schemas["PagedResultOfMovieSummary"];
 export type OfferItem = Schemas["OfferItem"];
 export type OfferType = Schemas["OfferType"];
 export type GenreItem = Schemas["GenreItem"];

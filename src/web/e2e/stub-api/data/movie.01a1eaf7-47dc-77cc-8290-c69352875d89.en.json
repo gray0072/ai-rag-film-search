@@ -1,0 +1,137 @@
+{
+  "id": "01a1eaf7-47dc-77cc-8290-c69352875d89",
+  "tmdbId": 1423191,
+  "imdbId": "tt35538033",
+  "title": "Resident Evil",
+  "originalTitle": "Resident Evil",
+  "originalLanguage": "en",
+  "releaseDate": "2026-09-16",
+  "year": 2026,
+  "runtimeMinutes": 94,
+  "overview": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him in chaos.",
+  "tagline": "A new era of evil.",
+  "posterPath": "/gAgWJhUSQWCgtKR8170nMkYlBda.jpg",
+  "backdropPath": "/8R79AZjX1Bt4219Ub3CrRMsPQsW.jpg",
+  "voteAverage": 7.5,
+  "voteCount": 2297,
+  "keywords": [
+    "isolation",
+    "infection",
+    "outbreak",
+    "survival",
+    "decapitation",
+    "snow",
+    "zombie",
+    "based on video game",
+    "survival horror",
+    "reboot",
+    "zombie apocalypse",
+    "courier service",
+    "virus",
+    "body horror",
+    "approving",
+    "zombie horror",
+    "medical courier"
+  ],
+  "genres": [
+    {
+      "id": 12,
+      "slug": "adventure",
+      "name": "Adventure"
+    },
+    {
+      "id": 27,
+      "slug": "horror",
+      "name": "Horror"
+    },
+    {
+      "id": 878,
+      "slug": "science-fiction",
+      "name": "Science Fiction"
+    }
+  ],
+  "directors": [
+    {
+      "id": "01a1eaf7-4804-74a8-a3d2-71dae91648ea",
+      "name": "Zach Cregger"
+    }
+  ],
+  "writers": [
+    {
+      "id": "01a1eaf7-448a-782d-9b5f-349da44d6aff",
+      "name": "Shay Hatten"
+    },
+    {
+      "id": "01a1eaf7-4804-74a8-a3d2-71dae91648ea",
+      "name": "Zach Cregger"
+    }
+  ],
+  "cast": [
+    {
+      "id": "01a1eaf7-4804-78db-8d5d-0c76073248f9",
+      "name": "Austin Abrams",
+      "character": "Bryan"
+    },
+    {
+      "id": "01a1eaf7-42bc-7612-bc3d-c1d74e88747c",
+      "name": "Paul Walter Hauser",
+      "character": "Paul"
+    },
+    {
+      "id": "01a1eaf7-480f-7519-9da2-86c8e8d88633",
+      "name": "Kali Reis",
+      "character": "Maxine"
+    },
+    {
+      "id": "01a1eaf7-480a-7b98-b497-e39ae16328bc",
+      "name": "Zach Cherry",
+      "character": "Carl"
+    },
+    {
+      "id": "01a1eaf7-480f-7973-947b-ec231b844ad5",
+      "name": "Johnno Wilson",
+      "character": "Officer Wilson"
+    },
+    {
+      "id": "01a1eaf7-480f-7b8c-92e5-5b780db21b39",
+      "name": "Shaun W. Loeser",
+      "character": "Puker"
+    },
+    {
+      "id": "01a1eaf7-4804-74a8-a3d2-71dae91648ea",
+      "name": "Zach Cregger",
+      "character": "Intercom (voice)"
+    },
+    {
+      "id": "01a1eaf7-480f-79de-86a3-5a2bae27eafa",
+      "name": "Emily Piggford",
+      "character": "Dr. Maria Stokes"
+    },
+    {
+      "id": "01a1eaf7-40f1-7bfe-892d-86e36fe0d5c5",
+      "name": "Will Merrick",
+      "character": "Dave"
+    },
+    {
+      "id": "01a1eaf7-480f-71ab-86c5-fef1c0df84ee",
+      "name": "Zoé Bellas",
+      "character": "Birdie"
+    }
+  ],
+  "offers": [
+    {
+      "id": "01a1eaf7-47dc-70f3-8e83-816e1cf2cac7",
+      "type": "buy",
+      "priceMinor": 1499,
+      "currency": "USD",
+      "rentalHours": null
+    },
+    {
+      "id": "01a1eaf7-47dc-7278-953d-6ee9b267eab9",
+      "type": "rent",
+      "priceMinor": 499,
+      "currency": "USD",
+      "rentalHours": 48
+    }
+  ]
+}

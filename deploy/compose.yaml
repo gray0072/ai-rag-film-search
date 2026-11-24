@@ -90,9 +90,24 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # Caddy: HTTPS (Let's Encrypt), the static web app and the reverse proxy to the API.
+  # The web app (I23, ADR-0014): the Next.js server. Server rendering calls the API inside the compose network.
   web:
     image: ${IMAGE_PREFIX:-filmsearch}-web:${FILMSEARCH_TAG:-local}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:8080
+      # Spec 11 §8: only the public demo may be indexed by search engines (robots.txt, X-Robots-Tag).
+      SEO_ALLOW_INDEXING: ${SEO_ALLOW_INDEXING:-false}
+      OTEL_SERVICE_NAME: web
+      # Empty: no telemetry export. The Node exporter speaks OTLP/HTTP: http://dashboard:18890 with the `dashboard`
+      # profile (the .NET services use the gRPC port 18889).
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${WEB_OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    depends_on:
+      - api
+
+  # Caddy: HTTPS (Let's Encrypt) and the reverse proxy to the API and the web app.
+  proxy:
+    image: ${IMAGE_PREFIX:-filmsearch}-proxy:${FILMSEARCH_TAG:-local}
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
@@ -105,6 +120,7 @@ services:
       - caddy-config:/config
     depends_on:
       - api
+      - web
 
   # Optional: the standalone Aspire dashboard for traces, metrics and logs. Only on the host's loopback interface:
   # open it through an SSH tunnel (deploy/README.md). Telemetry is kept in memory.

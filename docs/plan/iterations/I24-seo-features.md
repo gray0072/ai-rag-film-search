@@ -52,6 +52,11 @@ the LCP image; auditing a site with your own crawler.
   I23.
 - [ ] Caching per spec 11 §4: tags `movie:{id}` and `catalog`, at most 1 h; the revalidation route handler checks the
   secret and revalidates the given tags; API 5xx → 503 with `Retry-After`, not cached.
+- [ ] From I23: the server pages render per request (`dynamic = "force-dynamic"` in `app/[locale]/page.tsx` and
+  `movies/[id]/page.tsx`, `cache: "no-store"` in `src/server/api.ts`): replace with the caching above. Decide
+  `prefetch` on movie cards (a catalog page prefetches up to 20 movie routes). The not-found HTML is an empty shell
+  drawn by the browser (root layout below `[locale]`, [I23 Result](I23-nextjs-web-app.md#result)): check how crawlers
+  and the audit tool see it.
 - [ ] Performance per spec 11 §9: `next/image` with a custom loader to TMDB sizes, `fetchpriority="high"` on the poster,
   `preconnect`, explicit sizes; check the client bundle of the movie page for code that should stay on the server.
 

@@ -33,7 +33,8 @@ compose up -d --remove-orphans
 echo "Waiting for the API…"
 for _ in $(seq 1 60); do
   # Degraded (HTTP 200): the store works, an AI provider is not reachable; the deploy goes on with a warning.
-  health="$(compose exec -T web wget -qO- http://api:8080/health 2>/dev/null || true)"
+  # Through the proxy container (the API and web images have no shell or no wget).
+  health="$(compose exec -T proxy wget -qO- http://api:8080/health 2>/dev/null || true)"
   if [ "${health}" = "Healthy" ] || [ "${health}" = "Degraded" ]; then
     if [ "${health}" = "Degraded" ]; then
       echo "Warning: the API is Degraded (an AI provider is not reachable). Check: docker compose logs api" >&2

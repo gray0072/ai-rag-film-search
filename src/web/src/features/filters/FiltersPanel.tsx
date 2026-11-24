@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { currentLanguage } from "@/i18n";
+import { useLocale } from "@/i18n/LocaleProvider";
 import { languageName, majorToMinor, minorToMajor } from "@/lib/format";
 import { emptyFilters, filterLanguages, type MovieFilters } from "./filters";
 import { useGenres } from "./useGenres";
@@ -24,7 +24,7 @@ interface FiltersPanelProps {
  */
 export function FiltersPanel({ filters, onApply }: FiltersPanelProps) {
   const { t } = useTranslation();
-  const language = currentLanguage();
+  const language = useLocale();
   const genres = useGenres();
   const [draft, setDraft] = useState(filters);
   const id = useId();

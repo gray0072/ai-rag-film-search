@@ -1,13 +1,6 @@
-import i18n from "i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
+import { createInstance, type i18n as I18n } from "i18next";
 import { initReactI18next } from "react-i18next";
-import {
-  defaultLanguage,
-  languageStorageKey,
-  supportedLanguages,
-  toSupportedLanguage,
-  type SupportedLanguage,
-} from "./languages";
+import { defaultLanguage, supportedLanguages, type SupportedLanguage } from "./languages";
 import en from "./locales/en.json";
 import ru from "./locales/ru.json";
 import sv from "./locales/sv.json";
@@ -18,13 +11,17 @@ export const resources = {
   sv: { translation: sv },
 } as const;
 
-// Resources are bundled (three small JSON files), so initialization is synchronous:
-// the first render already has texts and no Suspense fallback is needed.
-void i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
+/**
+ * A new i18next instance for one locale. The locale comes from the URL (`/`, `/ru`, `/sv`, spec 11 §3), so a server
+ * render of one request never sees the language of another: every render tree gets its own instance instead of a
+ * global one. Resources are bundled (three small JSON files), so initialization is synchronous: the first render
+ * already has texts and no Suspense fallback is needed.
+ */
+export function createI18n(locale: SupportedLanguage): I18n {
+  const instance = createInstance();
+  void instance.use(initReactI18next).init({
     resources,
+    lng: locale,
     supportedLngs: supportedLanguages,
     fallbackLng: defaultLanguage,
     initAsync: false,
@@ -32,24 +29,6 @@ void i18n
       // React escapes output already.
       escapeValue: false,
     },
-    detection: {
-      // The user's choice first, then the browser language; the choice is saved to localStorage.
-      order: ["localStorage", "navigator"],
-      lookupLocalStorage: languageStorageKey,
-      caches: ["localStorage"],
-      convertDetectedLanguage: toSupportedLanguage,
-    },
   });
-
-const syncDocumentLanguage = (language: string) => {
-  document.documentElement.lang = toSupportedLanguage(language);
-};
-syncDocumentLanguage(i18n.language);
-i18n.on("languageChanged", syncDocumentLanguage);
-
-/** The active UI language; also sent to the API as `Accept-Language`. */
-export function currentLanguage(): SupportedLanguage {
-  return toSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
+  return instance;
 }
-
-export default i18n;

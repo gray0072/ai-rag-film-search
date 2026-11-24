@@ -22,3 +22,8 @@ services:
       context: ..
       dockerfile: deploy/docker/web.Dockerfile
       labels: *labels
+  proxy:
+    build:
+      context: ..
+      dockerfile: deploy/docker/proxy.Dockerfile
+      labels: *labels

@@ -1,0 +1,97 @@
+[
+  {
+    "id": 28,
+    "slug": "action",
+    "name": "Action"
+  },
+  {
+    "id": 16,
+    "slug": "animation",
+    "name": "Animerat"
+  },
+  {
+    "id": 12,
+    "slug": "adventure",
+    "name": "Äventyr"
+  },
+  {
+    "id": 99,
+    "slug": "documentary",
+    "name": "Dokumentär"
+  },
+  {
+    "id": 18,
+    "slug": "drama",
+    "name": "Drama"
+  },
+  {
+    "id": 10751,
+    "slug": "family",
+    "name": "Familj"
+  },
+  {
+    "id": 14,
+    "slug": "fantasy",
+    "name": "Fantasy"
+  },
+  {
+    "id": 36,
+    "slug": "history",
+    "name": "Historisk"
+  },
+  {
+    "id": 35,
+    "slug": "comedy",
+    "name": "Komedi"
+  },
+  {
+    "id": 10752,
+    "slug": "war",
+    "name": "Krig"
+  },
+  {
+    "id": 80,
+    "slug": "crime",
+    "name": "Kriminal"
+  },
+  {
+    "id": 10402,
+    "slug": "music",
+    "name": "Music"
+  },
+  {
+    "id": 9648,
+    "slug": "mystery",
+    "name": "Mystik"
+  },
+  {
+    "id": 10749,
+    "slug": "romance",
+    "name": "Romantik"
+  },
+  {
+    "id": 878,
+    "slug": "science-fiction",
+    "name": "Science Fiction"
+  },
+  {
+    "id": 27,
+    "slug": "horror",
+    "name": "Skräck"
+  },
+  {
+    "id": 53,
+    "slug": "thriller",
+    "name": "Thriller"
+  },
+  {
+    "id": 10770,
+    "slug": "tv-movie",
+    "name": "TV-film"
+  },
+  {
+    "id": 37,
+    "slug": "western",
+    "name": "Västern"
+  }
+]

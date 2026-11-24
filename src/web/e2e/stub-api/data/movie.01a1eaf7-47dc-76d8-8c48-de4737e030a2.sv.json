@@ -1,0 +1,134 @@
+{
+  "id": "01a1eaf7-47dc-76d8-8c48-de4737e030a2",
+  "tmdbId": 1368337,
+  "imdbId": "tt33764258",
+  "title": "The Odyssey",
+  "originalTitle": "The Odyssey",
+  "originalLanguage": "en",
+  "releaseDate": "2026-07-15",
+  "year": 2026,
+  "runtimeMinutes": 173,
+  "overview": "I en adaption av Homeros episka epos får vi följa Odysseus, den legendariske kungen av Ithaka, på hans långa och farofyllda resa hem efter det trojanska kriget. Under sin färd ställs han inför gudars nycker, mytologiska monstrum och prövningar som tänjer både hans list och hans mänsklighet till bristningsgränsen.",
+  "tagline": "Trotsa gudarna.",
+  "posterPath": "/5rhTDKUhPYvpdQIijFIs5VoWsON.jpg",
+  "backdropPath": "/sdkZMG32J5aG0us2zoLbnD7Kd26.jpg",
+  "voteAverage": 8.0,
+  "voteCount": 4999,
+  "keywords": [
+    "ship",
+    "trojan war",
+    "greek mythology",
+    "historical fiction",
+    "ancient world",
+    "period drama",
+    "based on song, poem or rhyme",
+    "greek history",
+    "voyage",
+    "peplum",
+    "ancient",
+    "trojan horse",
+    "mediterranean sea",
+    "bronze age",
+    "mythical",
+    "odyssey",
+    "sword and sandal",
+    "epic fantasy"
+  ],
+  "genres": [
+    {
+      "id": 28,
+      "slug": "action",
+      "name": "Action"
+    },
+    {
+      "id": 12,
+      "slug": "adventure",
+      "name": "Äventyr"
+    },
+    {
+      "id": 14,
+      "slug": "fantasy",
+      "name": "Fantasy"
+    }
+  ],
+  "directors": [
+    {
+      "id": "01a1eaf7-3512-7d07-b8d9-3b9b20f5cf01",
+      "name": "Christopher Nolan"
+    }
+  ],
+  "writers": [
+    {
+      "id": "01a1eaf7-3512-7d07-b8d9-3b9b20f5cf01",
+      "name": "Christopher Nolan"
+    }
+  ],
+  "cast": [
+    {
+      "id": "01a1eaf7-3871-7e1b-a561-39159c618396",
+      "name": "Matt Damon",
+      "character": "Odysseus"
+    },
+    {
+      "id": "01a1eaf7-42b7-752a-bff0-a64d1b9b40c7",
+      "name": "Tom Holland",
+      "character": "Telemachus"
+    },
+    {
+      "id": "01a1eaf7-3518-7fa3-b8dd-6dfbf59d0225",
+      "name": "Anne Hathaway",
+      "character": "Penelope"
+    },
+    {
+      "id": "01a1eaf7-387a-7da8-a6e0-e3ed2054cbce",
+      "name": "Robert Pattinson",
+      "character": "Antinous"
+    },
+    {
+      "id": "01a1eaf7-448f-717f-969e-fb04b7528995",
+      "name": "Himesh Patel",
+      "character": "Eurylochus"
+    },
+    {
+      "id": "01a1eaf7-40ed-7edb-902f-62d34c7e21dd",
+      "name": "Charlize Theron",
+      "character": "Calypso"
+    },
+    {
+      "id": "01a1eaf7-3526-7e22-89f2-d7a4ee9d0d21",
+      "name": "John Leguizamo",
+      "character": "Eumaeus"
+    },
+    {
+      "id": "01a1eaf7-480e-7d29-8ec4-792e3d392fe0",
+      "name": "Travis Scott",
+      "character": "Bard"
+    },
+    {
+      "id": "01a1eaf7-40f8-7d03-9bba-058d13fa0809",
+      "name": "Corey Hawkins",
+      "character": "Polybus"
+    },
+    {
+      "id": "01a1eaf7-480e-72ed-8542-81f1f282cca8",
+      "name": "Jarreth J. Merz",
+      "character": "Leodes"
+    }
+  ],
+  "offers": [
+    {
+      "id": "01a1eaf7-47dc-7f4f-838f-de4e6d2fc27c",
+      "type": "buy",
+      "priceMinor": 1499,
+      "currency": "USD",
+      "rentalHours": null
+    },
+    {
+      "id": "01a1eaf7-47dc-741a-9562-8bf4615779c1",
+      "type": "rent",
+      "priceMinor": 499,
+      "currency": "USD",
+      "rentalHours": 48
+    }
+  ]
+}

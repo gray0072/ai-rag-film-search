@@ -74,7 +74,7 @@ text below is the original decision.
   migration that is not, `./restore.sh <dump> <previous tag>` with the dump `deploy.sh` takes before every migration.
 
 ## Consequences
-- (2026-11-24) From I23 the web image is a Node server for Next.js and Caddy moves to its own proxy image ([ADR-0014](0014-nextjs-web-app-for-seo.md)); the rest of this decision stays.
+- (2026-11-24, done in I23) The web image is the Next.js standalone server (`filmsearch-web`, Node 24) and Caddy moved to its own image (`filmsearch-proxy`, service `proxy`), which routes `/api`, `/fake-checkout`, `/health` and `/alive` to the API and everything else to `web:3000` ([ADR-0014](0014-nextjs-web-app-for-seo.md)); `deploy.sh` checks health through `proxy`. The rest of this decision stays.
 - Easier: a production-like stack runs on any machine with Docker (`SKIP_PULL=1 ./deploy.sh local`), and the release
   workflow tests exactly the images it ships. The demo's search quality is the measured one (Ollama EmbeddingGemma
   scored the same as LM Studio, report `2026-11-19_search_i20-ollama-embeddinggemma.md`).

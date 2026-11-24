@@ -45,9 +45,9 @@ flowchart LR
     WRK -- import --> TMDB
 ```
 
-Local orchestration: **.NET Aspire AppHost** starts PostgreSQL (container with pgvector), the API, the Worker and the web dev server (Vite until I23, Next.js from I23), and shows logs, traces and metrics in the Aspire dashboard. See [ADR-0005](../adr/0005-dotnet-aspire.md).
+Local orchestration: **.NET Aspire AppHost** starts PostgreSQL (container with pgvector), the API, the Worker and the Next.js dev server of the web app, and shows logs, traces and metrics in the Aspire dashboard. See [ADR-0005](../adr/0005-dotnet-aspire.md).
 
-**Web app (from I23, [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)):** a Next.js server. Public pages (catalog, movie, genre) are server components rendered from the API, cached and revalidated by tag; personal pages (search, cart, checkout, library, chat, sign-in, admin) are client components that call `/api` from the browser as before. Server rendering is anonymous (no cookies), reads data only through the API, and never calls rate-limited endpoints. Up to I22 the web app is a Vite SPA served as static files. Rules per route: [spec 11 §4](11-seo.md#4-rendering-and-caching-per-route).
+**Web app ([ADR-0014](../adr/0014-nextjs-web-app-for-seo.md), since I23):** a Next.js server. Public pages (catalog, movie; genre from I24) are server components rendered from the API (per request in I23; cached and revalidated by tag from I24); personal pages (search, cart, checkout, library, chat, sign-in, admin) are client components that call `/api` from the browser. Server rendering is anonymous (no cookies), reads data only through the API (`Web:ApiInternalUrl`), and never calls rate-limited endpoints. Every page has a URL per language (English at the root, `/ru`, `/sv`; `src/proxy.ts`). Up to I22 the web app was a Vite SPA served as static files. Rules per route: [spec 11 §4](11-seo.md#4-rendering-and-caching-per-route).
 
 ## 3. Tech stack
 
@@ -63,10 +63,10 @@ Local orchestration: **.NET Aspire AppHost** starts PostgreSQL (container with p
 | Movie data | Seed JSON, then TMDB API | [ADR-0003](../adr/0003-movie-data-source-tmdb.md) |
 | Resilience | `Microsoft.Extensions.Http.Resilience` (Polly v8) | |
 | Observability | OpenTelemetry (ServiceDefaults), Aspire dashboard; Langfuse as an option | |
-| Frontend | React 19 + TypeScript, TanStack Query, i18next, shadcn/ui + Tailwind CSS v4 ([ADR-0007](../adr/0007-frontend-stack.md)); Vite + React Router until I23, **Next.js (App Router, self-hosted)** from I23 ([ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)) | API types generated from OpenAPI (openapi-typescript + openapi-fetch + openapi-react-query), used in the browser and on the server |
-| Tests | xUnit, Shouldly, Testcontainers, Vitest + Testing Library, Playwright (smoke tests of a deployment, I20) | |
+| Frontend | React 19 + TypeScript, TanStack Query, i18next, shadcn/ui + Tailwind CSS v4 ([ADR-0007](../adr/0007-frontend-stack.md)); **Next.js 16 (App Router, self-hosted)** ([ADR-0014](../adr/0014-nextjs-web-app-for-seo.md); Vite + React Router up to I22) | API types generated from OpenAPI (openapi-typescript + openapi-fetch + openapi-react-query), used in the browser and on the server |
+| Tests | xUnit, Shouldly, Testcontainers, Vitest + Testing Library, Playwright (smoke tests of a deployment, I20; server rendering against a stub API, I23) | |
 | CI | GitHub Actions | |
-| Containers | Dockerfiles for Api, Worker, Web (Caddy until I23; from I23 a Node image for Next.js and a Caddy proxy image); Docker Compose on one host | [ADR-0012](../adr/0012-deployment-docker-compose-vps.md), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md) |
+| Containers | Dockerfiles for Api, Worker, Web (the Next.js standalone server on Node 24) and Proxy (Caddy with the Caddyfile; up to I22 one Caddy image with the static build); Docker Compose on one host | [ADR-0012](../adr/0012-deployment-docker-compose-vps.md), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md) |
 
 Exact package versions are fixed in iteration I01 and recorded in `Directory.Packages.props` (central package management).
 
@@ -88,7 +88,7 @@ Exact package versions are fixed in iteration I01 and recorded in `Directory.Pac
 │   ├── FilmSearch.Infrastructure/   # EF Core, migrations, Stripe, TMDB clients
 │   ├── FilmSearch.AI/               # providers, embeddings, search ranking, agent loop, prompts
 │   │   └── Prompts/                 # prompt templates as versioned files
-│   └── web/                         # React app (Vite; Next.js App Router from I23)
+│   └── web/                         # Next.js app: src/app/[locale] routes, src/views pages, src/server loaders
 ├── tests/
 │   ├── FilmSearch.UnitTests/
 │   └── FilmSearch.IntegrationTests/ # Testcontainers

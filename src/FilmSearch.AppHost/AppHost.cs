@@ -21,12 +21,22 @@ var worker = builder.AddProject<Projects.FilmSearch_Worker>("worker")
     .WithReference(database)
     .WaitFor(database);
 
-// React app (Vite dev server). `npm install` runs before the start; the API URL is injected
-// as service discovery variables and the Vite dev server proxies /api to it (src/web/vite.config.ts).
-var web = builder.AddViteApp("web", "../web")
+// Web app (I23, ADR-0014): the Next.js dev server. `npm install` runs before the start. The API URL is injected as
+// service discovery variables: the dev server rewrites the browser's /api calls to it (src/web/next.config.ts), and
+// server rendering calls it directly (API_INTERNAL_URL). The API and the dashboard use the ASP.NET Core development
+// certificate, which Node does not trust on its own (not even with the OS store); WithDeveloperCertificateTrust hands
+// it to the process (NODE_EXTRA_CA_CERTS) in local runs only. Traces go to the dashboard over OTLP/HTTP, which is
+// what the Node exporter speaks (@vercel/otel).
+// AddJavaScriptApp runs `npm run dev` (`next dev`, which listens on PORT); AddNextJsApp exists but is experimental and
+// adds only publishing, which the project does with its own Dockerfile (deploy/docker/web.Dockerfile).
+var web = builder.AddJavaScriptApp("web", "../web", "dev")
     .WithNpm(install: true)
+    .WithHttpEndpoint(env: "PORT")
     .WithReference(api)
     .WaitFor(api)
+    .WithEnvironment("API_INTERNAL_URL", api.GetEndpoint("https"))
+    .WithDeveloperCertificateTrust(true)
+    .WithOtlpExporter(OtlpProtocol.HttpProtobuf)
     .WithExternalHttpEndpoints();
 
 // Stripe (I15) sends the browser back to absolute URLs: the API resolves its success / cancel paths against the web app.

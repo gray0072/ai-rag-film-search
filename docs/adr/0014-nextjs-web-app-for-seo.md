@@ -123,6 +123,28 @@ separate iteration (I23) before the SEO features (I24).
 - **How to reverse:** the API contract does not change; client components are plain React. Moving to React Router
   framework mode would replace the routing and data-loading layer, not the components.
 
+## Implementation notes (I23)
+- **Next.js 16.4** (pinned). Its middleware file is `src/proxy.ts` (renamed from `middleware.ts` in Next 16) and runs on
+  Node. The root layout is `app/[locale]/layout.tsx`; the proxy rewrites URLs without a prefix to the `en` segment.
+- **i18next stayed** (next-intl was not needed): one instance per locale and render tree (`createI18n`), the locale from
+  the route, the generated key types unchanged; `i18next-browser-languagedetector` was dropped.
+- **Server data as props**, not hydrated into the TanStack Query cache: the catalog and movie views get their data from
+  the server page; a filter or page change navigates and the server renders the new page (a transition keeps the old
+  one dimmed meanwhile). Personal state stays in TanStack Query.
+- **No caching yet:** the server pages render per request (`dynamic = "force-dynamic"`, `cache: "no-store"`); cache tags,
+  the 1-hour limit and revalidation by the Worker come with I24, when there is something to revalidate.
+- **Development:** the Next.js dev server rewrites `/api` and `/fake-checkout` to the API like the Vite proxy did. Its
+  gzip compression buffered the chat stream (the whole answer at once); with `compress: false` it streams token by token
+  (production compression is Caddy's). Node does not trust the ASP.NET development certificate; the AppHost hands it
+  over with `WithDeveloperCertificateTrust(true)`.
+- **404 pages:** with the root layout below a dynamic segment, a `notFound()` answers 404 with `noindex`, but Next.js
+  sends a minimal HTML document and the browser draws the not-found page from the payload. Crawlers go by the status;
+  `global-not-found.js` (experimental, unmatched URLs only) was not worth it.
+- **Header in the HTML of every page:** components that read the query string while rendering need a Suspense boundary
+  on prerendered pages; in the header such a boundary was rendered again when the router updated before hydration, and
+  text typed into the search box early was lost. The header reads `window.location` in handlers and effects instead,
+  and the search box is a plain `GET /search` form until hydration.
+
 ---
 
 **Previous:** [ADR-0013](0013-admin-pages-in-the-store-app.md) · **See also:** [All ADRs](README.md) ·
