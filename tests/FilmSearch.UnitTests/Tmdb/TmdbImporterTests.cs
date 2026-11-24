@@ -42,6 +42,21 @@ public sealed class TmdbImporterTests
         progress.Select(p => p.Phase).Distinct().ShouldBe([TmdbImportPhase.Genres, TmdbImportPhase.Listing, TmdbImportPhase.Movies, TmdbImportPhase.Embeddings]);
         progress.Last().Embeddings.ShouldNotBeNull();
         harness.Indexer.Requests.ShouldHaveSingleItem().ShouldBe(new ReindexRequest());
+
+        // FR-SEO-10: the pages of the saved movies are revalidated once, with all changed ids.
+        harness.Notifier.Movies.ShouldHaveSingleItem().ShouldBe([IdOf(278), IdOf(550), IdOf(680)], ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task A_rerun_without_changes_still_tells_the_web_app_but_with_no_movies()
+    {
+        var harness = new Harness(new TmdbStub());
+        await harness.Importer.ImportAsync(new TmdbImportRequest(TmdbIds: [278]), null, Ct);
+
+        await harness.Importer.ImportAsync(new TmdbImportRequest(TmdbIds: [278]), null, Ct);
+
+        harness.Notifier.Movies.Count.ShouldBe(2);
+        harness.Notifier.Movies[1].ShouldBeEmpty();
     }
 
     [Fact]
@@ -111,6 +126,7 @@ public sealed class TmdbImporterTests
                 _services.GetRequiredService<TmdbClient>(),
                 Writer,
                 Indexer,
+                Notifier,
                 _services.GetRequiredService<IOptions<TmdbOptions>>(),
                 NullLogger<TmdbImporter>.Instance);
         }
@@ -118,6 +134,8 @@ public sealed class TmdbImporterTests
         public FakeCatalogWriter Writer { get; } = new();
 
         public FakeIndexer Indexer { get; } = new();
+
+        public RecordingNotifier Notifier { get; } = new();
 
         public TmdbImporter Importer { get; }
 
@@ -144,9 +162,28 @@ public sealed class TmdbImporterTests
         {
             Movies.AddRange(movies);
             Sources.Add(source);
-            var created = movies.Count(m => _known.Add(m.TmdbId));
-            return Task.FromResult(new UpsertResult(created, 0, movies.Count - created));
+            var created = movies.Where(m => _known.Add(m.TmdbId)).ToList();
+            return Task.FromResult(new UpsertResult(created.Count, 0, movies.Count - created.Count)
+            {
+                ChangedMovieIds = [.. created.Select(m => IdOf(m.TmdbId))],
+            });
         }
+    }
+
+    /// <summary>The catalog id the fake writer gives a TMDB movie.</summary>
+    private static Guid IdOf(int tmdbId) => new(tmdbId, 0, 0, new byte[8]);
+
+    private sealed class RecordingNotifier : ICatalogChangeNotifier
+    {
+        public List<IReadOnlyCollection<Guid>> Movies { get; } = [];
+
+        public Task MoviesChangedAsync(IReadOnlyCollection<Guid> movieIds, CancellationToken cancellationToken)
+        {
+            Movies.Add(movieIds);
+            return Task.CompletedTask;
+        }
+
+        public Task CatalogChangedAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class FakeIndexer : IMovieEmbeddingIndexer

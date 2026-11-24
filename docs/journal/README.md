@@ -13,11 +13,11 @@ session's prompts, the commit and the evaluation reports. It is written from the
 |---|---|
 | Calendar time | 3 days, 2026-11-17 to 2026-11-19, for M1–M6; M7 from 2026-11-24 |
 | Sessions with a coding agent | 30 (Claude Code), some of them in parallel worktrees |
-| Iterations | I00–I23 done (I21 is this documentation and its [website](https://gray0072.github.io/ai-rag-film-search/); I22 added the admin pages; I23 moved the web app to Next.js) |
+| Iterations | I00–I24 done (I21 is this documentation and its [website](https://gray0072.github.io/ai-rag-film-search/); I22 added the admin pages; I23 moved the web app to Next.js; I24 added the SEO features) |
 | Architecture decisions | 14 [ADRs](../adr/README.md) |
 | Evaluation reports | 30 in [evals/reports](../../evals/reports/) |
 | Tests at the end of M5 | 524 .NET (375 unit, 149 integration with real PostgreSQL), 66 web, 6 Playwright smoke tests |
-| Tests after I23 | 530 .NET, 92 web, 12 Playwright server rendering tests (stub API, in CI), 7 smoke tests |
+| Tests after I24 | 576 .NET, 120 web, 25 Playwright server rendering tests (stub API, in CI), 7 smoke tests |
 | Search quality, Recall@10 | keyword 0.30 → hybrid 0.87 (local model) → 0.93 (Qwen3 embeddings) |
 | Assistant pass rate | 78% (Gemma 4 E4B, local), 92% (DeepSeek V4.1 Flash); 0 orders without the customer's click |
 
@@ -59,6 +59,7 @@ timeline
 | | [I22 Admin UI](../plan/iterations/I22-admin-ui.md) | — (unplanned) | S28 | Follow-ups of I21: admin pages instead of `curl`, search defaults as a setting, image labels |
 
 | [M7](m7-discoverable-store.md) | [I23 Next.js web app](m7-discoverable-store.md#i23--nextjs-web-app) | 2–3 | S30 | Page caching moved to I24; the 404 page is drawn by the browser |
+| | [I24 SEO features](m7-discoverable-store.md#i24--seo-features) | 2 | S31 | Sitemaps as route handlers; 308 in the proxy; genre page performance 82–83 (target 90) |
 
 M7 (SEO; [roadmap](../plan/roadmap.md#milestones), I23–I27) is under way; its rows are added here as its iterations finish.
 
@@ -123,6 +124,7 @@ can be found together.
 - Two hosts with a public `Program`; a connection string without its password ([I16](m4-real-integrations.md#i16--tmdb-sync-and-worker))
 - A refused `localhost` connection takes 2 s per attempt on Windows ([I19](m5-production-ready.md#i19--resilience-caching-rate-limiting))
 - Next.js: `src/pages` collides with the Pages Router; query-string hooks need Suspense on prerendered pages, and a header boundary lost early typing; gzip buffered the chat stream through the dev server; Node does not trust the ASP.NET dev certificate ([I23](m7-discoverable-store.md#i23--nextjs-web-app))
+- SEO on Next.js: metadata streamed into `<body>` for unknown bots, a doubled `Location` header on a redirect from a cached page, one shared cache tag expiring every page at once, duplicate titles of untranslated names ([I24](m7-discoverable-store.md#i24--seo-features))
 
 ### Security
 - API keys in untracked files in the repository root → user secrets ([I04](m1-store-without-ai.md#i04--keyword-search-and-filters), [I05](m2-smart-search.md#i05--ai-provider-layer))

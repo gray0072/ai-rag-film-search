@@ -33,6 +33,9 @@ export default defineConfig({
       env: {
         API_INTERNAL_URL: `http://localhost:${String(stubPort)}`,
         SEO_ALLOW_INDEXING: "false",
+        // Canonical URLs come from configuration, never from the request (spec 11 §8).
+        SEO_PUBLIC_BASE_URL: "https://filmsearch.test",
+        WEB_REVALIDATE_SECRET: "e2e-revalidate-secret-0123456789",
       },
     },
   ],

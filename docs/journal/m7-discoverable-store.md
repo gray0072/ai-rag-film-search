@@ -6,11 +6,12 @@
 a URL per language, metadata, structured data and sitemaps, then numbers from the search consoles
 ([roadmap](../plan/roadmap.md#milestones), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md),
 [spec 11](../spec/11-seo.md), [guide ch. 15](../guide/15-seo-and-server-rendering.md)). Planned in session S29.
-**Fact so far:** I23 done on 2026-11-24 in one session (S30); I24–I27 to do.
+**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I25–I27 to do.
 
 | Iteration | Planned sessions | Fact | Key number |
 |---|---|---|---|
 | [I23 Next.js web app](#i23--nextjs-web-app) | 2–3 | S30 | 50 movie pages without cookies: 0 `Set-Cookie`, 0 new owners |
+| [I24 SEO features](#i24--seo-features) | 2 | S31 | Audit of 3057 pages: 0 errors; Lighthouse SEO 100 |
 
 ---
 
@@ -55,6 +56,47 @@ with its API calls:
 component changes to imports, and the memory router kept `renderApp(url)`, so the 79 component tests were ported almost
 unchanged. Deviations: no page caching yet (moved to I24 with the revalidation it needs), the 404 HTML shell, and the
 5xx → 503 rule of spec 11 §4 moved to I24.
+
+---
+
+## I24 — SEO features
+
+[Plan](../plan/iterations/I24-seo-features.md) · [Session S31](../prompts/sessions/2026-11-24_S31_seo-features.md) ·
+[Spec 11](../spec/11-seo.md) · [Audit report](../../evals/reports/2026-11-24_I24_seo-audit.md)
+
+**Built:** readable movie URLs (`/movies/the-godfather-1972`; Cyrillic transliterated, `-2` for collisions, never
+changed; old id URLs → 308), genre landing pages with localized intros, metadata (localized titles fitted to 65
+characters, descriptions, canonical, `hreflang` with `x-default`, Open Graph, Twitter), JSON-LD (`Movie` with `Offer`s
+priced from the database, `BreadcrumbList`, `CollectionPage`, `WebSite`, `Organization`), a sitemap index with all
+three languages, `robots.txt` with the private areas, cached server pages (API responses under tags, movie pages ISR)
+refreshed by the Worker after an import, 503 with `Retry-After` when a page cannot render, `next/image` with TMDB's own
+sizes, and `tools/seo-audit`, a crawler that checks all of it.
+
+| Check | Result |
+|---|---|
+| `tools/seo-audit` on the compose stack (indexing on) | 1019 sitemap URLs, 3057 pages, 16 spot checks: **0 errors** (first run: 118) |
+| Lighthouse mobile, catalog / movie / genre | SEO 100 / 100 / 100; performance 92 / 88–95 / 82–83; CLS 0 / 0.003 / 0.003 |
+| A changed movie (title changed in the database, revalidation call) | new title on the next request; other cached pages kept |
+| API stopped | cached movie page 200; an uncached genre page 503 with `Retry-After: 120` |
+| Client JavaScript of a movie page (gzip) | 309 → 245 KB after the lazy chat panel and one language's texts |
+| Tests | .NET 576 (+46: slugs, the notifier, the migration's backfill, by-slug, sitemap, Worker revalidation), web 120 unit (+28), 25 server rendering e2e (+13) |
+
+| Problem | Cause | Solution |
+|---|---|---|
+| Two `Location` headers on the 308 from an id URL | Next.js 16.4 duplicates it when a cached (ISR) page redirects on a cache miss | The proxy does the redirect (one API call for old URLs only) |
+| Canonical and `hreflang` missing in `<head>` on genre pages for the audit and Playwright | Next.js streams metadata of dynamic pages into `<body>` for clients it does not know as bots | `htmlLimitedBots: /.*/` |
+| 112 duplicate titles in the first audit | Untranslated names with a non-localized short template; two movies "The Odyssey (2026)" | Localized short templates; the director tells colliding movies apart; uniqueness is checked per language |
+| Every movie page answered 503 after one revalidation while the API was down | The shared `movies` tag expired at once (`expire: 0`) | Only `movie:{id}` expires at once; `movies` and `catalog` are stale-while-revalidate (`"max"`) |
+| Catalog CLS 0.137 | The filter panel's genres arrived after hydration | The layout's server-loaded genres are the query's initial data |
+| The Markdown renderer in every public page (≈ 45 KB gzip) | The assistant drawer in the header imported the chat panel | `next/dynamic` when the drawer opens |
+| A first audit flagged `https://localhost` vs `https://localhost/` | Next.js writes the root canonical without the slash | The audit normalizes URLs |
+| Backfill of existing slugs in SQL vs new slugs in C# | Two implementations of one rule | One migration function, frozen with the migration; an integration test runs the real migration on old rows and compares with `MovieSlug` |
+
+**Plan vs fact:** one session instead of two. Deviations: route handlers instead of `app/sitemap.ts` (no sitemap
+index in the convention), the id → slug redirect in the proxy, Caddy maps the web app's 500 to 503 (Next.js cannot set
+503 for a page), the single-genre catalog gets a canonical instead of `noindex` (they contradict), performance ≥ 90 met
+on the catalog and (mostly) the movie page but not on the genre page in the lab (follow-up for I25 on the demo), the
+Rich Results Test was not run (needs a public URL or the owner's browser: I25).
 
 ---
 

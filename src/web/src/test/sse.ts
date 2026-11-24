@@ -62,6 +62,7 @@ function aChatMovieBase() {
   const movie = aMovie();
   return {
     id: movie.id,
+    slug: movie.slug,
     title: movie.title,
     year: movie.year,
     posterPath: movie.posterPath,

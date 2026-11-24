@@ -1,6 +1,7 @@
 /**
  * Settings of the web server, read from the environment at run time (the standalone server is built once and
- * configured per environment). Names in the configuration reference: `Web:ApiInternalUrl`, `Seo:AllowIndexing`.
+ * configured per environment). Names in the configuration reference: `Web:ApiInternalUrl`, `Seo:AllowIndexing`,
+ * `Seo:PublicBaseUrl`, `Web:RevalidateSecret`.
  * No `server-only` here: the proxy and the instrumentation read these too.
  */
 
@@ -19,4 +20,22 @@ export function apiInternalUrl(): string {
  */
 export function allowIndexing(): boolean {
   return process.env.SEO_ALLOW_INDEXING?.toLowerCase() === "true";
+}
+
+/**
+ * The origin of canonical URLs, `hreflang` alternates, sitemaps and Open Graph (`SEO_PUBLIC_BASE_URL`, spec 11 §8): the
+ * demo's `PUBLIC_URL`. Pages are the same on every host, so the absolute URLs come from configuration, never from the
+ * request (a crawler that reaches the server by another name must still see the public URLs).
+ */
+export function publicBaseUrl(): string {
+  return (process.env.SEO_PUBLIC_BASE_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+}
+
+/**
+ * Shared secret of the revalidation endpoint (`WEB_REVALIDATE_SECRET`, I24): the API and the Worker send it as a bearer
+ * token after catalog changes. Unset: the endpoint refuses every call.
+ */
+export function revalidateSecret(): string | undefined {
+  const secret = process.env.WEB_REVALIDATE_SECRET?.trim();
+  return secret === undefined || secret === "" ? undefined : secret;
 }

@@ -59,6 +59,11 @@ Type into the search box and press Enter. The search page has the catalog filter
 
 ![A movie page](../images/screenshots/movie.png)
 
+Every movie page has an address you can share, the same in every language but for the prefix:
+`/movies/the-godfather-1972` in English, `/ru/movies/…` in Russian, `/sv/movies/…` in Swedish. The genre chips
+lead to the genre's own page ("Drama movies", with a short introduction and the most popular dramas); the footer
+lists all genres.
+
 Click a poster to open the movie: title (and original title), year, runtime, genres, rating with the number of votes,
 description, director, writers, cast, and under **Watch** the buttons **Buy for $…** and **Rent for 48 h, $…**. If you
 already own or rent the movie, or it is in your cart, the page says so. **Similar movies** at the bottom are the movies

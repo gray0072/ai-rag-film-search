@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { useEffect } from "react";
 import { AppProviders } from "@/components/app/AppProviders";
+import { messagesOf } from "@/i18n";
 import { AppLayout } from "@/components/app/layout/AppLayout";
 import { splitLocale } from "@/i18n/paths";
 import { AppRoutes, routeParams } from "./appRoutes";
@@ -17,7 +18,7 @@ function TestApp({ queryClient }: { queryClient: QueryClient }) {
   }, [locale]);
 
   return (
-    <AppProviders locale={locale} queryClient={queryClient}>
+    <AppProviders locale={locale} messages={messagesOf(locale)} queryClient={queryClient}>
       <AppLayout>
         <AppRoutes />
       </AppLayout>

@@ -30,6 +30,13 @@ export default function config(phase: string): NextConfig {
     // points to the Next.js docs bundled in node_modules/next/dist/docs).
     agentRules: false,
     reactStrictMode: true,
+    // Metadata in <head> for every client, not only for the user agents Next.js knows as bots: dynamic pages (the
+    // catalog, genre pages) would otherwise stream it into <body> for other crawlers, link previews and the audit tool
+    // (tools/seo-audit), which read the HTML without JavaScript (I24).
+    htmlLimitedBots: /.*/,
+    // Posters come from the TMDB CDN through a custom loader (src/lib/tmdb.ts, spec 11 §9): the srcset widths are
+    // TMDB's own sizes, so every candidate is a ready-made file (w92 … w780).
+    images: { deviceSizes: [500, 780], imageSizes: [92, 154, 185, 342] },
     // The app has no locale-specific `next.config` i18n: locales are a route segment (`app/[locale]`, src/proxy.ts).
     ...(development && {
       rewrites() {

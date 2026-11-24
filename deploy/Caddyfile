@@ -32,6 +32,12 @@
 		}
 	}
 
+	# The web app's revalidation endpoint (I24) is for the API and the Worker inside the compose network only.
+	@internal path /internal/*
+	handle @internal {
+		respond 404
+	}
+
 	# Everything else is the web app: server-rendered pages, the client app and its assets (/_next/static/… carry a
 	# content hash and are sent by Next.js with an immutable Cache-Control).
 	handle {
@@ -40,6 +46,16 @@
 			# (a deploy), requests wait for it up to 30 s instead of failing with 502/503.
 			lb_try_duration 30s
 			lb_try_interval 500ms
+
+			# Spec 11 §4 (I24): a page that failed to render (the API is down) answers 503 with Retry-After, so a
+			# crawler comes back later instead of dropping the URL. Next.js itself can only answer 500; the error page
+			# is kept as the body. Cached pages are still served while the API is down.
+			@failed status 500
+			handle_response @failed {
+				header Retry-After 120
+				copy_response_headers
+				copy_response 503
+			}
 		}
 	}
 

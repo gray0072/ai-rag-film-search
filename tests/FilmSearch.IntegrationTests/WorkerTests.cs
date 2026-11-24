@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using FilmSearch.Api.Modules.Search;
+using FilmSearch.Core.Catalog;
 using FilmSearch.Core.Ingestion;
 using FilmSearch.IntegrationTests.Infrastructure;
 using FilmSearch.Tests.Fixtures;
@@ -73,6 +74,41 @@ public sealed class WorkerTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task An_import_revalidates_the_pages_of_the_changed_movies_and_survives_a_web_app_that_is_down()
+    {
+        // FR-SEO-10 (I24): after the movies are saved the Worker tells the web app which pages changed.
+        var connectionString = await postgres.CreateDatabaseAsync("worker_revalidate");
+        await using var api = new FilmSearchApiFactory(postgres, connectionString);
+        using var client = await api.CreateAdminClientAsync();
+        var web = new WebAppStub();
+        await using var worker = await TestWorker.StartAsync(connectionString, settings: WebAppStub.Settings, configureServices: web.Register);
+
+        var first = await RunImportAsync(client, new { tmdbIds = new List<int> { 278, 550 } });
+
+        first.State.ShouldBe(JobState.Succeeded, first.Error);
+        var call = web.Calls.ShouldHaveSingleItem();
+        call.Url.ShouldBe(new Uri($"{WebAppStub.Url}/internal/revalidate"));
+        call.Secret.ShouldBe(WebAppStub.Secret);
+        call.Catalog.ShouldBeFalse();
+        var ids = await MovieIdsAsync(client, "the-shawshank-redemption-1994", "fight-club-1999");
+        call.Movies.ShouldBe(ids, ignoreOrder: true);
+
+        // A changed movie, and the web app is down: the import still succeeds; the call was tried twice.
+        var changed = JsonNode.Parse(TmdbStub.Recorded("movie-550"))!;
+        changed["overview"] = "A night watchman starts an underground boxing club.";
+        worker.Tmdb.Override("/3/movie/550", changed.ToJsonString());
+        web.Down = true;
+
+        var second = await RunImportAsync(client, new { tmdbIds = new List<int> { 278, 550 } });
+
+        second.State.ShouldBe(JobState.Succeeded, second.Error);
+        second.GetResult<TmdbImportResult>().ShouldNotBeNull().Updated.ShouldBe(1);
+        var failed = web.Calls.Skip(1).ToList();
+        failed.Count.ShouldBe(2);
+        failed.ShouldAllBe(c => c.Failed && c.Movies.Count == 1 && c.Movies[0] == ids[1]);
+    }
+
+    [Fact]
     public async Task A_second_import_is_refused_while_one_is_queued_and_bad_requests_are_400()
     {
         // No worker: the job stays queued.
@@ -112,6 +148,18 @@ public sealed class WorkerTests(PostgresFixture postgres)
         job.State.ShouldBe(JobState.Failed);
         job.Error.ShouldNotBeNull().ShouldContain("Tmdb:ApiKey");
         worker.Tmdb.Requests.ShouldBeEmpty();
+    }
+
+    private static async Task<List<Guid>> MovieIdsAsync(HttpClient client, params string[] slugs)
+    {
+        var ids = new List<Guid>();
+        foreach (var slug in slugs)
+        {
+            var movie = await client.GetFromJsonAsync<MovieDetails>($"/api/movies/by-slug/{slug}", CatalogApiFixture.Json, Ct);
+            ids.Add(movie.ShouldNotBeNull().Id);
+        }
+
+        return ids;
     }
 
     private static async Task<JobStatus> RunImportAsync(HttpClient client, object body)

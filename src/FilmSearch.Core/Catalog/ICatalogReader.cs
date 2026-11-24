@@ -10,6 +10,12 @@ public interface ICatalogReader
 
     Task<MovieDetails?> GetMovieAsync(Guid id, string locale, CancellationToken cancellationToken);
 
+    /// <summary>The movie with this URL slug (I24, spec 11 §3), or null.</summary>
+    Task<MovieDetails?> GetMovieBySlugAsync(string slug, string locale, CancellationToken cancellationToken);
+
+    /// <summary>A page of the data for the web app's sitemaps (I24, spec 11 §7).</summary>
+    Task<CatalogSitemap> GetSitemapAsync(int page, int pageSize, CancellationToken cancellationToken);
+
     /// <summary>Details of several movies in the order of <paramref name="ids"/>; unknown ids are skipped.</summary>
     Task<IReadOnlyList<MovieDetails>> GetMovieDetailsAsync(IReadOnlyList<Guid> ids, string locale, CancellationToken cancellationToken);
 

@@ -83,6 +83,7 @@ public static class AssistantLimits
 
 /// <summary>A movie shown next to an assistant message. Built from the catalog (prices from the DB), never from model text (FR-AST-3).</summary>
 /// <param name="Id">Movie id.</param>
+/// <param name="Slug">URL slug of the movie page.</param>
 /// <param name="Title">Title in the request locale.</param>
 /// <param name="Year">Release year.</param>
 /// <param name="PosterPath">TMDB poster path; the UI builds the image URL.</param>
@@ -92,6 +93,7 @@ public static class AssistantLimits
 /// <param name="Reason">Why the movie fits the request (reserved; not filled yet).</param>
 public sealed record MovieCard(
     Guid Id,
+    string Slug,
     string Title,
     int? Year,
     string? PosterPath,
@@ -102,6 +104,7 @@ public sealed record MovieCard(
 {
     public static MovieCard From(MovieSummary movie) => new(
         movie.Id,
+        movie.Slug,
         movie.Title,
         movie.Year,
         movie.PosterPath,

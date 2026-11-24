@@ -7,7 +7,15 @@ import { parseFilters, parsePage, parseSort, toListQuery } from "@/features/filt
 import { useLocale } from "@/i18n/LocaleProvider";
 import type { SupportedLanguage } from "@/i18n/languages";
 import { useAppPath, useLocation } from "@/lib/router";
-import { loadMovie, loadMovieList, loadSimilarMovies } from "@/server/catalog";
+import { pageSize } from "@/features/filters/filters";
+import {
+  isMovieId,
+  loadGenres,
+  loadMovie,
+  loadMovieBySlug,
+  loadMovieList,
+  loadSimilarMovies,
+} from "@/server/catalog";
 import { AdminAiPage } from "@/views/admin/AdminAiPage";
 import { AdminCatalogPage } from "@/views/admin/AdminCatalogPage";
 import { AdminEmbeddingsPage } from "@/views/admin/AdminEmbeddingsPage";
@@ -16,6 +24,7 @@ import { AdminJobsPage } from "@/views/admin/AdminJobsPage";
 import { CartPage } from "@/views/CartPage";
 import { CatalogPage } from "@/views/CatalogPage";
 import { ChatPage } from "@/views/ChatPage";
+import { GenrePage } from "@/views/GenrePage";
 import { CheckoutCancelPage } from "@/views/CheckoutCancelPage";
 import { CheckoutSuccessPage } from "@/views/CheckoutSuccessPage";
 import { LibraryPage } from "@/views/LibraryPage";
@@ -54,7 +63,8 @@ const admin = (page: ReactNode) => <AdminLayout>{page}</AdminLayout>;
 
 const routes: Route[] = [
   route("/", () => <CatalogRoute />),
-  route("/movies/:id", ({ id = "" }) => <MovieRoute id={id} />),
+  route("/movies/:slug", ({ slug = "" }) => <MovieRoute slug={slug} />),
+  route("/genres/:slug", ({ slug = "" }) => <GenreRoute slug={slug} />),
   route("/search", () => <SearchPage />),
   route("/cart", () => <CartPage />),
   route("/checkout/success", () => <CheckoutSuccessPage />),
@@ -148,19 +158,45 @@ function CatalogRoute() {
   );
 }
 
-function MovieRoute({ id }: { id: string }) {
+function MovieRoute({ slug }: { slug: string }) {
   return (
     <ServerRoute
       load={async (locale) => {
-        const [movie, similar] = await Promise.all([
-          loadMovie(locale, id),
-          loadSimilarMovies(locale, id),
-        ]);
+        // An id URL answers 308 to the slug URL on the server; here the page is shown at the id URL.
+        const movie = isMovieId(slug)
+          ? await loadMovie(locale, slug)
+          : await loadMovieBySlug(locale, slug);
+        const similar = movie ? await loadSimilarMovies(locale, movie.id) : [];
         return { movie, similar };
       }}
       render={({ movie, similar }) =>
-        // notFound() in app/[locale]/movies/[id]/page.tsx
+        // notFound() in app/[locale]/movies/[slug]/page.tsx
         movie ? <MovieDetailsPage movie={movie} similar={similar} /> : <NotFoundPage />
+      }
+    />
+  );
+}
+
+function GenreRoute({ slug }: { slug: string }) {
+  const { search } = useLocation();
+  const page = parsePage(new URLSearchParams(search).get("page"));
+  return (
+    <ServerRoute
+      load={async (locale) => {
+        const genres = await loadGenres(locale);
+        const genre = genres.find((item) => item.slug === slug);
+        const movies = genre
+          ? await loadMovieList(locale, { genres: slug, sort: "popularity", page, pageSize })
+          : undefined;
+        return { genre, genres, movies };
+      }}
+      render={({ genre, genres, movies }) =>
+        // notFound() in app/[locale]/genres/[slug]/page.tsx
+        genre && movies ? (
+          <GenrePage genre={genre} genres={genres} movies={movies} />
+        ) : (
+          <NotFoundPage />
+        )
       }
     />
   );

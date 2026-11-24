@@ -8,6 +8,7 @@ public sealed record OfferItem(Guid Id, OfferType Type, long PriceMinor, string 
 
 public sealed record MovieSummary(
     Guid Id,
+    string Slug,
     string Title,
     string OriginalTitle,
     int? Year,
@@ -25,6 +26,7 @@ public sealed record CastItem(Guid Id, string Name, string? Character);
 
 public sealed record MovieDetails(
     Guid Id,
+    string Slug,
     int? TmdbId,
     string? ImdbId,
     string Title,
@@ -45,3 +47,9 @@ public sealed record MovieDetails(
     IReadOnlyList<PersonItem> Writers,
     IReadOnlyList<CastItem> Cast,
     IReadOnlyList<OfferItem> Offers);
+
+/// <summary>A movie in the sitemap: its slug and when its data or prices last changed.</summary>
+public sealed record SitemapMovie(string Slug, DateTimeOffset UpdatedAt);
+
+/// <summary>A page of <c>GET /api/catalog/sitemap</c>: movies with an active offer in creation order, and the slugs of the genres that have such movies.</summary>
+public sealed record CatalogSitemap(IReadOnlyList<SitemapMovie> Movies, IReadOnlyList<string> Genres, int Page, int PageSize, int Total);

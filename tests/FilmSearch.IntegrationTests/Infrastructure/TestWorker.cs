@@ -32,7 +32,11 @@ public sealed class TestWorker : IAsyncDisposable
 
     public IServiceProvider Services => _host.Services;
 
-    public static async Task<TestWorker> StartAsync(string connectionString, TmdbStub? tmdb = null, IReadOnlyDictionary<string, string?>? settings = null)
+    public static async Task<TestWorker> StartAsync(
+        string connectionString,
+        TmdbStub? tmdb = null,
+        IReadOnlyDictionary<string, string?>? settings = null,
+        Action<IServiceCollection>? configureServices = null)
     {
         tmdb ??= new TmdbStub();
         var builder = WorkerHost.CreateBuilder([], "Testing");
@@ -60,6 +64,7 @@ public sealed class TestWorker : IAsyncDisposable
             new HashingEmbeddingGenerator(sp.GetRequiredService<IOptions<AiOptions>>().Value.GetEmbeddingProfile((string)key!).Dimensions));
         builder.Services.AddKeyedSingleton<IChatClient>(KeyedService.AnyKey, new ScriptedChatClient());
         builder.Services.AddHttpClient(TmdbClient.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => tmdb);
+        configureServices?.Invoke(builder.Services);
 
         var host = builder.Build();
         await WorkerHost.MigrateOnStartupAsync(host);

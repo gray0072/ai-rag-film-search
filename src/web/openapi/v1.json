@@ -481,6 +481,40 @@
         }
       }
     },
+    "/api/movies/by-slug/{slug}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Movie details found by the URL slug of the movie page (I24). Texts in the Accept-Language locale.",
+        "operationId": "GetMovieBySlug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/genres": {
       "get": {
         "tags": [
@@ -498,6 +532,49 @@
                   "items": {
                     "$ref": "#/components/schemas/GenreItem"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/sitemap": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Data for the web app's sitemaps (I24): paged slugs of movies with an active offer, genre slugs.",
+        "operationId": "GetCatalogSitemap",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogSitemap"
                 }
               }
             }
@@ -2163,6 +2240,7 @@
       "CartLine": {
         "required": [
           "movieId",
+          "slug",
           "title",
           "year",
           "posterPath",
@@ -2181,6 +2259,10 @@
             "type": "string",
             "description": "Movie id.",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug of the movie page."
           },
           "title": {
             "type": "string",
@@ -2290,6 +2372,43 @@
             ]
           }
         }
+      },
+      "CatalogSitemap": {
+        "required": [
+          "movies",
+          "genres",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "movies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitemapMovie"
+            }
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "A page of `GET /api/catalog/sitemap`: movies with an active offer in creation order, and the slugs of the genres that have such movies."
       },
       "CheckoutStart": {
         "required": [
@@ -2962,6 +3081,7 @@
       "LibraryItem": {
         "required": [
           "movieId",
+          "slug",
           "title",
           "year",
           "posterPath",
@@ -2976,6 +3096,13 @@
             "type": "string",
             "description": "Movie id.",
             "format": "uuid"
+          },
+          "slug": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "URL slug of the movie page; null when the movie is no longer in the catalog."
           },
           "title": {
             "type": "string",
@@ -3184,6 +3311,7 @@
       "MovieCard": {
         "required": [
           "id",
+          "slug",
           "title",
           "year",
           "posterPath",
@@ -3197,6 +3325,10 @@
             "type": "string",
             "description": "Movie id.",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug of the movie page."
           },
           "title": {
             "type": "string",
@@ -3249,6 +3381,7 @@
       "MovieDetails": {
         "required": [
           "id",
+          "slug",
           "tmdbId",
           "imdbId",
           "title",
@@ -3275,6 +3408,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
           },
           "tmdbId": {
             "type": [
@@ -3392,6 +3528,7 @@
       "MovieSummary": {
         "required": [
           "id",
+          "slug",
           "title",
           "originalTitle",
           "year",
@@ -3408,6 +3545,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
           },
           "title": {
             "type": "string"
@@ -4220,6 +4360,23 @@
           }
         },
         "description": "Body of `POST /api/chat/conversations/{id}/messages`."
+      },
+      "SitemapMovie": {
+        "required": [
+          "slug",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A movie in the sitemap: its slug and when its data or prices last changed."
       },
       "SseItemOfAssistantEvent": {
         "type": "object",

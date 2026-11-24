@@ -2,7 +2,7 @@
 
 > [Docs](../README.md) › [Spec](00-overview.md) › 11 — SEO
 
-Status: milestone M7. **I23 done** (server rendering, locale URLs, `noindex` of app pages, indexing guard); I24–I27 planned. Decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
+Status: milestone M7. **I23 done** (server rendering, locale URLs, `noindex` of app pages, indexing guard); **I24 done** (slugs, metadata, JSON-LD, sitemaps, genre pages, caching with revalidation, audit tool); I25–I27 planned. Decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
 Why the store needs it: [guide ch. 15](../guide/15-seo-and-server-rendering.md). Requirements: `FR-SEO-*` and `NFR-12`
 in [spec 01](01-requirements.md#seo-seo).
 
@@ -23,18 +23,19 @@ Not goals: paid search, link building, a blog, AMP.
 |---|---|---|---|
 | Catalog, first page | `/` | yes | I23 |
 | Catalog, later pages | `/?page=N` | yes, canonical to itself | I23 |
-| Catalog with filters or a sort | `/?genres=…&sort=…` | `noindex, follow`; a single genre and nothing else → canonical `/genres/{slug}` | I23 (noindex), I24 (canonical) |
-| Movie | `/movies/{slug}` (I23: `/movies/{id}`) | yes | I23 (rendering), I24 (slug, metadata, JSON-LD) |
-| Genre | `/genres/{slug}`, `?page=N` | yes | I24 |
+| Catalog with filters or a sort | `/?genres=…&sort=…` | `noindex, follow`; a single genre and nothing else (but `page`) → canonical `/genres/{slug}` instead of `noindex` (the two signals contradict each other) | I23 (noindex), I24 (canonical) |
+| Movie | `/movies/{slug}`; `/movies/{id}` answers 308 to it | yes; a movie without an active offer keeps its page (without offers) but leaves the sitemap | I23 (rendering), I24 (slug, metadata, JSON-LD) |
+| Genre | `/genres/{slug}`, `?page=N` (a page past the last one: 404) | yes | I24 |
 | Person (director, actor) | `/people/{slug}` | yes when the person has at least 2 movies in the catalog, else `noindex` | I26 |
 | Collection | `/collections/{slug}` | yes when published | I27 |
 | Search | `/search?q=…` | `noindex, follow` (search engines do not want internal search results) | I23 |
 | Cart, checkout, library, chat, sign-in, registration, admin | `/cart`, `/checkout/*`, `/library`, `/chat/*`, `/login`, `/register`, `/admin/*` | `noindex`, disallowed in `robots.txt` | I23 |
 | Not found | any unknown URL | HTTP 404 | I23 |
 
-I23 notes: `robots.txt` with indexing off disallows everything; the list of disallowed app pages comes with I24 (the pages
-already carry `noindex`). A 404 answers with the status and `noindex`, but Next.js sends a minimal HTML document for it
-(the root layout is below the `[locale]` segment) and the browser draws the not-found page; crawlers go by the status.
+Notes: a 404 answers with the status and `noindex`, but Next.js sends a minimal HTML document for it (the root layout
+is below the `[locale]` segment) and the browser draws the not-found page; crawlers and the audit go by the status
+(checked in I24: Googlebot drops a 404 URL whatever its body). Pagination of the catalog, the genre pages and search is
+real links (`<a href="?page=2" rel="next">`), so crawlers find the later pages without JavaScript.
 
 ## 3. URLs and languages
 
@@ -46,7 +47,11 @@ already carry `noindex`). A 404 answers with the status and `noindex`, but Next.
 - The API locale follows the URL: server rendering sends `Accept-Language` of the page's locale.
 - **Slugs** (I24): lower-case ASCII, words joined by `-`, from the English title and the year (`the-godfather-1972`,
   `amelie-2001`); a collision gets `-2`, `-3`. A slug is assigned once and never changes, also when the title changes.
-  One slug for all locales. Old URLs `/movies/{id}` answer 308 to the slug URL. Genres already have slugs (spec 03).
+  One slug for all locales. Cyrillic is transliterated (`stalker-1979`), accents dropped (`amelie-2001`), apostrophes
+  removed (`schindlers-list-1993`); a title without Latin letters after that becomes `movie-{year}`. Old URLs
+  `/movies/{id}` (chat history, bookmarks) answer 308 to the slug URL in the same language; the proxy does it, not the
+  page (Next.js 16.4 sends `Location` twice when a cached page redirects on a cache miss). Genres already have slugs
+  (spec 03).
 - Query parameters other than `page` never make a URL indexable.
 - Trailing slashes are removed (308).
 
@@ -54,10 +59,10 @@ already carry `noindex`). A 404 answers with the status and `noindex`, but Next.
 
 | Route | Rendering | Cached | Revalidated |
 |---|---|---|---|
-| `/`, `/?page=N` | server | yes | tag `catalog`; at most 1 h old |
-| `/?…filters` | server, dynamic | API responses only | — |
-| `/movies/{slug}` | server | yes | tags `movie:{id}`, `catalog`; at most 1 h old |
-| `/genres/{slug}` | server | yes | tag `catalog`; at most 1 h old |
+| `/`, `/?page=N` | server, dynamic (query string) | API responses | tags `catalog`, `movies`; at most 1 h old |
+| `/?…filters` | server, dynamic | API responses | same |
+| `/movies/{slug}` | server, ISR (rendered on the first request, then cached) | page and API responses | tags `movie:{id}`, `catalog` (details), `movies` (slug lookup, similar movies); at most 1 h old |
+| `/genres/{slug}` | server, dynamic (`?page`) | API responses | tags `catalog`, `movies`, `genres`; at most 1 h old |
 | `/people/{slug}`, `/collections/{slug}` | server | yes | tags `person:{id}` / `collection:{id}`, `catalog` |
 | Search, cart, checkout, library, chat, auth, admin | client components in a server-rendered layout | no | — |
 
@@ -66,11 +71,20 @@ Rules:
   of the visitor (cart badge, "in cart", "owned", the user menu) loads in the browser after hydration.
 - **Data only through the API** (`openapi-fetch` with the internal base URL `Web:ApiInternalUrl`), never from the
   database. Server rendering never calls rate-limited endpoints (search, chat).
-- **Freshness** (`FR-SEO-10`): after a TMDB import, a seed load or a reindex the Worker calls the web app's
-  revalidation endpoint with the changed movie ids (or `catalog` for everything); the endpoint needs the shared secret
-  `Web:RevalidateSecret`. A failed call is logged and does not fail the job; the 1-hour limit catches it.
-- Errors (5xx from the API) are not cached; the page answers 503 with `Retry-After` (I24; in I23 the page's error
-  boundary answers 500 with a retry button).
+- **Caching** (I24): server rendering reads the API through Next.js's data cache (`fetch` with `next.revalidate` 3600
+  and tags, `src/server/api.ts`). Every response carries `catalog`; lists, slug lookups and similar movies `movies`;
+  the details of a movie `movie:{id}`; the genre list `genres`. The movie page looks up the slug's id first (cached
+  under `movies`) and then loads the details by id, so a changed movie refreshes its own page only. Only 200 responses
+  are stored. In development (`next dev`) pages are rendered per request anyway.
+- **Freshness** (`FR-SEO-10`): after a TMDB import, a seed load or a reindex the Worker (or the API, for the seed) calls
+  `POST /internal/revalidate` of the web app with `{ movies: [ids] }` (tags `movies` and `movie:{id}`) or
+  `{ catalog: true }` (tag `catalog`); the endpoint needs the shared secret `Web:RevalidateSecret` as a bearer token
+  and expires the tags at once (`revalidateTag(tag, { expire: 0 })`), so the next request renders fresh data. A failed
+  call is logged and counted and does not fail the job; the 1-hour limit catches it. Caddy answers 404 for
+  `/internal/*` from outside.
+- Errors (5xx from the API) are not cached. Next.js can only answer 500 for a page that failed to render (the error
+  boundary with a retry button); Caddy turns a 500 of the web app into **503 with `Retry-After: 120`**, keeping the
+  body. A page that is already cached keeps being served while the API is down.
 - The browser calls `/api` directly through Caddy; Next.js never proxies the chat stream in production.
 
 ## 5. Metadata
@@ -87,8 +101,14 @@ Every indexable page has, in its locale:
 | Twitter | `summary_large_image` | same | same |
 | `<html lang>` | page locale | same | same |
 
-Texts of the templates live in the i18n resources (`en`, `ru`, `sv`), not in code. `noindex` pages get
-`<meta name="robots" content="noindex, follow">` (`nofollow` is not used).
+Texts of the templates live in the i18n resources (`en`, `ru`, `sv`, keys `seo.*`), not in code. A title longer than
+65 characters falls back to a shorter localized template (`{name}: buy or rent | FilmSearch`), then `{name} | FilmSearch`,
+then the name alone (cut at a word); a movie whose slug has a collision suffix adds its director to the name
+(`The Odyssey (2026, Marcel Walz)`), so titles stay unique per language. A description shorter than 50 characters gets
+a localized tail ("Buy or rent it online at FilmSearch."). Later pages of a list say "page N" in the title. The site
+image is `/og-image.png` (1200 × 630) and the logo `/logo.png`, both drawn by `next/og` at build time. Metadata is
+always in `<head>` (`htmlLimitedBots: /.*/`: Next.js would stream it into `<body>` for clients it does not know as
+bots). `noindex` pages get `<meta name="robots" content="noindex, follow">` (`nofollow` is not used).
 
 ## 6. Structured data (JSON-LD)
 
@@ -106,10 +126,11 @@ Texts of the templates live in the i18n resources (`en`, `ru`, `sv`), not in cod
 
 ## 7. Sitemaps and robots.txt
 
-- Served by the web app (`app/sitemap.ts`, `app/robots.ts`) from `GET /api/catalog/sitemap` (I24, spec 04): paged
-  movie slugs with `updatedAt`, genre slugs.
-- `/sitemap.xml` is an index: `movies-{n}.xml` (≤ 10 000 URLs each), `genres.xml`, `pages.xml`; later `people.xml`,
-  `collections.xml`. Each entry is the English URL with `xhtml:link rel="alternate"` for `en`, `ru`, `sv` and
+- Served by the web app from `GET /api/catalog/sitemap` (I24, spec 04): paged movie slugs with `updatedAt`, genre
+  slugs. Route handlers write the XML (`app/sitemap.xml/route.ts`, `app/sitemaps/[file]/route.ts`, `src/seo/sitemap.ts`):
+  Next.js's `sitemap.ts` convention has no sitemap index with named parts. `robots.txt` is `app/robots.ts`.
+- `/sitemap.xml` is an index: `/sitemaps/pages.xml` (the catalog), `/sitemaps/genres.xml`, `/sitemaps/movies-{n}.xml`
+  (≤ 10 000 URLs each); later `people.xml`, `collections.xml`. Each entry is the English URL with `xhtml:link rel="alternate"` for `en`, `ru`, `sv` and
   `x-default`; `lastmod` from the data.
 - `robots.txt` allows everything except `/api/`, `/cart`, `/checkout/`, `/library`, `/chat`, `/login`, `/register`,
   `/admin` (with and without the `/ru`, `/sv` prefixes) and names the sitemap. `/search` is not disallowed, so its
@@ -127,10 +148,16 @@ Texts of the templates live in the i18n resources (`en`, `ru`, `sv`), not in cod
 `NFR-12`: Core Web Vitals "good" at the 75th percentile (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms) and Lighthouse
 (mobile) SEO ≥ 95, performance ≥ 90 on the movie, genre and catalog pages.
 
-- The movie poster is the LCP element: explicit width and height, `srcset` of TMDB sizes (`w342`, `w500`, `w780`)
-  through a custom `next/image` loader (no image proxy), `fetchpriority="high"`, `preconnect` to `image.tmdb.org`.
-- No external fonts; the client bundle of public pages contains only the islands (header cart badge, offer buttons,
-  language switcher).
+- The movie poster is the LCP element: explicit width and height, `srcset` of TMDB's own sizes (`w92` … `w780`,
+  `images.deviceSizes` / `imageSizes` in `next.config.ts`) through a custom `next/image` loader (`tmdbPosterLoader`,
+  no image proxy), `fetchpriority="high"` and eager loading, `preconnect` to `image.tmdb.org`. In grids the first two
+  posters load eagerly with high priority, the rest lazily.
+- No external fonts. The client bundle of public pages has no code that is not needed there: the assistant's chat panel
+  (with the Markdown renderer) loads when its drawer opens, and the browser gets only the texts of the page's language
+  from the server (I24: movie page JavaScript 309 → 245 KB gzip). The filter panel gets its genres from the
+  server (no layout shift after hydration).
+- Lab numbers (I24, compose stack, Lighthouse 12 mobile): SEO 100 on all three pages; performance catalog 92, movie
+  88–95, genre 82–83 (LCP of the first poster under simulated slow 4G); CLS ≤ 0.003. Field data and the demo: I25.
 
 ## 10. Measurement
 

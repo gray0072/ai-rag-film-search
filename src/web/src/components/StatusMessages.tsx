@@ -40,3 +40,13 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export function PageTitle({ children }: { children: ReactNode }) {
   return <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>;
 }
+
+/** A part of the page that is still loading (a lazily loaded panel). */
+export function LoadingState() {
+  const { t } = useTranslation();
+  return (
+    <p role="status" className="p-4 text-sm text-muted-foreground">
+      {t("common.loading")}
+    </p>
+  );
+}

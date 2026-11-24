@@ -29,7 +29,7 @@ Images: `ghcr.io/<owner>/filmsearch-api`, `-worker`, `-web`, `-proxy`, tagged wi
 Docker Desktop is enough. From `deploy/`:
 
 ```bash
-cp .env.example .env     # set POSTGRES_PASSWORD, ADMIN_PASSWORD, OPENROUTER_API_KEY;
+cp .env.example .env     # set POSTGRES_PASSWORD, WEB_REVALIDATE_SECRET, ADMIN_PASSWORD, OPENROUTER_API_KEY;
                          # IMAGE_PREFIX=filmsearch, FILMSEARCH_TAG=local, SITE_ADDRESS=localhost, PUBLIC_URL=https://localhost
 docker compose -f compose.yaml -f compose.build.yaml build
 SKIP_PULL=1 ./deploy.sh local
@@ -102,7 +102,9 @@ release (contract). A migration that cannot be written like that needs a restore
 | Backup now | `./backup.sh` (copy `backups/` off the server too) |
 | Traces, metrics, logs | `COMPOSE_PROFILES=dashboard`, `OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18889` and `WEB_OTEL_EXPORTER_OTLP_ENDPOINT=http://dashboard:18890` in `.env`, `docker compose up -d`; then `ssh -L 18888:127.0.0.1:18888 <host>` and http://localhost:18888 (the login token is in `docker compose logs dashboard`) |
 | Switch the embedding model | Change the `openrouter` embedding profile (or `EMBEDDING_PROFILE`), `docker compose up -d`. The API queues a reindex with the new model on startup (Qwen3-Embedding-8B, 1024 dimensions: less than $0.01 for the catalog); until it ends, semantic results cover the movies embedded so far. The vectors of the old model stay, so switching back needs no reindex |
-| Search engines | `SEO_ALLOW_INDEXING=true` in `.env` only on the public demo, then `docker compose up -d web`; otherwise `robots.txt` disallows everything and every page says `X-Robots-Tag: noindex` |
+| Search engines | `SEO_ALLOW_INDEXING=true` in `.env` only on the public demo, then `docker compose up -d web`; otherwise `robots.txt` disallows everything and every page says `X-Robots-Tag: noindex`. Canonical URLs and the sitemap use `PUBLIC_URL` |
+| SEO audit (I24) | `node tools/seo-audit/audit.mjs --base https://<host>` from the repository: 0 errors expected ([tools/seo-audit](../tools/seo-audit/README.md)); locally with `SEO_ALLOW_INDEXING=true` and `--insecure` |
+| Upgrading to I24 | add `WEB_REVALIDATE_SECRET` (`openssl rand -hex 24`) to `.env` before the deploy: compose refuses to start without it. The migration `I24_AddMovieSlugs` gives every movie its slug |
 | Free disk | `docker image prune -a` (keeps the images of running containers) |
 | Find what the project left | `docker ps -a --filter name=filmsearch`, `docker images --filter label=project=filmsearch` (the api, worker, web and proxy images carry `LABEL project=filmsearch`) |
 

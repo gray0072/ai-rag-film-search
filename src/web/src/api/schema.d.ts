@@ -191,6 +191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/movies/by-slug/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Movie details found by the URL slug of the movie page (I24). Texts in the Accept-Language locale. */
+        get: operations["GetMovieBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/genres": {
         parameters: {
             query?: never;
@@ -200,6 +217,23 @@ export interface paths {
         };
         /** Genres with names in the Accept-Language locale. */
         get: operations["ListGenres"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/sitemap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Data for the web app's sitemaps (I24): paged slugs of movies with an active offer, genre slugs. */
+        get: operations["GetCatalogSitemap"];
         put?: never;
         post?: never;
         delete?: never;
@@ -717,6 +751,8 @@ export interface components {
              * @description Movie id.
              */
             movieId: string;
+            /** @description URL slug of the movie page. */
+            slug: string;
             /** @description Title in the request locale. */
             title: string;
             /**
@@ -771,6 +807,17 @@ export interface components {
             id: string;
             name: string;
             character: null | string;
+        };
+        /** @description A page of `GET /api/catalog/sitemap`: movies with an active offer in creation order, and the slugs of the genres that have such movies. */
+        CatalogSitemap: {
+            movies: components["schemas"]["SitemapMovie"][];
+            genres: string[];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
         };
         CheckoutStart: {
             /**
@@ -1032,6 +1079,8 @@ export interface components {
              * @description Movie id.
              */
             movieId: string;
+            /** @description URL slug of the movie page; null when the movie is no longer in the catalog. */
+            slug: null | string;
             /** @description Title in the request locale. */
             title: string;
             /**
@@ -1119,6 +1168,8 @@ export interface components {
              * @description Movie id.
              */
             id: string;
+            /** @description URL slug of the movie page. */
+            slug: string;
             /** @description Title in the request locale. */
             title: string;
             /**
@@ -1143,6 +1194,7 @@ export interface components {
         MovieDetails: {
             /** Format: uuid */
             id: string;
+            slug: string;
             /** Format: int32 */
             tmdbId: null | number;
             imdbId: null | string;
@@ -1173,6 +1225,7 @@ export interface components {
         MovieSummary: {
             /** Format: uuid */
             id: string;
+            slug: string;
             title: string;
             originalTitle: string;
             /** Format: int32 */
@@ -1460,6 +1513,12 @@ export interface components {
         SendMessageRequest: {
             /** @description The user's message, 1–2000 characters. */
             text: null | string;
+        };
+        /** @description A movie in the sitemap: its slug and when its data or prices last changed. */
+        SitemapMovie: {
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         SseItemOfAssistantEvent: {
             data?: components["schemas"]["AssistantEvent"];
@@ -1855,6 +1914,35 @@ export interface operations {
             };
         };
     };
+    GetMovieBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovieDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ListGenres: {
         parameters: {
             query?: never;
@@ -1871,6 +1959,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GenreItem"][];
+                };
+            };
+        };
+    };
+    GetCatalogSitemap: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogSitemap"];
                 };
             };
         };

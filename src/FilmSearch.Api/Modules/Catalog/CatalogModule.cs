@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 
 namespace FilmSearch.Api.Modules.Catalog;
 
-/// <summary>Catalog endpoints (spec 04 "Catalog"): movie list with filters and sorting, movie details, genres.</summary>
+/// <summary>Catalog endpoints (spec 04 "Catalog"): movie list with filters and sorting, movie details by id or slug, genres, sitemap data.</summary>
 public static class CatalogModule
 {
     public static IServiceCollection AddCatalogModule(this IServiceCollection services, IConfiguration configuration) =>
@@ -26,9 +26,17 @@ public static class CatalogModule
             .WithName("GetMovie")
             .WithSummary("Movie details with genres, credits and offers. Texts in the Accept-Language locale.");
 
+        group.MapGet("/movies/by-slug/{slug}", GetMovieBySlug)
+            .WithName("GetMovieBySlug")
+            .WithSummary("Movie details found by the URL slug of the movie page (I24). Texts in the Accept-Language locale.");
+
         group.MapGet("/genres", ListGenres)
             .WithName("ListGenres")
             .WithSummary("Genres with names in the Accept-Language locale.");
+
+        group.MapGet("/catalog/sitemap", GetSitemap)
+            .WithName("GetCatalogSitemap")
+            .WithSummary("Data for the web app's sitemaps (I24): paged slugs of movies with an active offer, genre slugs.");
 
         return app;
     }
@@ -64,6 +72,23 @@ public static class CatalogModule
         var movie = await catalog.GetMovieAsync(id, httpContext.GetLocale(), cancellationToken);
         return movie is null ? TypedResults.NotFound() : TypedResults.Ok(movie);
     }
+
+    private static async Task<Results<Ok<MovieDetails>, NotFound>> GetMovieBySlug(
+        string slug,
+        ICatalogReader catalog,
+        HttpContext httpContext,
+        CancellationToken cancellationToken)
+    {
+        var movie = await catalog.GetMovieBySlugAsync(slug, httpContext.GetLocale(), cancellationToken);
+        return movie is null ? TypedResults.NotFound() : TypedResults.Ok(movie);
+    }
+
+    private static async Task<Ok<CatalogSitemap>> GetSitemap(
+        [AsParameters] SitemapRequest request,
+        ICatalogReader catalog,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await catalog.GetSitemapAsync(
+            request.Page ?? 1, request.PageSize ?? SitemapRequest.MaxPageSize, cancellationToken));
 
     private static async Task<Ok<IReadOnlyList<GenreItem>>> ListGenres(
         ICatalogReader catalog,

@@ -13,13 +13,15 @@ import { MovieGrid } from "@/features/movies/MovieGrid";
 import { sortOffers } from "@/features/movies/offers";
 import { Poster } from "@/features/movies/Poster";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { Breadcrumbs } from "@/features/movies/Breadcrumbs";
 import { formatDateTime, formatMoney, formatRating, languageName } from "@/lib/format";
+import { genrePath } from "@/lib/paths";
 import { Link } from "@/lib/router";
 
 /**
  * FR-CAT-3: movie details, offers with "add to cart", similar movies. The movie and the similar movies come from the
- * server (`app/[locale]/movies/[id]/page.tsx`), so title, overview and prices are in the HTML (spec 11 §4); the cart
- * and library state of the offers loads in the browser.
+ * server (`app/[locale]/movies/[slug]/page.tsx`), so title, overview and prices are in the HTML (spec 11 §4); the cart
+ * and library state of the offers loads in the browser. The breadcrumbs match the page's `BreadcrumbList` JSON-LD.
  */
 export function MovieDetailsPage({
   movie,
@@ -28,8 +30,17 @@ export function MovieDetailsPage({
   movie: MovieDetails;
   similar: SearchItem[];
 }) {
+  const { t } = useTranslation();
+  const genre = movie.genres[0];
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
+      <Breadcrumbs
+        items={[
+          { name: t("nav.catalog"), to: "/" },
+          ...(genre ? [{ name: genre.name, to: genrePath(genre.slug) }] : []),
+          { name: movie.title },
+        ]}
+      />
       <MovieInfo movie={movie} />
       <SimilarMovies similar={similar} />
     </div>
@@ -46,7 +57,7 @@ function MovieInfo({ movie }: { movie: MovieDetails }) {
       <Poster
         posterPath={movie.posterPath}
         title={movie.title}
-        size="w500"
+        sizes="(min-width: 640px) 256px, 192px"
         priority
         className="w-48 shrink-0 self-start sm:w-64"
       />
@@ -83,7 +94,12 @@ function MovieInfo({ movie }: { movie: MovieDetails }) {
           <div className="flex flex-wrap gap-1">
             {movie.genres.map((genre) => (
               <Badge key={genre.slug} variant="secondary" asChild>
-                <Link to={`/?genres=${encodeURIComponent(genre.slug)}`}>{genre.name}</Link>
+                <Link
+                  to={genrePath(genre.slug)}
+                  title={t("movie.genreLink", { genre: genre.name })}
+                >
+                  {genre.name}
+                </Link>
               </Badge>
             ))}
           </div>
@@ -206,7 +222,7 @@ function SimilarMovies({ similar }: { similar: SearchItem[] }) {
   }
 
   return (
-    <section aria-labelledby="similar-heading" className="flex flex-col gap-4">
+    <section aria-labelledby="similar-heading" className="mt-4 flex flex-col gap-4">
       <h2 id="similar-heading" className="text-lg font-semibold">
         {t("movie.similar")}
       </h2>

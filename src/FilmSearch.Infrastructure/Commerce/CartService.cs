@@ -106,6 +106,7 @@ internal sealed class CartService(AppDbContext db, ICatalogReader catalog, IOwne
             var offer = movie.Offers.FirstOrDefault(o => o.Id == item.OfferId);
             lines.Add(new CartLine(
                 movie.Id,
+                movie.Slug,
                 movie.Title,
                 movie.Year,
                 movie.PosterPath,

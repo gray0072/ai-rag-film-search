@@ -323,6 +323,109 @@ public sealed class CatalogApiTests(CatalogApiFixture fixture) : IClassFixture<C
             .ShouldBe(PricingRule.Calculate(2025, 100, DateOnly.FromDateTime(DateTime.UtcNow))[0].PriceMinor);
     }
 
+    [Fact]
+    public async Task A_movie_is_found_by_its_slug_in_the_request_locale()
+    {
+        // FR-SEO-3 (I24): the slug comes from the English title and year, the texts follow Accept-Language.
+        using var english = fixture.CreateClient("en");
+        using var russian = fixture.CreateClient("ru");
+        var id = await fixture.FindMovieIdAsync("The Shawshank Redemption", Ct);
+
+        var byId = await english.GetFromJsonAsync<MovieDetails>($"/api/movies/{id}", CatalogApiFixture.Json, Ct);
+        byId.ShouldNotBeNull().Slug.ShouldBe("the-shawshank-redemption-1994");
+        var bySlug = await russian.GetFromJsonAsync<MovieDetails>($"/api/movies/by-slug/{byId.Slug}", CatalogApiFixture.Json, Ct);
+
+        bySlug.ShouldNotBeNull().Id.ShouldBe(id);
+        bySlug.Title.ShouldBe("Побег из Шоушенка");
+        bySlug.Offers.ShouldNotBeEmpty();
+
+        foreach (var unknown in new[] { "no-such-movie-1999", "The-Shawshank-Redemption-1994", "a--b" })
+        {
+            using var response = await english.GetAsync($"/api/movies/by-slug/{unknown}", Ct);
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound, unknown);
+            response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        }
+    }
+
+    [Fact]
+    public async Task Every_movie_has_a_unique_well_formed_slug()
+    {
+        using var client = fixture.CreateClient();
+        var slugs = new List<string>();
+        for (var page = 1; ; page++)
+        {
+            var result = await GetMoviesAsync(client, $"/api/movies?pageSize=50&page={page}");
+            slugs.AddRange(result.Items.Select(m => m.Slug));
+            if (page * result.PageSize >= result.Total)
+            {
+                break;
+            }
+        }
+
+        slugs.Count.ShouldBeGreaterThanOrEqualTo(fixture.Seed.Movies.Count);
+        slugs.ShouldAllBe(slug => MovieSlug.IsWellFormed(slug));
+        slugs.Distinct().Count().ShouldBe(slugs.Count);
+        // Seed movies with the same title and year: the second one created gets -2.
+        slugs.ShouldContain("the-odyssey-2026");
+        slugs.ShouldContain("the-odyssey-2026-2");
+    }
+
+    [Fact]
+    public async Task The_sitemap_pages_through_movies_with_an_active_offer_and_lists_genres()
+    {
+        // Spec 04 / spec 11 §7 (I24): the data of the web app's sitemaps.
+        using var client = fixture.CreateClient();
+
+        var first = await client.GetFromJsonAsync<CatalogSitemap>("/api/catalog/sitemap?pageSize=100", CatalogApiFixture.Json, Ct);
+        var second = await client.GetFromJsonAsync<CatalogSitemap>("/api/catalog/sitemap?pageSize=100&page=2", CatalogApiFixture.Json, Ct);
+        var all = await client.GetFromJsonAsync<CatalogSitemap>("/api/catalog/sitemap", CatalogApiFixture.Json, Ct);
+
+        first.ShouldNotBeNull().Movies.Count.ShouldBe(100);
+        first.Total.ShouldBeGreaterThanOrEqualTo(fixture.Seed.Movies.Count);
+        first.Genres.ShouldContain("drama");
+        first.Genres.ShouldBe([.. first.Genres.Order(StringComparer.Ordinal)]);
+        second.ShouldNotBeNull().Movies.Select(m => m.Slug).ShouldNotContain(first.Movies[0].Slug);
+        all.ShouldNotBeNull().PageSize.ShouldBe(10_000);
+        all.Movies.Count.ShouldBe(all.Total);
+        all.Movies.Take(100).ShouldBe(first.Movies);
+        all.Movies.ShouldAllBe(m => m.UpdatedAt > DateTimeOffset.UnixEpoch);
+
+        using var tooLarge = await client.GetAsync("/api/catalog/sitemap?pageSize=10001", Ct);
+        tooLarge.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task A_movie_without_an_active_offer_keeps_its_page_but_leaves_the_sitemap()
+    {
+        using var client = fixture.CreateClient();
+        await using (var scope = fixture.Factory.Services.CreateAsyncScope())
+        {
+            var writer = scope.ServiceProvider.GetRequiredService<ICatalogWriter>();
+            await writer.UpsertMoviesAsync(
+                [new MovieImport
+                {
+                    TmdbId = 990_310,
+                    OriginalTitle = "Sitemap Test Movie",
+                    OriginalLanguage = "en",
+                    ReleaseDate = new DateOnly(2001, 1, 1),
+                    Translations = new Dictionary<string, TranslationImport> { ["en"] = new("Sitemap Test Movie", "Overview.", null) },
+                }],
+                MovieSource.Manual,
+                Ct);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await db.Set<Offer>()
+                .Where(o => db.Set<Movie>().Any(m => m.TmdbId == 990_310 && m.Id == o.MovieId))
+                .ExecuteUpdateAsync(o => o.SetProperty(x => x.IsActive, false), Ct);
+        }
+
+        using var page = await client.GetAsync("/api/movies/by-slug/sitemap-test-movie-2001", Ct);
+        var sitemap = await client.GetFromJsonAsync<CatalogSitemap>("/api/catalog/sitemap", CatalogApiFixture.Json, Ct);
+
+        page.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await page.Content.ReadFromJsonAsync<MovieDetails>(CatalogApiFixture.Json, Ct)).ShouldNotBeNull().Offers.ShouldBeEmpty();
+        sitemap.ShouldNotBeNull().Movies.Select(m => m.Slug).ShouldNotContain("sitemap-test-movie-2001");
+    }
+
     private static async Task<PagedResult<MovieSummary>> GetMoviesAsync(HttpClient client, string url)
     {
         using var response = await client.GetAsync(url, Ct);

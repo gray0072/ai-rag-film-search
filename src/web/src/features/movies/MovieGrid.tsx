@@ -9,6 +9,9 @@ interface MovieGridProps {
   stale?: boolean;
 }
 
+/** Cards of the first row on a phone (two columns): their posters load at once, the rest lazily (spec 11 §9). */
+export const firstRow = 2;
+
 /** A responsive grid of movie cards; a list for assistive technology. */
 export function MovieGrid({ children, label, stale = false }: MovieGridProps) {
   return (

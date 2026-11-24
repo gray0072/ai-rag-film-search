@@ -14,12 +14,14 @@ namespace FilmSearch.Infrastructure.Ingestion;
 /// each movie through the rate-limited <see cref="TmdbClient"/>, mapped by <see cref="TmdbMovieMapper"/> (the seed path)
 /// and upserted in batches by <see cref="ICatalogWriter"/>. Keyword documents follow inside the upsert transaction; the
 /// embeddings of new and changed movies are made by a stale-only reindex at the end, so the movies are searchable in every
-/// mode when the job ends. A rerun is idempotent: same TMDB ids, same rows; unchanged data is not touched.
+/// mode when the job ends. When the movies are saved, the web app is told to refresh the pages of the changed movies (I24,
+/// FR-SEO-10). A rerun is idempotent: same TMDB ids, same rows; unchanged data is not touched.
 /// </summary>
 internal sealed partial class TmdbImporter(
     TmdbClient tmdb,
     ICatalogWriter writer,
     IMovieEmbeddingIndexer indexer,
+    ICatalogChangeNotifier notifier,
     IOptions<TmdbOptions> options,
     ILogger<TmdbImporter> logger) : ITmdbImporter
 {
@@ -66,6 +68,9 @@ internal sealed partial class TmdbImporter(
             counters.Add(saved);
             progress?.Report(counters.Snapshot(TmdbImportPhase.Movies, ids.Count));
         }
+
+        // Before the embeddings: the pages show the new data and prices at once; a revalidation failure never fails the job.
+        await notifier.MoviesChangedAsync(counters.ChangedMovieIds, cancellationToken);
 
         var imported = counters.Result(ids.Count, requests, embeddings: null, stopwatch.ElapsedMilliseconds);
         if (ids.Count > 0 && counters.Failed == ids.Count)
@@ -196,6 +201,17 @@ internal sealed partial class TmdbImporter(
         private UpsertResult _saved = UpsertResult.Empty;
 
         public int Failed => Volatile.Read(ref _failed);
+
+        public IReadOnlyCollection<Guid> ChangedMovieIds
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return [.. _saved.ChangedMovieIds];
+                }
+            }
+        }
 
         public IReadOnlyList<string> Errors
         {

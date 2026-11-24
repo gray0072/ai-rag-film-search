@@ -76,6 +76,7 @@ public sealed class MovieEmbeddingTextTests
 
     private static MovieDetails Inception() => new(
         Guid.NewGuid(),
+        Slug: "inception-2010",
         TmdbId: 27205,
         ImdbId: "tt1375666",
         Title: "Inception",

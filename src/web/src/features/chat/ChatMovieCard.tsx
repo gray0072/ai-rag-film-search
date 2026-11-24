@@ -1,6 +1,7 @@
 import { Check, ShoppingCart, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@/lib/router";
+import { moviePath } from "@/lib/paths";
 import type { AssistantMovie, OfferItem } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { useAddToCart, useCart } from "@/features/cart/cart";
@@ -33,11 +34,11 @@ export function ChatMovieCard({ movie }: { movie: AssistantMovie }) {
       aria-label={movie.title}
       className="flex w-60 shrink-0 gap-3 rounded-md border bg-card p-2 text-card-foreground"
     >
-      <Link to={`/movies/${movie.id}`} className="w-16 shrink-0">
-        <Poster posterPath={movie.posterPath} title={movie.title} size="w185" />
+      <Link to={moviePath(movie.slug)} className="w-16 shrink-0">
+        <Poster posterPath={movie.posterPath} title={movie.title} sizes="64px" />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-        <Link to={`/movies/${movie.id}`} className="line-clamp-2 font-medium hover:underline">
+        <Link to={moviePath(movie.slug)} className="line-clamp-2 font-medium hover:underline">
           {movie.title}
         </Link>
         <p className="flex items-center gap-2 text-xs text-muted-foreground">

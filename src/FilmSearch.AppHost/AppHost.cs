@@ -29,20 +29,36 @@ var worker = builder.AddProject<Projects.FilmSearch_Worker>("worker")
 // what the Node exporter speaks (@vercel/otel).
 // AddJavaScriptApp runs `npm run dev` (`next dev`, which listens on PORT); AddNextJsApp exists but is experimental and
 // adds only publishing, which the project does with its own Dockerfile (deploy/docker/web.Dockerfile).
+// Shared secret of the web app's revalidation endpoint (I24): generated once and kept in the AppHost user secrets.
+var revalidateSecret = builder.AddParameter(
+    "web-revalidate-secret", new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
+
 var web = builder.AddJavaScriptApp("web", "../web", "dev")
     .WithNpm(install: true)
     .WithHttpEndpoint(env: "PORT")
     .WithReference(api)
     .WaitFor(api)
     .WithEnvironment("API_INTERNAL_URL", api.GetEndpoint("https"))
+    .WithEnvironment("WEB_REVALIDATE_SECRET", revalidateSecret)
     .WithDeveloperCertificateTrust(true)
     .WithOtlpExporter(OtlpProtocol.HttpProtobuf)
     .WithExternalHttpEndpoints();
+
+// Canonical URLs, alternates and sitemaps use the public origin (I24, spec 11 §8): here the dev server's own address.
+web.WithEnvironment("SEO_PUBLIC_BASE_URL", web.GetEndpoint("http"));
 
 // Stripe (I15) sends the browser back to absolute URLs: the API resolves its success / cancel paths against the web app.
 // The Worker gets it too: it runs the same Commerce options validation (Stripe needs absolute URLs).
 api.WithEnvironment("Commerce__WebBaseUrl", web.GetEndpoint("http"));
 worker.WithEnvironment("Commerce__WebBaseUrl", web.GetEndpoint("http"));
+
+// After a TMDB import, a seed load or a reindex the cached public pages are revalidated (I24, spec 11 §4). The dev
+// server renders every request anyway; the calls are wired so the path is the same as in the deployment.
+foreach (var service in new[] { api, worker })
+{
+    service.WithEnvironment("Web__InternalUrl", web.GetEndpoint("http"))
+        .WithEnvironment("Web__RevalidateSecret", revalidateSecret);
+}
 
 // Optional LLM trace viewer (I18): `dotnet user-secrets set Langfuse:Enabled true --project src/FilmSearch.AppHost`.
 // The API sends its AI traces and the users' answer ratings there; the Aspire dashboard keeps getting everything.

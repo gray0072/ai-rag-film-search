@@ -186,6 +186,10 @@ public sealed class QueryUnderstandingServiceTests : IDisposable
 
         public Task<MovieDetails?> GetMovieAsync(Guid id, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task<MovieDetails?> GetMovieBySlugAsync(string slug, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task<CatalogSitemap> GetSitemapAsync(int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<MovieDetails>> GetMovieDetailsAsync(IReadOnlyList<Guid> ids, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<Guid>> GetMovieIdsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();

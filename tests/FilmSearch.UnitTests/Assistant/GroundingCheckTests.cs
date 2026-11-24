@@ -84,5 +84,5 @@ public sealed class GroundingCheckTests
     }
 
     private static CartLine Line(Guid movieId, long price) =>
-        new(movieId, "Title", 2000, null, Guid.NewGuid(), OfferType.Buy, price, "USD", null, CartItemSource.User, DateTimeOffset.UnixEpoch, true);
+        new(movieId, "title-2000", "Title", 2000, null, Guid.NewGuid(), OfferType.Buy, price, "USD", null, CartItemSource.User, DateTimeOffset.UnixEpoch, true);
 }

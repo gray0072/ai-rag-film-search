@@ -169,6 +169,18 @@ In the admin pages: **Catalog** → *Import from TMDB* → list and pages (or ex
 5. Read the result: `created` is what you added; `failed` > 0 → read `errors`; `embeddings` must be there.
 6. Check: `total` of the catalog grew, and `GET /api/admin/embeddings` shows a vector count per model equal to the
    number of movies. If the job failed in the `embeddings` phase, queue a reindex with `{}`.
+7. The public pages follow by themselves (I24): when the movies are saved the Worker tells the web app which movies
+   changed, their pages show the new data on the next visit, the catalog and genre pages one visit later, and the
+   new movies are in the sitemap. If the web app was down at that moment, the pages catch up within an hour.
+
+## Movie URLs (slugs)
+
+Every movie has a readable address made once from its English title and year: `/movies/the-godfather-1972`,
+`/ru/movies/the-godfather-1972` for the Russian page (I24, [spec 11 §3](../spec/11-seo.md#3-urls-and-languages)).
+Russian titles are written in Latin letters (`stalker-1979`), accents are dropped (`amelie-2001`). A second movie
+with the same title and year gets `-2`. The address **never changes**, also when TMDB renames the movie: links that
+people shared and search engines keep working. Old addresses with the movie id (`/movies/01a2…`, in chat histories)
+redirect to the readable one. There is nothing to manage; the slug is shown in the API as `slug`.
 
 ## Switch the embedding model
 

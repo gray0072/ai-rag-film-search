@@ -99,6 +99,7 @@ public static class MovieQueryExtensions
 
     public static Expression<Func<Movie, MovieSummary>> ToSummary(string locale) => m => new MovieSummary(
         m.Id,
+        m.Slug,
         m.Translations.Where(t => t.Locale == locale).Select(t => t.Title).FirstOrDefault() ?? m.Title,
         m.OriginalTitle,
         m.Year,
@@ -122,6 +123,7 @@ public static class MovieQueryExtensions
 
     public static Expression<Func<Movie, MovieDetails>> ToDetails(string locale) => m => new MovieDetails(
         m.Id,
+        m.Slug,
         m.TmdbId,
         m.ImdbId,
         m.Translations.Where(t => t.Locale == locale).Select(t => t.Title).FirstOrDefault() ?? m.Title,

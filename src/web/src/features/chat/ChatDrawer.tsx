@@ -11,7 +11,17 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { ChatPanel } from "./ChatPanel";
+import dynamic from "next/dynamic";
+import { LoadingState } from "@/components/StatusMessages";
+
+/**
+ * The chat panel (with the Markdown renderer of answers) is loaded when the drawer opens, not with the page: the header
+ * is on every page, and the public pages stay light (spec 11 §9, I24: about 45 KB of compressed JavaScript less).
+ */
+const ChatPanel = dynamic(() => import("./ChatPanel").then((module) => module.ChatPanel), {
+  ssr: false,
+  loading: () => <LoadingState />,
+});
 
 /**
  * The assistant in a side drawer, available from every page (the header button). It keeps its conversation

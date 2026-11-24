@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { CreditCard, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@/lib/router";
+import { moviePath } from "@/lib/paths";
 import type { CartLine } from "@/api/types";
 import { EmptyState, ErrorState, PageTitle } from "@/components/StatusMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -128,9 +129,9 @@ function CartRow({ line, removing, onRemove }: CartRowProps) {
 
   return (
     <li className="flex items-center gap-4 p-3">
-      <Poster posterPath={line.posterPath} title={line.title} size="w185" className="w-14" />
+      <Poster posterPath={line.posterPath} title={line.title} sizes="56px" className="w-14" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <Link to={`/movies/${line.movieId}`} className="truncate font-medium hover:underline">
+        <Link to={moviePath(line.slug)} className="truncate font-medium hover:underline">
           {line.title}
         </Link>
         <p className="text-sm text-muted-foreground">

@@ -4,7 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, use, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { setApiLanguage } from "@/api/client";
-import { createI18n } from "./index";
+import type { Messages } from "./index";
+import { createI18nFrom } from "./instance";
 import { defaultLanguage, type SupportedLanguage } from "./languages";
 
 const LocaleContext = createContext<SupportedLanguage>(defaultLanguage);
@@ -17,12 +18,15 @@ export function useLocale(): SupportedLanguage {
 /** Texts and number formats of the page's locale for everything below; one i18next instance per locale and tree. */
 export function LocaleProvider({
   locale,
+  messages,
   children,
 }: {
   locale: SupportedLanguage;
+  /** The texts of `locale`, from the server (the client bundle carries no texts of its own). */
+  messages: Messages;
   children: ReactNode;
 }) {
-  const i18n = useMemo(() => createI18n(locale), [locale]);
+  const i18n = useMemo(() => createI18nFrom(locale, messages), [locale, messages]);
   const queryClient = useQueryClient();
   const renderedLocale = useRef(locale);
 

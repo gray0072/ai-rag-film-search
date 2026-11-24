@@ -44,6 +44,7 @@ jobs:
       CHAT_PROFILE: local
       EMBEDDING_PROFILE: local
       POSTGRES_PASSWORD: ci0123456789abcdef
+      WEB_REVALIDATE_SECRET: ci-revalidate-0123456789abcdef
       ADMIN_EMAIL: admin@filmsearch.local
       ADMIN_PASSWORD: Ci-Admin-Password-1234
       SITE_ADDRESS: localhost

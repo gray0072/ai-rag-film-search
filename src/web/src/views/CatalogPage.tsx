@@ -17,7 +17,7 @@ import {
 } from "@/features/filters/filters";
 import { FiltersPanel, SelectField } from "@/features/filters/FiltersPanel";
 import { MovieCard } from "@/features/movies/MovieCard";
-import { MovieGrid } from "@/features/movies/MovieGrid";
+import { firstRow, MovieGrid } from "@/features/movies/MovieGrid";
 import { Pagination } from "@/features/movies/Pagination";
 
 const sortKeys = {
@@ -102,9 +102,9 @@ export function CatalogPage({ movies }: { movies: MoviePage }) {
         ) : (
           <>
             <MovieGrid label={t("catalog.results")} stale={isPending}>
-              {movies.items.map((movie) => (
+              {movies.items.map((movie, index) => (
                 <li key={movie.id}>
-                  <MovieCard movie={movie} />
+                  <MovieCard movie={movie} priority={index < firstRow} />
                 </li>
               ))}
             </MovieGrid>

@@ -67,7 +67,7 @@ flowchart LR
 | [Learning path](learning-path.md) | AI-engineering skills mapped to iterations |
 | [Prompt history](prompts/README.md) | Every prompt used to build the project, by session |
 | [AGENTS.md](../AGENTS.md) | Rules for AI coding agents working in the repository |
-| [Seed data](../data/seed/README.md), [AI playground](../tools/ai-playground/README.md) | Tools around the app |
+| [Seed data](../data/seed/README.md), [AI playground](../tools/ai-playground/README.md), [SEO audit](../tools/seo-audit/README.md) | Tools around the app |
 
 ## How these pages are written
 

@@ -1,38 +1,48 @@
 import { Film } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
-import { posterUrl, type PosterSize } from "@/lib/tmdb";
+import { tmdbPosterLoader } from "@/lib/tmdb";
 
 interface PosterProps {
   posterPath: string | null | undefined;
   title: string;
-  size?: PosterSize;
+  /** The `sizes` attribute: how wide the poster is drawn, so the browser picks a TMDB size from the `srcset`. */
+  sizes?: string;
   className?: string;
-  /** The main image of the page (the movie page's poster, its LCP element): loaded at once, not lazily. */
+  /** The main image of the page (the movie page's poster, its LCP element): loaded at once with high priority. */
   priority?: boolean;
 }
 
-/** A 2:3 poster from the TMDB image CDN, or a neutral placeholder when there is none (or it fails to load). */
+/** Grid cards: two columns on phones up to six on wide screens (MovieGrid). */
+const cardSizes = "(min-width: 1024px) 180px, (min-width: 640px) 25vw, 45vw";
+
+/**
+ * A 2:3 poster from the TMDB image CDN, or a neutral placeholder when there is none (or it fails to load). `next/image`
+ * with a loader for the CDN's sizes (spec 11 §9): explicit width and height (no layout shift), a `srcset` of
+ * `w185`–`w780`, lazy loading below the fold.
+ */
 export function Poster({
   posterPath,
   title,
-  size = "w342",
+  sizes = cardSizes,
   className,
   priority = false,
 }: PosterProps) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
-  const src = posterUrl(posterPath, size);
 
   return (
     <div className={cn("aspect-[2/3] overflow-hidden rounded-md bg-muted", className)}>
-      {src && !failed ? (
-        // A plain <img> from the TMDB CDN; next/image with a loader for TMDB sizes comes with I24 (spec 11 §9).
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
+      {posterPath && !failed ? (
+        <Image
+          loader={tmdbPosterLoader}
+          src={posterPath}
           alt={t("movie.posterAlt", { title })}
+          width={500}
+          height={750}
+          sizes={sizes}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           className="size-full object-cover"

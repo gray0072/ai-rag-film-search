@@ -85,6 +85,7 @@ public sealed class CommerceException(CommerceError error, string message) : Exc
 public sealed record CartView(IReadOnlyList<CartLine> Items, long TotalMinor, string Currency);
 
 /// <param name="MovieId">Movie id.</param>
+/// <param name="Slug">URL slug of the movie page.</param>
 /// <param name="Title">Title in the request locale.</param>
 /// <param name="Year">Release year.</param>
 /// <param name="PosterPath">TMDB poster path.</param>
@@ -98,6 +99,7 @@ public sealed record CartView(IReadOnlyList<CartLine> Items, long TotalMinor, st
 /// <param name="Available">False when the offer is no longer sold; such lines are not in the total and block the order.</param>
 public sealed record CartLine(
     Guid MovieId,
+    string Slug,
     string Title,
     int? Year,
     string? PosterPath,
@@ -156,6 +158,7 @@ public sealed record OrderLine(Guid MovieId, Guid OfferId, OfferType OfferType, 
 public sealed record CheckoutStart(Guid OrderId, string CheckoutUrl, DateTimeOffset ExpiresAt);
 
 /// <param name="MovieId">Movie id.</param>
+/// <param name="Slug">URL slug of the movie page; null when the movie is no longer in the catalog.</param>
 /// <param name="Title">Title in the request locale.</param>
 /// <param name="Year">Release year.</param>
 /// <param name="PosterPath">TMDB poster path.</param>
@@ -165,6 +168,7 @@ public sealed record CheckoutStart(Guid OrderId, string CheckoutUrl, DateTimeOff
 /// <param name="OrderId">The order that granted it.</param>
 public sealed record LibraryItem(
     Guid MovieId,
+    string? Slug,
     string Title,
     int? Year,
     string? PosterPath,

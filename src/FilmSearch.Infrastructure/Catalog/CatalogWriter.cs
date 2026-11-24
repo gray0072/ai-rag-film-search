@@ -97,7 +97,10 @@ internal sealed partial class CatalogWriter(
         }, cancellationToken);
     }
 
-    /// <returns>The counts and the ids of created movies and movies whose data changed (not only prices).</returns>
+    /// <returns>
+    /// The counts with the ids of movies whose page changed (created, data or prices changed), and the ids of created movies
+    /// and movies whose data changed (not only prices) for the change handlers.
+    /// </returns>
     private async Task<(UpsertResult Result, List<Guid> ChangedIds)> UpsertBatchAsync(
         List<MovieImport> imports,
         MovieSource source,
@@ -118,9 +121,11 @@ internal sealed partial class CatalogWriter(
 
         var genres = await db.Set<Genre>().ToDictionaryAsync(g => g.Id, ct);
         var people = await LoadPeopleAsync(imports, ct);
+        var slugs = await AssignSlugsAsync([.. imports.Where(m => !existing.ContainsKey(m.TmdbId))], ct);
 
         int created = 0, updated = 0, unchanged = 0;
         var changedIds = new List<Guid>();
+        var pageChangedIds = new List<Guid>();
         foreach (var import in imports)
         {
             var hash = ComputeHash(import);
@@ -132,6 +137,7 @@ internal sealed partial class CatalogWriter(
                     Id = Guid.CreateVersion7(now),
                     TmdbId = import.TmdbId,
                     Title = string.Empty,
+                    Slug = slugs[import.TmdbId],
                     OriginalTitle = string.Empty,
                     OriginalLanguage = string.Empty,
                     Source = source,
@@ -156,11 +162,13 @@ internal sealed partial class CatalogWriter(
             {
                 movie.UpdatedAt = now;
                 created++;
+                pageChangedIds.Add(movie.Id);
             }
             else if (dataChanged || pricesChanged)
             {
                 movie.UpdatedAt = now;
                 updated++;
+                pageChangedIds.Add(movie.Id);
             }
             else
             {
@@ -169,7 +177,48 @@ internal sealed partial class CatalogWriter(
         }
 
         LogBatch(logger, imports.Count, created, updated, unchanged);
-        return (new UpsertResult(created, updated, unchanged), changedIds);
+        return (new UpsertResult(created, updated, unchanged) { ChangedMovieIds = pageChangedIds }, changedIds);
+    }
+
+    /// <summary>
+    /// Slugs of the new movies of a batch (spec 11 §3): the base slug of the English title and year, with the first free
+    /// suffix (<c>-2</c>, <c>-3</c>) when the base is taken. Runs under the upsert lock, so two writers never pick the same
+    /// slug. Existing movies keep theirs, also when the title changes.
+    /// </summary>
+    private async Task<Dictionary<int, string>> AssignSlugsAsync(List<MovieImport> newMovies, CancellationToken ct)
+    {
+        var slugs = new Dictionary<int, string>();
+        if (newMovies.Count == 0)
+        {
+            return slugs;
+        }
+
+        var bases = newMovies.ToDictionary(
+            m => m.TmdbId,
+            m => MovieSlug.Create(m.Translations[Locales.English].Title!.Trim(), m.ReleaseDate?.Year));
+        var baseList = bases.Values.Distinct().ToArray();
+
+        // A taken slug is a base itself or a base with a numeric suffix.
+        var taken = (await db.Database.SqlQuery<string>(
+                $"""
+                SELECT slug AS "Value" FROM catalog.movies
+                WHERE slug = ANY({baseList}) OR regexp_replace(slug, '-[0-9]+$', '') = ANY({baseList})
+                """).ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var movie in newMovies)
+        {
+            var slug = bases[movie.TmdbId];
+            for (var number = 2; taken.Contains(slug); number++)
+            {
+                slug = MovieSlug.WithSuffix(bases[movie.TmdbId], number);
+            }
+
+            taken.Add(slug);
+            slugs[movie.TmdbId] = slug;
+        }
+
+        return slugs;
     }
 
     private void Apply(Movie movie, MovieImport import, string hash, Dictionary<int, Genre> genres, PeopleIndex people)

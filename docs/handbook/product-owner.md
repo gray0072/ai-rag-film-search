@@ -122,6 +122,20 @@ and restarts the service. Defaults and the exact place of each one are in the [c
 | One-off catalog growth | admin pages (Catalog), a TMDB list or ids | — | Product owner | [Administrator](administrator.md#add-500-movies-from-tmdb) |
 | Languages with search vectors | `Search:Embeddings:Locales` | `en` | AI engineer | Administrator (reindex) |
 | Default search mode and "Understand the query" | `Search:Defaults:Mode`, `Search:Defaults:Understand` | `Hybrid`, on | Product owner | Operator |
+| Being found by search engines | `SEO_ALLOW_INDEXING` (only the public demo) | off | Product owner | Operator |
+| Genre page intros (2–3 sentences per genre and language) | the i18n resources `genres.intro.*` (a text change, no code) | drafted with AI in I24, to review | Product owner | Developer |
+
+## What search engines see (I24)
+
+Every movie, every genre and the catalog have a page of their own in English, Russian and Swedish, with the
+content and the prices in the HTML, a readable address (`/movies/the-godfather-1972`, `/ru/genres/drama`), a
+localized title and description, links between the language versions, structured data (`Movie` with the offers and
+their prices from the database, breadcrumbs; no star ratings, because they are TMDB's and not the store's) and a
+place in the sitemap. Genre pages (`/genres/{slug}`) are landing pages for searches like "horror movies to rent":
+their intro text is the main lever without code. Cart, checkout, library, chat, sign-in, admin and search results
+stay out of the index. A TMDB import shows on the pages without a deploy. The lab numbers (audit: 0 errors,
+Lighthouse SEO 100) are in the [I24 result](../plan/iterations/I24-seo-features.md#result); traffic from search
+engines is measured from [I25](../plan/iterations/I25-seo-launch-measurement.md) on, with the public demo.
 
 ## Changes that need code
 

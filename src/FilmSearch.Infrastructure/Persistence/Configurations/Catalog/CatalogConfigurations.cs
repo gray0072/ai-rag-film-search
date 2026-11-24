@@ -22,6 +22,7 @@ internal sealed class MovieConfiguration : IEntityTypeConfiguration<Movie>
 
         builder.Property(m => m.ImdbId).HasMaxLength(16);
         builder.Property(m => m.Title).HasMaxLength(500);
+        builder.Property(m => m.Slug).HasMaxLength(MovieSlug.MaxLength);
         builder.Property(m => m.OriginalTitle).HasMaxLength(500);
         builder.Property(m => m.OriginalLanguage).HasMaxLength(8);
         builder.Property(m => m.Tagline).HasMaxLength(1000);
@@ -33,6 +34,7 @@ internal sealed class MovieConfiguration : IEntityTypeConfiguration<Movie>
         builder.Property(m => m.SourceHash).HasMaxLength(64);
 
         builder.HasIndex(m => m.TmdbId).IsUnique();
+        builder.HasIndex(m => m.Slug).IsUnique();
         builder.HasIndex(m => m.Year);
         builder.HasIndex(m => m.VoteAverage);
         builder.HasIndex(m => m.Popularity);

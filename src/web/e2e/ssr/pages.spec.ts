@@ -3,7 +3,7 @@ import { expect, test, type APIResponse } from "@playwright/test";
 // Server rendering (I23, spec 11 §2–4, §8) against the stub API (e2e/stub-api): what a crawler gets without
 // JavaScript, URLs per language, status codes and the indexing guard.
 
-const heart = "01a1eaf7-47dc-7022-b15b-d662d0575590";
+const heart = "heart-of-the-beast-2026";
 const unknownId = "0190a000-0000-7000-8000-00000000dead";
 
 async function html(response: APIResponse) {
@@ -39,7 +39,11 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { name: "Сердце зверя", level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Купить за 14,99/ })).toBeVisible();
     // Links stay in the page's language.
-    await expect(page.getByRole("link", { name: "Каталог" })).toHaveAttribute("href", "/ru");
+    await expect(
+      page
+        .getByRole("navigation", { name: "Основная навигация" })
+        .getByRole("link", { name: "Каталог" }),
+    ).toHaveAttribute("href", "/ru");
   });
 
   test("the Swedish catalog is Swedish", async ({ page }) => {
@@ -138,7 +142,7 @@ test.describe("indexing", () => {
   test("search, filtered catalog pages and app pages are noindex, follow", async ({ request }) => {
     for (const path of [
       "/search?q=heat",
-      "/?genres=drama",
+      "/?genres=drama,horror",
       "/?sort=year",
       "/cart",
       "/ru/login",

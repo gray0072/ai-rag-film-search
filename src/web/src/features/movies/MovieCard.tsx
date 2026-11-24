@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { moviePath } from "@/lib/paths";
 import { Link } from "@/lib/router";
 import type { MovieSummary } from "@/api/types";
 import { useLocale } from "@/i18n/LocaleProvider";
@@ -12,22 +13,27 @@ interface MovieCardProps {
   movie: MovieSummary;
   /** Extra content under the card (search scores in debug mode). */
   children?: ReactNode;
+  /** A card in the first row of a server-rendered grid: its poster may be the LCP image, so it is not lazy. */
+  priority?: boolean;
 }
 
-export function MovieCard({ movie, children }: MovieCardProps) {
+export function MovieCard({ movie, children, priority = false }: MovieCardProps) {
   const { t } = useTranslation();
   const language = useLocale();
   const offer = cheapestOffer(movie.offers);
 
   return (
     <article className="flex flex-col gap-2">
+      {/* No prefetch: a catalog page would render up to 20 movie pages in the background (I24). */}
       <Link
-        to={`/movies/${movie.id}`}
+        to={moviePath(movie.slug)}
+        prefetch={false}
         className="group flex flex-col gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <Poster
           posterPath={movie.posterPath}
           title={movie.title}
+          priority={priority}
           className="transition-opacity group-hover:opacity-90"
         />
         <h3 className="line-clamp-2 font-medium leading-tight group-hover:underline">

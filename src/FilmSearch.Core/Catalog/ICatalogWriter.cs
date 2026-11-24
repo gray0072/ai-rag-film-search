@@ -19,6 +19,12 @@ public sealed record UpsertResult(int Created, int Updated, int Unchanged)
 
     public int Total => Created + Updated + Unchanged;
 
+    /// <summary>Movies whose public page changed: created, or their data or prices changed (I24: pages to revalidate).</summary>
+    public IReadOnlyList<Guid> ChangedMovieIds { get; init; } = [];
+
     public UpsertResult Add(UpsertResult other) =>
-        new(Created + other.Created, Updated + other.Updated, Unchanged + other.Unchanged);
+        new(Created + other.Created, Updated + other.Updated, Unchanged + other.Unchanged)
+        {
+            ChangedMovieIds = [.. ChangedMovieIds, .. other.ChangedMovieIds],
+        };
 }

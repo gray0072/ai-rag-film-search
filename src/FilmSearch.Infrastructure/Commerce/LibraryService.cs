@@ -40,6 +40,7 @@ internal sealed class LibraryService(AppDbContext db, ICatalogReader catalog, IO
             var movie = movies.GetValueOrDefault(r.Entitlement.MovieId);
             return new LibraryItem(
                 r.Entitlement.MovieId,
+                movie?.Slug,
                 movie?.Title ?? r.TitleSnapshot,
                 movie?.Year,
                 movie?.PosterPath,

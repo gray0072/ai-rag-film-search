@@ -15,7 +15,8 @@
     "chat": "Assistent",
     "cart": "Varukorg",
     "cartWithItems": "Varukorg, artiklar: {{items}}",
-    "admin": "Admin"
+    "admin": "Admin",
+    "breadcrumb": "Brödsmulor"
   },
   "search": {
     "label": "Sök filmer",
@@ -57,7 +58,8 @@
     "tmdbLink": "themoviedb.org",
     "apiLoading": "Ansluter till API:t…",
     "apiVersion": "API {{version}}",
-    "apiUnavailable": "API:t är inte tillgängligt"
+    "apiUnavailable": "API:t är inte tillgängligt",
+    "genres": "Genrer"
   },
   "catalog": {
     "title": "Katalog",
@@ -126,7 +128,8 @@
     "noOffers": "Filmen säljs inte just nu.",
     "inCart": "Filmen ligger i din varukorg.",
     "goToCart": "Till varukorgen",
-    "similar": "Liknande filmer"
+    "similar": "Liknande filmer",
+    "genreLink": "Filmer i genren {{genre}}"
   },
   "pagination": {
     "label": "Sidor",
@@ -474,6 +477,51 @@
         "unavailable": "Leverantören svarade inte.",
         "noKey": "Profilen har ingen API-nyckel."
       }
+    }
+  },
+  "genres": {
+    "other": "Andra genrer",
+    "introFallback": "Filmer i genren {{genre}} att köpa eller hyra online: bläddra efter popularitet och börja titta på en minut.",
+    "intro": {
+      "action": "Biljakter, slagsmål och omöjliga stunts: actionfilmer är gjorda för de stora ögonblicken. Köp eller hyr klassiska storfilmer, kampsportsfilmer och moderna spionthrillers på en minut.",
+      "adventure": "Äventyrsfilmer tar dig långt hemifrån: försvunna skatter, okända öar, långa resor och vänner man hittar på vägen. Köp eller hyr familjeäventyr och episka resor online.",
+      "animation": "Animerade filmer för alla åldrar, från handtecknade klassiker till datoranimerade succéer och japansk anime. Välj en film till familjekvällen och köp eller hyr den online.",
+      "comedy": "Komedier som gör kvällen lättare: romantiska komedier, satir, slapstick och svart humor. Köp eller hyr en komedi online och börja titta direkt.",
+      "crime": "Kriminalfilmer följer detektiver, gangsters och människorna mittemellan. Kupper, maffiasagor och rättegångar: köp eller hyr kriminalfilmerna som formade genren.",
+      "documentary": "Dokumentärer berättar sanna historier om natur, historia, musik, vetenskap och människorna som förändrade dem. Köp eller hyr en dokumentär online och lär dig något nytt i kväll.",
+      "drama": "Dramer är filmer om människor: familj, kärlek, förlust och svåra val. Från prisbelönta filmer till stillsamma independentfilmer – köp eller hyr dramer som stannar kvar länge.",
+      "family": "Familjefilmer som hela hushållet kan se tillsammans, med humor för de vuxna och äventyr för barnen. Köp eller hyr en familjefilm online till nästa filmkväll.",
+      "fantasy": "Fantasyfilmer öppnar dörren till andra världar: trollkarlar, drakar, sagor och äventyr. Köp eller hyr episka sagor och små magiska berättelser online.",
+      "history": "Historiska filmer väcker det förflutna till liv: krig, revolutioner, kungar och vanliga liv i ovanliga tider. Köp eller hyr historiska filmer online.",
+      "horror": "Skräckfilmer för dig som gillar att bli rädd: hemsökta hus, monster, slashers och smygande obehag. Köp eller hyr en skräckfilm online – om du vågar.",
+      "music": "Filmer om musik och musiker: biografier, konsertfilmer och berättelser om band på väg uppåt. Köp eller hyr en musikfilm online och skruva upp volymen.",
+      "mystery": "Mysteriefilmer håller dig gissande ända till sista scenen: mordgåtor, pussel och hemligheter som långsamt kommer fram. Köp eller hyr ett mysterium och lös det före detektiven.",
+      "romance": "Romantiska filmer om att bli kär, förlora kärleken och hitta den igen. Köp eller hyr kärlekshistorier online, från tidlösa klassiker till moderna romantiska dramer.",
+      "science-fiction": "Science fiction-filmer föreställer sig andra framtider: rymdresor, artificiell intelligens, tidsloopar och första kontakten. Köp eller hyr sci-fi-klassiker och nya favoriter online.",
+      "thriller": "Thrillers håller spänningen uppe från första minuten: konspirationer, jakter och personer med något att dölja. Köp eller hyr en thriller online för en nervpirrande kväll.",
+      "tv-movie": "Filmer gjorda för tv: julberättelser, mysterier och dramer som först visades på tv. Köp eller hyr tv-filmer online och se dem när du vill.",
+      "war": "Krigsfilmer skildrar soldater och civila i konflikterna som formade världen, från skyttegravarna till moderna slagfält. Köp eller hyr krigsfilmer online.",
+      "western": "Västernfilmer berättar om gränslandet: cowboys, laglösa, sheriffer och vidsträckta landskap. Köp eller hyr klassiska och moderna västernfilmer online."
+    }
+  },
+  "seo": {
+    "siteDescription": "En nätbutik för digitala filmer att köpa eller hyra, med sökning på ord och betydelse och en AI-assistent på svenska, engelska och ryska.",
+    "site": "{{name}} | FilmSearch",
+    "page": "{{name}}, sida {{page}}",
+    "catalog": {
+      "name": "Filmer att köpa eller hyra online",
+      "description": "Köp eller hyr filmer online: en katalog med över tusen filmer med priser, genrer och betyg, och en AI-assistent som hittar rätt film åt dig."
+    },
+    "movie": {
+      "title": "{{name}} – köp eller hyr online | FilmSearch",
+      "titleShort": "{{name}}: köp eller hyr | FilmSearch",
+      "descriptionTail": "Köp eller hyr den online på FilmSearch.",
+      "buy": "Köp",
+      "rent": "Hyr i {{hours}} timmar"
+    },
+    "genre": {
+      "name": "Filmer i genren {{genre}}",
+      "title": "{{name}} – köp eller hyr online | FilmSearch"
     }
   }
 }

@@ -1,0 +1,130 @@
+using System.Diagnostics.Metrics;
+using System.Globalization;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using FilmSearch.Core.Catalog;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace FilmSearch.Infrastructure.Web;
+
+/// <summary>
+/// <see cref="ICatalogChangeNotifier"/> over HTTP (I24, spec 11 §4): <c>POST {Web:InternalUrl}/internal/revalidate</c> with
+/// the shared secret as a bearer token and <c>{ "movies": [ids] }</c> or <c>{ "catalog": true }</c>; the web app maps them to
+/// its cache tags. A short timeout and one more try; after that the failure is logged and counted
+/// (<c>web.revalidations</c>, outcome <c>failed</c>) and the caller goes on: the pages expire within an hour anyway.
+/// </summary>
+internal sealed partial class WebRevalidationNotifier(
+    IHttpClientFactory httpClientFactory,
+    IOptions<WebOptions> options,
+    WebMetrics metrics,
+    ILogger<WebRevalidationNotifier> logger) : ICatalogChangeNotifier
+{
+    public const string HttpClientName = "web-revalidation";
+
+    /// <summary>Route handler of the web app (<c>src/web/src/app/internal/revalidate/route.ts</c>).</summary>
+    public const string Path = "internal/revalidate";
+
+    /// <summary>More changed movies than this in one call: the whole catalog is revalidated instead (one small request).</summary>
+    public const int MaxMovieIds = 500;
+
+    private const int Attempts = 2;
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public Task MoviesChangedAsync(IReadOnlyCollection<Guid> movieIds, CancellationToken cancellationToken) =>
+        movieIds.Count switch
+        {
+            0 => Task.CompletedTask,
+            > MaxMovieIds => SendAsync(RevalidateRequest.All, cancellationToken),
+            _ => SendAsync(new RevalidateRequest([.. movieIds.Distinct()], Catalog: false), cancellationToken),
+        };
+
+    public Task CatalogChangedAsync(CancellationToken cancellationToken) => SendAsync(RevalidateRequest.All, cancellationToken);
+
+    private async Task SendAsync(RevalidateRequest body, CancellationToken cancellationToken)
+    {
+        var web = options.Value;
+        if (!web.RevalidationEnabled)
+        {
+            metrics.RecordRevalidation(WebMetrics.Skipped);
+            LogSkipped(logger);
+            return;
+        }
+
+        var url = new Uri(new Uri(web.InternalUrl!.TrimEnd('/') + "/"), Path);
+        var client = httpClientFactory.CreateClient(HttpClientName);
+        Exception? error = null;
+        int? status = null;
+        for (var attempt = 1; attempt <= Attempts; attempt++)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(web.RevalidateTimeoutMs);
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, url)
+                {
+                    Content = JsonContent.Create(body, options: Json),
+                };
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", web.RevalidateSecret);
+
+                using var response = await client.SendAsync(request, timeout.Token);
+                if (response.IsSuccessStatusCode)
+                {
+                    metrics.RecordRevalidation(WebMetrics.Ok);
+                    LogRevalidated(logger, body.Catalog ? "catalog" : $"{body.Movies.Count} movies");
+                    return;
+                }
+
+                (status, error) = ((int)response.StatusCode, null);
+                if (status is 400 or 401 or 403)
+                {
+                    // A wrong secret or body does not get better with another try.
+                    break;
+                }
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                (status, error) = (null, ex);
+            }
+        }
+
+        metrics.RecordRevalidation(WebMetrics.Failed);
+        LogFailed(logger, error, url, status?.ToString(CultureInfo.InvariantCulture) ?? "no response");
+    }
+
+    /// <summary>Body of the revalidation call.</summary>
+    internal sealed record RevalidateRequest(IReadOnlyList<Guid> Movies, bool Catalog)
+    {
+        public static RevalidateRequest All { get; } = new([], Catalog: true);
+    }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Web pages revalidated: {What}")]
+    private static partial void LogRevalidated(ILogger logger, string what);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Web:InternalUrl is not set: cached web pages are not revalidated (they expire within an hour)")]
+    private static partial void LogSkipped(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Revalidating the web pages at {Url} failed ({Status}); the pages refresh within an hour")]
+    private static partial void LogFailed(ILogger logger, Exception? exception, Uri url, string status);
+}
+
+/// <summary>Web app metrics (meter <c>FilmSearch</c>, spec 10 §3): revalidation calls by outcome.</summary>
+public sealed class WebMetrics
+{
+    public const string Ok = "ok";
+    public const string Failed = "failed";
+    public const string Skipped = "skipped";
+
+    private readonly Counter<long> _revalidations;
+
+    public WebMetrics(IMeterFactory meterFactory)
+    {
+        var meter = meterFactory.Create("FilmSearch");
+        _revalidations = meter.CreateCounter<long>(
+            "web.revalidations", unit: "{call}", description: "Calls that ask the web app to refresh cached pages, by outcome (ok, failed, skipped).");
+    }
+
+    public void RecordRevalidation(string outcome) => _revalidations.Add(1, new KeyValuePair<string, object?>("outcome", outcome));
+}

@@ -15,7 +15,8 @@
     "chat": "Assistant",
     "cart": "Cart",
     "cartWithItems": "Cart, items: {{items}}",
-    "admin": "Admin"
+    "admin": "Admin",
+    "breadcrumb": "Breadcrumb"
   },
   "search": {
     "label": "Search movies",
@@ -57,7 +58,8 @@
     "tmdbLink": "themoviedb.org",
     "apiLoading": "Connecting to the API…",
     "apiVersion": "API {{version}}",
-    "apiUnavailable": "API unavailable"
+    "apiUnavailable": "API unavailable",
+    "genres": "Genres"
   },
   "catalog": {
     "title": "Catalog",
@@ -126,7 +128,8 @@
     "noOffers": "This movie is not for sale right now.",
     "inCart": "This movie is in your cart.",
     "goToCart": "Go to cart",
-    "similar": "Similar movies"
+    "similar": "Similar movies",
+    "genreLink": "{{genre}} movies"
   },
   "pagination": {
     "label": "Pages",
@@ -474,6 +477,51 @@
         "unavailable": "The provider did not answer.",
         "noKey": "This profile has no API key."
       }
+    }
+  },
+  "genres": {
+    "other": "Other genres",
+    "introFallback": "{{genre}} movies to buy or rent online: browse them by popularity and start watching in a minute.",
+    "intro": {
+      "action": "Car chases, fist fights and impossible stunts: action movies are built for the big moments. Find classic blockbusters, martial arts films and modern spy thrillers, and buy or rent them in a minute.",
+      "adventure": "Adventure movies take you far from home: lost treasures, uncharted islands, long journeys and the friends made on the way. Browse family adventures and epic quests to buy or rent online.",
+      "animation": "Animated movies for every age, from hand-drawn classics to computer-animated hits and Japanese anime. Pick a film for a family evening and buy or rent it online.",
+      "comedy": "Comedies to make the evening lighter: romantic comedies, satire, slapstick and dark humor. Buy or rent a comedy online and start watching right away.",
+      "crime": "Crime movies follow detectives, gangsters and the people caught between them. Heists, mob sagas and courtroom battles: buy or rent the crime films that defined the genre.",
+      "documentary": "Documentaries tell true stories about nature, history, music, science and the people who changed them. Buy or rent a documentary online and learn something new tonight.",
+      "drama": "Dramas are movies about people: families, love, loss and hard choices. From award winners to quiet independent films, buy or rent the dramas that stay with you long after the credits.",
+      "family": "Family movies the whole household can watch together, with humor for the grown-ups and adventure for the kids. Buy or rent a family film online for the next movie night.",
+      "fantasy": "Fantasy movies open the door to other worlds: wizards, dragons, fairy tales and quests. Buy or rent epic sagas and small magical stories online.",
+      "history": "History movies bring past events and people back to life: wars, revolutions, kings and ordinary lives in extraordinary times. Buy or rent historical films online.",
+      "horror": "Horror movies for people who like to be scared: haunted houses, monsters, slashers and slow-burning dread. Buy or rent a horror film online, if you dare.",
+      "music": "Movies about music and musicians: biopics, concert films and stories of bands on the way up. Buy or rent a music movie online and turn the volume up.",
+      "mystery": "Mystery movies keep you guessing until the last scene: whodunits, puzzles and secrets that slowly come to light. Buy or rent a mystery and solve it before the detective does.",
+      "romance": "Romance movies about falling in love, losing it and finding it again. Buy or rent love stories online, from timeless classics to modern romantic dramas.",
+      "science-fiction": "Science fiction movies imagine other futures: space travel, artificial intelligence, time loops and first contact. Buy or rent sci-fi classics and new favorites online.",
+      "thriller": "Thrillers keep the tension high from the first minute: conspiracies, chases and characters with something to hide. Buy or rent a thriller online for an evening on the edge of your seat.",
+      "tv-movie": "Movies made for television: holiday stories, mysteries and dramas first shown on TV. Buy or rent TV movies online and watch them whenever you like.",
+      "war": "War movies show soldiers and civilians in the conflicts that shaped the world, from the trenches to modern battlefields. Buy or rent war films online.",
+      "western": "Westerns tell stories of the frontier: cowboys, outlaws, sheriffs and wide open landscapes. Buy or rent classic and modern westerns online."
+    }
+  },
+  "seo": {
+    "siteDescription": "An online store of digital movies to buy or rent, with keyword, semantic and AI-assisted search in English, Russian and Swedish.",
+    "site": "{{name}} | FilmSearch",
+    "page": "{{name}}, page {{page}}",
+    "catalog": {
+      "name": "Movies to buy or rent online",
+      "description": "Buy or rent movies online: a catalog of over a thousand films with prices, genres and ratings, and an AI assistant that finds the right movie for you."
+    },
+    "movie": {
+      "title": "{{name}} — buy or rent online | FilmSearch",
+      "titleShort": "{{name}}: buy or rent | FilmSearch",
+      "descriptionTail": "Buy or rent it online at FilmSearch.",
+      "buy": "Buy",
+      "rent": "Rent for {{hours}} hours"
+    },
+    "genre": {
+      "name": "{{genre}} movies",
+      "title": "{{name}} — buy or rent online | FilmSearch"
     }
   }
 }

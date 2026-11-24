@@ -102,6 +102,7 @@ internal sealed class AssistantHarness
 
     public static MovieSummary Movie(string title, int year = 2014, string? overview = null) => new(
         Guid.CreateVersion7(),
+        MovieSlug.Create(title, year),
         title,
         title,
         year,
@@ -270,6 +271,10 @@ internal sealed class GenreCatalog : ICatalogReader
 
     public Task<MovieDetails?> GetMovieAsync(Guid id, string locale, CancellationToken cancellationToken) => Task.FromResult(Details.GetValueOrDefault(id));
 
+    public Task<MovieDetails?> GetMovieBySlugAsync(string slug, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<CatalogSitemap> GetSitemapAsync(int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public Task<IReadOnlyList<MovieDetails>> GetMovieDetailsAsync(IReadOnlyList<Guid> ids, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<Guid>> GetMovieIdsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
@@ -322,7 +327,7 @@ internal sealed class FakeCartService : ICartService
 
     public CartView View() => new(
         [.. Lines.Select(l => new CartLine(
-            l.Movie.Id, l.Movie.Title, l.Movie.Year, l.Movie.PosterPath, l.Offer.Id, l.Offer.Type, l.Offer.PriceMinor, l.Offer.Currency, l.Offer.RentalHours, l.AddedBy, DateTimeOffset.UnixEpoch, true))],
+            l.Movie.Id, l.Movie.Slug, l.Movie.Title, l.Movie.Year, l.Movie.PosterPath, l.Offer.Id, l.Offer.Type, l.Offer.PriceMinor, l.Offer.Currency, l.Offer.RentalHours, l.AddedBy, DateTimeOffset.UnixEpoch, true))],
         Lines.Sum(l => l.Offer.PriceMinor),
         "USD");
 }

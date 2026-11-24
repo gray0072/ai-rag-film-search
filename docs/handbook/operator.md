@@ -147,11 +147,28 @@ All custom metrics are on the meter `FilmSearch` ([spec 10 §3](../spec/10-ops-s
 | `cache.lookups`, `cache.entries` | `cache`, `result` | Hit rate of `query_embedding` and `query_understanding`; every miss is a model call |
 | `payments.webhooks` | `provider`, `type`, `result` | `rejected` (bad signature), `error` (processing failed, the provider retries) |
 | `orders.status_changes` | `from`, `to` | Orders created but never reaching `paid` |
+| `web.revalidations` | `outcome` (`ok`, `failed`, `skipped`) | `failed`: the API or Worker could not reach the web app after an import; the pages refresh within an hour anyway (I24) |
 | `resilience.polly.strategy.events` (meter `Polly`) | `pipeline.name`, `event.name` | `OnRetry`, `OnCircuitOpened`, `OnTimeout` per AI profile and for payments |
 | `aspnetcore.rate_limiting.requests` | policy, result | Requests refused by the rate limits |
 
 The GenAI metrics `gen_ai.client.token.usage` and `gen_ai.client.operation.duration` (meter `FilmSearch.AI`) come from
 Microsoft.Extensions.AI. There is no metric for the job queue: read the table `ingestion.jobs` or `GET /api/admin/jobs`.
+
+## Search engines (I24)
+
+- **Indexing switch.** `SEO_ALLOW_INDEXING=true` in `deploy/.env` only on the public demo, then
+  `docker compose up -d web`. Anywhere else `robots.txt` disallows everything and every response has
+  `X-Robots-Tag: noindex`, so a copy of the demo never competes with it.
+- **Public URL.** Canonical URLs and the sitemap use `PUBLIC_URL`; a wrong value sends search engines elsewhere.
+  Check `https://<host>/sitemap.xml` after a change of host name.
+- **Audit.** `node tools/seo-audit/audit.mjs --base https://<host>` crawls the sitemap without JavaScript and checks
+  status codes, titles, canonical, `hreflang`, JSON-LD and prices ([tools/seo-audit](../../tools/seo-audit/README.md)).
+  Run it after a release that touches the web app.
+- **Revalidation failures** (`web.revalidations{outcome=failed}`, the warning *Revalidating the web pages … failed*):
+  the web container was down or `WEB_REVALIDATE_SECRET` differs between the services (401). Nothing is lost: the
+  cached pages expire within an hour. Fix the secret in `deploy/.env` and restart `api`, `worker` and `web`.
+- **API down.** Pages that are cached keep being served; a page that is not cached answers **503 with
+  `Retry-After: 120`** (Caddy turns the web app's 500 into 503), so crawlers come back later.
 
 ## Incident playbooks
 
@@ -226,7 +243,7 @@ page. Per conversation: `assistant.conversations.estimated_cost_usd`.
 | Where | What |
 |---|---|
 | Development | User secrets of the API (shared by the Worker and the AI playground: `Auth:Admin:Password`, `AI:ChatProfiles:openrouter:ApiKey`, `Stripe:*`, `Tmdb:ApiKey`) and of the AppHost (the generated Postgres and Langfuse parameters) |
-| Demo server | `deploy/.env` only (`chmod 600`): `POSTGRES_PASSWORD`, `ADMIN_PASSWORD`, `OPENROUTER_API_KEY`, `STRIPE_*`, `TMDB_API_KEY`. `compose.yaml` turns them into environment variables (`Section__Key`) |
+| Demo server | `deploy/.env` only (`chmod 600`): `POSTGRES_PASSWORD`, `WEB_REVALIDATE_SECRET`, `ADMIN_PASSWORD`, `OPENROUTER_API_KEY`, `STRIPE_*`, `TMDB_API_KEY`. `compose.yaml` turns them into environment variables (`Section__Key`) |
 | GitHub | Environment `demo`: `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` (secrets), `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEMO_URL`, `E2E_FAKE_PAYMENTS` (variables) |
 
 Nothing secret is in the images (`.dockerignore` excludes `.env`; containers do not use user secrets) or in the

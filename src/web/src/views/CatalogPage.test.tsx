@@ -39,7 +39,7 @@ describe("CatalogPage", () => {
     const card = within(list).getByRole("article");
     expect(within(card).getByRole("link", { name: /The Matrix/ })).toHaveAttribute(
       "href",
-      `/movies/${aMovie().id}`,
+      `/movies/${aMovie().slug}`,
     );
     expect(within(card).getByText("from $3.99")).toBeInTheDocument();
     expect(screen.getByText("Movies: 45")).toBeInTheDocument();
@@ -102,7 +102,10 @@ describe("CatalogPage", () => {
 
     const pages = screen.getByRole("navigation", { name: "Pages" });
     expect(within(pages).getByText("Page 1 of 3")).toBeInTheDocument();
-    await user.click(within(pages).getByRole("button", { name: "Next" }));
+    // A real link, so crawlers find the later pages (I24).
+    const next = within(pages).getByRole("link", { name: "Next" });
+    expect(next).toHaveAttribute("href", "/?sort=year&page=2");
+    await user.click(next);
 
     expect(router.state.location.search).toBe("?sort=year&page=2");
     expect(await screen.findByText("Heat")).toBeInTheDocument();

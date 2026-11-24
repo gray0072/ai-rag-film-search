@@ -2,6 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 import { Link } from "@/lib/router";
+import { movieLink } from "@/lib/paths";
 import type { LibraryItem } from "@/api/types";
 import { EmptyState, ErrorState, PageTitle } from "@/components/StatusMessages";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +52,7 @@ function LibraryCard({ item }: { item: LibraryItem }) {
 
   return (
     <li className="flex flex-col gap-2">
-      <Link to={`/movies/${item.movieId}`} className="group flex flex-col gap-2">
+      <Link to={movieLink(item)} className="group flex flex-col gap-2">
         <Poster posterPath={item.posterPath} title={item.title} />
         <h2 className="line-clamp-2 font-medium leading-tight group-hover:underline">
           {item.title}

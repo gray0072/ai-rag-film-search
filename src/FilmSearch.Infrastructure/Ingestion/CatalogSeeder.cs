@@ -28,6 +28,7 @@ public sealed class CatalogSeedOptions
 internal sealed partial class CatalogSeeder(
     ICatalogReader reader,
     ICatalogWriter writer,
+    ICatalogChangeNotifier notifier,
     IOptions<CatalogSeedOptions> options,
     ILogger<CatalogSeeder> logger) : ICatalogSeeder
 {
@@ -43,6 +44,12 @@ internal sealed partial class CatalogSeeder(
         foreach (var batch in seed.Movies.Chunk(options.Value.BatchSize))
         {
             total = total.Add(await writer.UpsertMoviesAsync(batch, MovieSource.Seed, cancellationToken));
+        }
+
+        if (total.ChangedMovieIds.Count > 0)
+        {
+            // FR-SEO-10: the cached public pages show the new data on the next request.
+            await notifier.CatalogChangedAsync(cancellationToken);
         }
 
         var result = new SeedResult(seed.Genres.Count, total.Created, total.Updated, total.Unchanged, stopwatch.ElapsedMilliseconds);

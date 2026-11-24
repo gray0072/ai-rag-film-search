@@ -378,6 +378,12 @@ namespace FilmSearch.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("runtime_minutes");
 
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("slug");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -429,6 +435,10 @@ namespace FilmSearch.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Popularity")
                         .HasDatabaseName("ix_movies_popularity");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_movies_slug");
 
                     b.HasIndex("TmdbId")
                         .IsUnique()

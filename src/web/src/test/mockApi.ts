@@ -75,6 +75,7 @@ export function requestsTo(fetchMock: ReturnType<typeof mockApi>, path: string, 
 export function aMovie(overrides: Partial<Schemas["MovieSummary"]> = {}): Schemas["MovieSummary"] {
   return {
     id: "0190a000-0000-7000-8000-000000000001",
+    slug: "the-matrix-1999",
     title: "The Matrix",
     originalTitle: "The Matrix",
     year: 1999,
@@ -113,6 +114,7 @@ export const genres: Schemas["GenreItem"][] = [
 export function aCart(lines: Partial<Schemas["CartLine"]>[] = []): Schemas["CartView"] {
   const items = lines.map((line, index): Schemas["CartLine"] => ({
     movieId: `0190a000-0000-7000-8000-00000000000${String(index + 1)}`,
+    slug: `movie-${String(index + 1)}-2000`,
     title: `Movie ${String(index + 1)}`,
     year: 2000,
     posterPath: null,

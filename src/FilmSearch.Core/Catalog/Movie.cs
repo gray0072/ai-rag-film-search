@@ -15,6 +15,9 @@ public sealed class Movie
 
     public required string Title { get; set; }
 
+    /// <summary>URL slug from the English title and year (I24, <see cref="MovieSlug"/>): unique, assigned on creation, never changed.</summary>
+    public required string Slug { get; set; }
+
     public required string OriginalTitle { get; set; }
 
     /// <summary>ISO 639-1 code of the original language, e.g. <c>en</c>, <c>sv</c>.</summary>

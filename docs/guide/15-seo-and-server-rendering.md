@@ -2,9 +2,10 @@
 
 > [Docs](../README.md) › [Guide](README.md) › 15. Being found
 
-> **Status: planned** (milestone M7, iterations I23–I27). This chapter describes the problem and the design. The
-> "Evidence" section is filled in when the measurement iteration [I25](../plan/iterations/I25-seo-launch-measurement.md)
-> has numbers.
+> **Status:** milestone M7. Server rendering (I23) and the SEO features (I24) are built; the lab numbers are in
+> "Evidence". Indexing, traffic and field data come with the measurement iteration
+> [I25](../plan/iterations/I25-seo-launch-measurement.md) on the public demo; person pages (I26) and collections (I27)
+> are planned.
 
 Chapters 1–14 made the store good at finding movies for a customer who is already in it. This chapter is about the
 step before: a person who does not know the store exists, types "movie about time travel without action" into Google or
@@ -86,7 +87,7 @@ flowchart LR
     C -- pages --> N[Next.js server<br/>public pages: server-rendered, cached<br/>app pages: client components]
     C -- /api, SSE --> A[FilmSearch.Api]
     N -- REST, server side, anonymous --> A
-    W[Worker<br/>TMDB import] -- revalidate tags --> N
+    W[Worker<br/>TMDB import] -- POST /internal/revalidate --> N
     A --> P[(PostgreSQL)]
     W --> P
 ```
@@ -94,11 +95,21 @@ flowchart LR
 - **Indexed:** catalog, movie pages, genre pages (I24); later person pages (I26) and AI-assisted collections (I27).
   **Not indexed:** search results, cart, checkout, library, chat, sign-in, admin.
 - **URLs:** English at the root, `/ru/…` and `/sv/…`; movies by a stable slug (`/movies/the-godfather-1972`).
-- **Rendering:** public pages are server components rendered from the API and cached with tags; the Worker revalidates
-  the changed movies after an import, so prices stay the database's (`FR-CAT-5`) without a rebuild. Personal state
-  (cart, owned) loads in the browser, so a cached page is the same for everyone and a crawler never creates an owner.
-- **Metadata and structured data:** localized titles and descriptions, canonical and `hreflang` links, Open Graph,
-  `Movie` with `Offer` in JSON-LD, sitemaps with all three languages.
+- **Rendering:** public pages are server components rendered from the API. The API responses are cached for at most
+  an hour under tags (`catalog`, `movies`, `movie:{id}`); movie pages are rendered on their first request and then
+  served from the cache (ISR). After an import the Worker calls the web app with the changed movie ids: their pages
+  are fresh on the next request, lists one request later (stale-while-revalidate), so prices stay the database's
+  (`FR-CAT-5`) without a rebuild. Personal state (cart, owned) loads in the browser, so a cached page is the same for
+  everyone and a crawler never creates an owner.
+- **Slugs:** made once from the English title and year (Cyrillic transliterated, `-2` for a second movie with the same
+  title and year), never changed; the old id URLs answer 308.
+- **Metadata and structured data:** localized titles (fitted to 65 characters) and descriptions, canonical and
+  `hreflang` links, Open Graph and a Twitter card, `Movie` with one `Offer` per active offer and `BreadcrumbList` in
+  JSON-LD, `CollectionPage` on genre pages, a sitemap index with all three languages as alternates.
+- **Genre pages** (`/genres/drama`): a localized intro, the genre's movies by popularity with real pagination links,
+  the other genres; the catalog filtered by one genre points its canonical there.
+- **Audit:** [tools/seo-audit](../../tools/seo-audit/README.md) crawls the sitemap like a search engine and checks all
+  of the above, including that the JSON-LD prices equal the API's.
 - **Indexing is off by default** and switched on only for the public demo.
 
 ## Why
@@ -116,13 +127,14 @@ own AI (hybrid search, I07) can draft collection pages that a person reviews bef
 
 ## Evidence
 
-_Filled in by [I25](../plan/iterations/I25-seo-launch-measurement.md)._ What will be reported:
+Lab numbers from I24 (the compose stack on a laptop, [I24 result](../plan/iterations/I24-seo-features.md#result));
+the rest is filled in by [I25](../plan/iterations/I25-seo-launch-measurement.md).
 
 | Question | Metric | Result |
 |---|---|---|
-| Is every public page readable without JavaScript? | Playwright with JavaScript off: title, price, links present | _I24_ |
-| Is it technically clean? | crawl of the sitemap: status codes, canonical, `hreflang`, `noindex` errors | _I25_ |
-| Is it fast? | Lighthouse mobile SEO and performance; LCP, CLS (lab) | _I25_ |
+| Is every public page readable without JavaScript? | Playwright with JavaScript off: title, price, links, metadata, JSON-LD present | yes: 25 server rendering tests (`e2e/ssr`) |
+| Is it technically clean? | crawl of the sitemap: status codes, canonical, `hreflang`, `noindex` errors | 0 errors on 3057 pages (1019 URLs × 3 languages) and 16 spot checks ([report](../../evals/reports/2026-11-24_I24_seo-audit.md)); demo: _I25_ |
+| Is it fast? | Lighthouse mobile SEO and performance; LCP, CLS (lab) | SEO 100 on catalog, movie and genre pages; performance 92 / 88–95 / 82–83, CLS ≤ 0.003; demo: _I25_ |
 | Are rich results valid? | Rich Results Test, Search Console enhancements | _I25_ |
 | Is it indexed? | indexed pages per locale after 2, 4, 8 weeks | _I25_ |
 | Does it bring visitors? | impressions, clicks, CTR, top queries per locale | _I25_ |
@@ -130,7 +142,7 @@ _Filled in by [I25](../plan/iterations/I25-seo-launch-measurement.md)._ What wil
 
 ## Pitfalls
 
-Collected while designing; I23–I25 add the ones met in practice.
+Collected while designing; I23–I25 add the ones met in practice (marked with the iteration).
 
 - **Soft 404.** A SPA answers 200 for everything. Unknown movies must return a real 404.
 - **Redirecting by browser language.** Crawlers see one language; the other two are never indexed.
@@ -145,6 +157,20 @@ Collected while designing; I23–I25 add the ones met in practice.
   intros and reviewed collections are what make the pages the store's own.
 - **Mass AI-generated pages.** Search engines treat unreviewed scaled content as spam. Collections in I27 are drafted by
   AI and published by a person.
+- **Metadata streamed into the body (I24).** Next.js streams `generateMetadata` of dynamic pages into `<body>` for
+  clients it does not know as bots; crawlers outside its list, link previews and an audit without JavaScript then miss
+  title and canonical in `<head>`. `htmlLimitedBots: /.*/` makes metadata blocking for everyone.
+- **A redirect from a cached page (I24).** Next.js 16.4 sent the `Location` header twice when an ISR page redirected
+  on a cache miss; the 308 from old id URLs moved into the proxy.
+- **One tag for everything (I24).** Expiring a tag that every movie page uses (`movies`) at once made every page wait
+  for the API on its next request, and answer 503 while the API was down. Only the changed movies expire at once; the
+  lists are marked stale and refresh in the background.
+- **The same title in three languages (I24).** A movie whose name is not translated got the same short title in every
+  language when the localized template was too long; and two different movies were both "The Odyssey (2026)". The
+  short templates are localized, and a slug with a collision suffix adds the director to the title.
+- **Heavy islands (I24).** The header's assistant drawer pulled the Markdown renderer into every public page, and the
+  texts of all three languages were bundled. The chat panel now loads when the drawer opens, and the browser gets only
+  the texts of the page's language: a fifth less JavaScript on a movie page (309 → 245 KB gzip).
 
 ---
 

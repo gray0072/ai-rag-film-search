@@ -23,6 +23,10 @@ x-dotnet-env: &dotnet-env
   Stripe__PublishableKey: ${STRIPE_PUBLISHABLE_KEY:-}
   Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
   Tmdb__ApiKey: ${TMDB_API_KEY:-}
+  # I24: after a TMDB import, a seed load or a reindex the API and the Worker ask the web app to refresh its cached
+  # pages (spec 11 §4); the secret is shared with the web service below.
+  Web__InternalUrl: http://web:3000
+  Web__RevalidateSecret: ${WEB_REVALIDATE_SECRET:?set WEB_REVALIDATE_SECRET in .env}
   # Empty: no telemetry export. http://dashboard:18889 with the `dashboard` profile (deploy/README.md).
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
@@ -98,6 +102,9 @@ services:
       API_INTERNAL_URL: http://api:8080
       # Spec 11 §8: only the public demo may be indexed by search engines (robots.txt, X-Robots-Tag).
       SEO_ALLOW_INDEXING: ${SEO_ALLOW_INDEXING:-false}
+      # Origin of canonical URLs, hreflang alternates, sitemaps and Open Graph (spec 11 §8).
+      SEO_PUBLIC_BASE_URL: ${PUBLIC_URL:-https://localhost}
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:?set WEB_REVALIDATE_SECRET in .env}
       OTEL_SERVICE_NAME: web
       # Empty: no telemetry export. The Node exporter speaks OTLP/HTTP: http://dashboard:18890 with the `dashboard`
       # profile (the .NET services use the gRPC port 18889).

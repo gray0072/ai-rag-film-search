@@ -1,0 +1,151 @@
+import type { TFunction } from "i18next";
+import type { Metadata } from "next";
+import type { GenreItem, MovieDetails } from "@/api/types";
+import { supportedLanguages, type SupportedLanguage } from "@/i18n/languages";
+import { genreIntro } from "@/lib/genres";
+import { posterUrl } from "@/lib/tmdb";
+import { publicBaseUrl } from "@/server/config";
+import { describe, fitTitle } from "./text";
+import { absoluteUrl, genrePath, languageAlternates, moviePath, withPage } from "./urls";
+
+/**
+ * Metadata of the indexable pages (spec 11 §5, FR-SEO-2, FR-SEO-4): a localized title and description, the canonical
+ * URL, `hreflang` alternates with `x-default`, Open Graph and a Twitter card. Texts come from the i18n resources
+ * (`seo.*`, `genres.intro.*`); the data from the API.
+ */
+
+/** Open Graph locales of the UI languages. */
+const ogLocales: Record<SupportedLanguage, string> = { en: "en_US", ru: "ru_RU", sv: "sv_SE" };
+
+/** The site image (`app/og-image.png/route.tsx`): Open Graph of the catalog and pages without a poster. */
+export const siteImage = { path: "/og-image.png", width: 1200, height: 630 } as const;
+
+/** The logo of the `Organization` JSON-LD (`app/logo.png/route.tsx`). */
+export const logoPath = "/logo.png";
+
+interface PageSeo {
+  /** App path of the page without a locale prefix, with `?page=N` for later pages. */
+  path: string;
+  locale: SupportedLanguage;
+  title: string;
+  description: string;
+  type?: "website" | "video.movie";
+  image?: { url: string; width: number; height: number; alt: string } | undefined;
+}
+
+export function pageMetadata(page: PageSeo): Metadata {
+  const url = absoluteUrl(page.path, page.locale);
+  const image = page.image ?? {
+    url: `${publicBaseUrl()}${siteImage.path}`,
+    width: siteImage.width,
+    height: siteImage.height,
+    alt: page.title,
+  };
+  return {
+    title: { absolute: page.title },
+    description: page.description,
+    alternates: { canonical: url, languages: languageAlternates(page.path) },
+    openGraph: {
+      type: page.type ?? "website",
+      url,
+      siteName: "FilmSearch",
+      title: page.title,
+      description: page.description,
+      locale: ogLocales[page.locale],
+      alternateLocale: supportedLanguages
+        .filter((locale) => locale !== page.locale)
+        .map((locale) => ogLocales[locale]),
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: page.title,
+      description: page.description,
+      images: [image.url],
+    },
+  };
+}
+
+/** The name of a page of a paged list: "Drama movies, page 2". */
+function pageName(t: TFunction, name: string, page: number): string {
+  return page > 1 ? t("seo.page", { name, page }) : name;
+}
+
+/** `/` and `/?page=N` (spec 11 §2: indexed, canonical to themselves). */
+export function catalogMetadata(t: TFunction, locale: SupportedLanguage, page: number): Metadata {
+  const name = pageName(t, t("seo.catalog.name"), page);
+  return pageMetadata({
+    path: withPage("/", page),
+    locale,
+    title: fitTitle([t("seo.site", { name }), name]),
+    description: t("seo.catalog.description"),
+  });
+}
+
+/** A slug with a collision suffix after the year (`the-odyssey-2026-2`): another movie has the same title and year. */
+function hasCollisionSuffix(slug: string, year: number | null): boolean {
+  if (year === null) {
+    return false;
+  }
+  const marker = `-${String(year)}-`;
+  const at = slug.lastIndexOf(marker);
+  return at >= 0 && /^\d+$/.test(slug.slice(at + marker.length));
+}
+
+/**
+ * "The Matrix (1999)", or the title alone when the year is unknown. A movie whose slug has a collision suffix shares
+ * its title and year with another movie: its director tells them apart, so the page titles stay unique
+ * ("The Odyssey (2026, Marcel Walz)").
+ */
+export function movieName(
+  movie: Pick<MovieDetails, "title" | "year" | "slug" | "directors">,
+): string {
+  const director = hasCollisionSuffix(movie.slug, movie.year)
+    ? movie.directors[0]?.name
+    : undefined;
+  const details = [movie.year === null ? undefined : String(movie.year), director].filter(Boolean);
+  return details.length === 0 ? movie.title : `${movie.title} (${details.join(", ")})`;
+}
+
+export function movieMetadata(
+  t: TFunction,
+  locale: SupportedLanguage,
+  movie: MovieDetails,
+): Metadata {
+  const name = movieName(movie);
+  const poster = posterUrl(movie.posterPath, "w780");
+  return pageMetadata({
+    path: moviePath(movie.slug),
+    locale,
+    type: "video.movie",
+    // The localized short form keeps the title unique per language when the movie's name is not translated.
+    title: fitTitle([
+      t("seo.movie.title", { name }),
+      t("seo.movie.titleShort", { name }),
+      t("seo.site", { name }),
+      name,
+    ]),
+    description: describe(movie.overview, t("seo.movie.descriptionTail", { name })),
+    image: poster
+      ? { url: poster, width: 780, height: 1170, alt: t("movie.posterAlt", { title: movie.title }) }
+      : undefined,
+  });
+}
+
+export function genreMetadata(
+  t: TFunction,
+  locale: SupportedLanguage,
+  genre: GenreItem,
+  page: number,
+  posterPath: string | null | undefined,
+): Metadata {
+  const name = pageName(t, t("seo.genre.name", { genre: genre.name }), page);
+  const poster = posterUrl(posterPath, "w780");
+  return pageMetadata({
+    path: withPage(genrePath(genre.slug), page),
+    locale,
+    title: fitTitle([t("seo.genre.title", { name }), t("seo.site", { name }), name]),
+    description: describe(genreIntro(t, genre), t("seo.catalog.description")),
+    image: poster ? { url: poster, width: 780, height: 1170, alt: name } : undefined,
+  });
+}
