@@ -1,0 +1,77 @@
+# Load test overlay (I28, deploy/loadtest/README.md): the demo stack of compose.yaml on an emulated small host.
+#   ./run.sh <profile> [levels…]     (in deploy/loadtest; profiles xs, s, m, l)
+#
+# How a small host is emulated: every service of the app is pinned to the same CPU set (`cpuset`, e.g. "0-1" for a
+# 2 vCPU host), so the services compete for those cores as on one VM, and each gets a memory limit (`mem_limit`); the
+# limits add up to the host's RAM minus the OS. The AI stub and the k6 load generator run on other cores, so they do
+# not take CPU from the app. Rate limits are off (every request comes from one IP) and the AI profiles point at the
+# stub (no model, no cost, a cloud provider's latency).
+name: filmsearch-loadtest
+
+services:
+  postgres:
+    cpuset: ${LT_CPUSET:?run through run.sh}
+    mem_limit: ${LT_MEM_POSTGRES}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=${LT_PG_SHARED_BUFFERS}
+      - -c
+      - effective_cache_size=${LT_PG_EFFECTIVE_CACHE}
+      - -c
+      - max_connections=200
+
+  migrate:
+    cpuset: ${LT_CPUSET}
+
+  api:
+    cpuset: ${LT_CPUSET}
+    mem_limit: ${LT_MEM_API}
+    environment: &loadtest-env
+      RateLimiting__Enabled: "false"
+      Assistant__MaxTotalTokensPerDay: "0"
+      # The `local` profiles call the stub; its model list has the local model ids.
+      AI__ChatProfiles__local__TimeoutSeconds: "60"
+    depends_on:
+      ai-stub:
+        condition: service_started
+
+  worker:
+    cpuset: ${LT_CPUSET}
+    mem_limit: ${LT_MEM_WORKER}
+    environment: *loadtest-env
+
+  web:
+    cpuset: ${LT_CPUSET}
+    mem_limit: ${LT_MEM_WEB}
+
+  proxy:
+    cpuset: ${LT_CPUSET}
+    mem_limit: ${LT_MEM_PROXY}
+    # Not on the host's 80/443, so a local demo stack can run next to it.
+    ports: !override
+      - "127.0.0.1:${LT_HTTPS_PORT:-8443}:443"
+
+  # An OpenAI-compatible stand-in for OpenRouter (ai-stub/server.mjs): a cloud provider's latency, no model.
+  ai-stub:
+    image: node:24-alpine
+    restart: unless-stopped
+    cpuset: ${LT_TOOL_CPUSET}
+    command: ["node", "/stub/server.mjs"]
+    environment:
+      CHAT_TTFT_MS: ${LT_STUB_TTFT_MS:-700}
+      CHAT_TOKENS_PER_SEC: ${LT_STUB_TOKENS_PER_SEC:-60}
+      EMBED_MS: ${LT_STUB_EMBED_MS:-80}
+    volumes:
+      - ./loadtest/ai-stub:/stub:ro
+
+  # The load generator: `docker compose run --rm k6 run /scripts/store.js` (run.sh does it). It shares the proxy's
+  # network namespace, so https://localhost is Caddy with the certificate of SITE_ADDRESS=localhost, as for a browser.
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [tools]
+    cpuset: ${LT_TOOL_CPUSET}
+    network_mode: service:proxy
+    volumes:
+      - ./loadtest/k6:/scripts:ro
+      - ./loadtest/results:/results

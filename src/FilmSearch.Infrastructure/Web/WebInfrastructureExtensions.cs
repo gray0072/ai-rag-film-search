@@ -26,6 +26,7 @@ public static class WebInfrastructureExtensions
         services.AddHttpClient(WebRevalidationNotifier.HttpClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
             .RemoveAllResilienceHandlers();
         services.TryAddSingleton<WebMetrics>();
+        services.TryAddSingleton<IWebHostResolver, DnsWebHostResolver>();
         services.TryAddScoped<ICatalogChangeNotifier, WebRevalidationNotifier>();
         return services;
     }

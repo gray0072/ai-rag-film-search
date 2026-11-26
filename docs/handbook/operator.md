@@ -9,8 +9,8 @@ this page summarises them and points there. Every setting named here is in the [
 
 **Contents:** [Environments](#environments) · [The demo stack](#the-demo-stack) ·
 [Deploy, migrate, roll back](#deploy-migrate-roll-back) · [Health](#health) · [Telemetry](#telemetry) ·
-[Metrics that matter](#metrics-that-matter) · [Incident playbooks](#incident-playbooks) · [Cost control](#cost-control) ·
-[Secrets](#secrets)
+[Metrics that matter](#metrics-that-matter) · [Capacity and alerts](#capacity-and-alerts) · [Incident playbooks](#incident-playbooks) ·
+[Cost control](#cost-control) · [Secrets](#secrets)
 
 ## Environments
 
@@ -154,6 +154,21 @@ All custom metrics are on the meter `FilmSearch` ([spec 10 §3](../spec/10-ops-s
 The GenAI metrics `gen_ai.client.token.usage` and `gen_ai.client.operation.duration` (meter `FilmSearch.AI`) come from
 Microsoft.Extensions.AI. There is no metric for the job queue: read the table `ingestion.jobs` or `GET /api/admin/jobs`.
 
+## Capacity and alerts
+
+How big the server must be, when to grow it and what to alert on is in the
+[production capacity plan](../plan/production-capacity.md) (I28): users per day per server size, the steps of growth
+with their actions and monthly cost, the alert thresholds and the capacity signals
+([§7](../plan/production-capacity.md#7-monitoring-what-to-react-to-and-what-to-watch)). The short version:
+
+- The **Next.js web process** saturates first (one core). Watch its CPU at the busiest hour; above 70 % of a core,
+  raise `WEB_REPLICAS` (needs a free core), later put a CDN in front of the movie pages.
+- Grow the host when its CPU at the peak stays above **60 %**: the load tests went from fast to unusable within one
+  ×1.5 step past that point, with almost no errors on the way (alert on latency, not only on 5xx).
+- The stack has **no alerting** of its own: before a public launch add an external uptime check of `/health`, a
+  nightly `backup.sh` copied off the server and a disk / restart check on the host.
+- Re-check the numbers with the [load tests](../runbooks/load-testing.md) after a change that touches every page.
+
 ## Search engines (I24)
 
 - **Indexing switch.** `SEO_ALLOW_INDEXING=true` in `deploy/.env` only on the public demo, then
@@ -169,6 +184,14 @@ Microsoft.Extensions.AI. There is no metric for the job queue: read the table `i
   cached pages expire within an hour. Fix the secret in `deploy/.env` and restart `api`, `worker` and `web`.
 - **API down.** Pages that are cached keep being served; a page that is not cached answers **503 with
   `Retry-After: 120`** (Caddy turns the web app's 500 into 503), so crawlers come back later.
+- **Every other environment is closed** (I25): `node tools/seo-audit/audit.mjs --base <url> --expect-noindex` checks
+  `robots.txt` (`Disallow: /`) and `X-Robots-Tag: noindex`; run it on a local stack or a copy after changing `.env`.
+- **Crawler visits** (I25): Caddy also writes its access log to `/var/log/caddy/access.log` in the volume `caddy-logs`
+  (rolled at 50 MB, kept 90 days, survives deploys). `docker compose cp proxy:/var/log/caddy ./access-logs`, then
+  `node tools/seo-audit/bots.mjs access-logs --since <date>` counts requests per bot, kind of page and language
+  ([tools/seo-audit](../../tools/seo-audit/README.md#crawler-visits-botsmjs)). The log holds client IPs: keep the
+  copies on the server or delete them after the count.
+- **Launch day** (the steps of I25 that need the public domain): [I25 plan, "Launch day checklist"](../plan/iterations/I25-seo-launch-measurement.md#launch-day-checklist).
 
 ## Incident playbooks
 

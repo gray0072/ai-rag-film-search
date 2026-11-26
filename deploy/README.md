@@ -50,8 +50,9 @@ assistant: costs tokens).
 
 ## Set up a server (once)
 
-1. **Host**: any Linux VM with Docker Engine and the compose plugin, 2 vCPU / 2 GB RAM (PostgreSQL, API and Worker
-   need about 1 GB; no model runs on the server), 20 GB disk. Open ports 80 and 443 (UDP 443 for HTTP/3).
+1. **Host**: any Linux VM with Docker Engine and the compose plugin, 2 vCPU / 4 GB RAM to start (I28: it holds ~15 000
+   users a day; no model runs on the server; 1 GB is too tight), 30 GB disk. Bigger hosts and when to move: the
+   [capacity plan](../docs/plan/production-capacity.md#5-steps-of-growth) (`WEB_REPLICAS`: 2 on 2 vCPU, then the cores minus one). Open ports 80 and 443 (UDP 443 for HTTP/3).
 2. **DNS**: an A (and AAAA) record of the demo host name to the server. Caddy gets the Let's Encrypt certificate on the
    first request.
 3. **User and folder**: a deploy user in the `docker` group, a folder (e.g. `/opt/filmsearch`) with `.env` from
@@ -105,7 +106,9 @@ release (contract). A migration that cannot be written like that needs a restore
 | Search engines | `SEO_ALLOW_INDEXING=true` in `.env` only on the public demo, then `docker compose up -d web`; otherwise `robots.txt` disallows everything and every page says `X-Robots-Tag: noindex`. Canonical URLs and the sitemap use `PUBLIC_URL` |
 | SEO audit (I24) | `node tools/seo-audit/audit.mjs --base https://<host>` from the repository: 0 errors expected ([tools/seo-audit](../tools/seo-audit/README.md)); locally with `SEO_ALLOW_INDEXING=true` and `--insecure` |
 | Upgrading to I24 | add `WEB_REVALIDATE_SECRET` (`openssl rand -hex 24`) to `.env` before the deploy: compose refuses to start without it. The migration `I24_AddMovieSlugs` gives every movie its slug |
-| Free disk | `docker image prune -a` (keeps the images of running containers) |
+| Free disk | `docker image prune -a` (keeps the images of running containers). Container logs are rotated (3 × 20 MB each); the Caddy access log file is rolled at 50 MB and kept 90 days (volume `caddy-logs`) |
+| More web processes (I28) | `WEB_REPLICAS=<n>` in `.env`, `docker compose up -d`: one Node process renders on one core; Caddy spreads requests over every replica, the API and the Worker revalidate each of them ([capacity plan](../docs/plan/production-capacity.md)) |
+| Load test before a launch or a big change | [deploy/loadtest](loadtest/README.md): the stack on an emulated small host, locally ([runbook](../docs/runbooks/load-testing.md)) |
 | Find what the project left | `docker ps -a --filter name=filmsearch`, `docker images --filter label=project=filmsearch` (the api, worker, web and proxy images carry `LABEL project=filmsearch`) |
 
 Secrets live only in `.env` on the server and in the GitHub environment; nothing secret is in the images

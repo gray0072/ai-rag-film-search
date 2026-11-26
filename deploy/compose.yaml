@@ -27,13 +27,24 @@ x-dotnet-env: &dotnet-env
   # pages (spec 11 §4); the secret is shared with the web service below.
   Web__InternalUrl: http://web:3000
   Web__RevalidateSecret: ${WEB_REVALIDATE_SECRET:?set WEB_REVALIDATE_SECRET in .env}
+  # I28: every replica of `web` (WEB_REPLICAS) has its own page cache; the call goes to each address of the name.
+  Web__RevalidateEveryAddress: "true"
   # Empty: no telemetry export. http://dashboard:18889 with the `dashboard` profile (deploy/README.md).
   OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+# Docker keeps container logs without a limit by default: rotate them (I28), 3 × 20 MB per container. Logs needed for
+# longer live elsewhere (Caddy access log file in the volume caddy-logs, telemetry in the dashboard).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "3"
 
 services:
   postgres:
     image: pgvector/pgvector:pg17
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: filmsearch
       POSTGRES_USER: filmsearch
@@ -49,6 +60,7 @@ services:
   # Schema migrations: the Worker image with the `migrate` command, run to completion before the API and the Worker start.
   migrate:
     image: ${IMAGE_PREFIX:-filmsearch}-worker:${FILMSEARCH_TAG:-local}
+    logging: *logging
     restart: "no"
     command: ["migrate"]
     environment:
@@ -60,6 +72,7 @@ services:
 
   api:
     image: ${IMAGE_PREFIX:-filmsearch}-api:${FILMSEARCH_TAG:-local}
+    logging: *logging
     restart: unless-stopped
     environment:
       <<: *dotnet-env
@@ -81,6 +94,7 @@ services:
 
   worker:
     image: ${IMAGE_PREFIX:-filmsearch}-worker:${FILMSEARCH_TAG:-local}
+    logging: *logging
     restart: unless-stopped
     environment:
       <<: *dotnet-env
@@ -97,7 +111,12 @@ services:
   # The web app (I23, ADR-0014): the Next.js server. Server rendering calls the API inside the compose network.
   web:
     image: ${IMAGE_PREFIX:-filmsearch}-web:${FILMSEARCH_TAG:-local}
+    logging: *logging
     restart: unless-stopped
+    # One Node process renders on one core (I28, docs/plan/production-capacity.md): WEB_REPLICAS > 1 on a host with
+    # more cores. Caddy spreads requests over every replica. Each replica has its own page cache.
+    deploy:
+      replicas: ${WEB_REPLICAS:-1}
     environment:
       API_INTERNAL_URL: http://api:8080
       # Spec 11 §8: only the public demo may be indexed by search engines (robots.txt, X-Robots-Tag).
@@ -115,6 +134,7 @@ services:
   # Caddy: HTTPS (Let's Encrypt) and the reverse proxy to the API and the web app.
   proxy:
     image: ${IMAGE_PREFIX:-filmsearch}-proxy:${FILMSEARCH_TAG:-local}
+    logging: *logging
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
@@ -125,6 +145,8 @@ services:
     volumes:
       - caddy-data:/data
       - caddy-config:/config
+      # The access log file (Caddyfile): crawler visits over weeks (I25), request rates (I28).
+      - caddy-logs:/var/log/caddy
     depends_on:
       - api
       - web
@@ -133,6 +155,7 @@ services:
   # open it through an SSH tunnel (deploy/README.md). Telemetry is kept in memory.
   dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6
+    logging: *logging
     profiles: [dashboard]
     restart: unless-stopped
     ports:
@@ -143,3 +166,4 @@ volumes:
   dataprotection-keys:
   caddy-data:
   caddy-config:
+  caddy-logs:

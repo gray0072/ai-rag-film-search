@@ -156,6 +156,8 @@ export default defineConfig({
           { text: "ADRs", link: "/adr/" },
           { text: "Roadmap", link: "/plan/roadmap" },
           { text: "Runbook: observability", link: "/runbooks/observability" },
+          { text: "Runbook: load testing", link: "/runbooks/load-testing" },
+          { text: "Production capacity", link: "/plan/production-capacity" },
           { text: "Learning path", link: "/learning-path" },
           { text: "Prompt history", link: "/prompts/" },
         ],
@@ -168,7 +170,13 @@ export default defineConfig({
       "/spec/": [section("Spec", "spec")],
       "/adr/": [section("ADRs", "adr")],
       "/plan/": [
-        { text: "Plan", items: [{ text: "Roadmap", link: "/plan/roadmap" }] },
+        {
+          text: "Plan",
+          items: [
+            { text: "Roadmap", link: "/plan/roadmap" },
+            { text: "Production capacity", link: "/plan/production-capacity" },
+          ],
+        },
         section("Iterations", "plan/iterations"),
       ],
       "/prompts/": [

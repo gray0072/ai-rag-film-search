@@ -41,7 +41,16 @@
 	# Everything else is the web app: server-rendered pages, the client app and its assets (/_next/static/… carry a
 	# content hash and are sent by Next.js with an immutable Cache-Control).
 	handle {
-		reverse_proxy web:3000 {
+		reverse_proxy {
+			# Every replica of `web` (I28: one Node process uses one core; `docker compose up -d --scale web=N` adds
+			# processes): the addresses come from Docker's DNS, looked up again every 10 s, and each request goes to
+			# the replica with the fewest open requests.
+			dynamic a {
+				name web
+				port 3000
+				refresh 10s
+			}
+			lb_policy least_conn
 			# No active health check: it would be a traced request every few seconds. While the web server restarts
 			# (a deploy), requests wait for it up to 30 s instead of failing with 502/503.
 			lb_try_duration 30s
@@ -59,8 +68,20 @@
 		}
 	}
 
+	# Access log, JSON: to stdout for `docker compose logs proxy` (the Docker log is rotated, compose.yaml `logging`)...
 	log {
 		output stdout
+		format json
+	}
+
+	# ...and to a file in the volume `caddy-logs`, which survives deploys: crawler visits over weeks (I25,
+	# tools/seo-audit/bots.mjs) and request rates for the capacity plan. Rolled at 50 MB (gzip), kept 90 days.
+	log access-file {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 40
+			roll_keep_for 2160h
+		}
 		format json
 	}
 }

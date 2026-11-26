@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | todo |
+| **Status** | in progress (local preparation done in S32; waiting for the public demo) |
 | **Depends on** | I24; **a public demo on a domain** (the server and the domain are the owner's step, open since I20) |
 | **Parallel with** | I26, I27 (the weeks of waiting between checkpoints) |
 | **Spec** | [11 SEO §8, §10](../../spec/11-seo.md#10-measurement) |
@@ -24,7 +24,7 @@ reporting outcome metrics honestly when traffic is small.
 ## Tasks
 
 ### Launch (day 0)
-- [ ] Prompt log, status `in progress` here and in the roadmap. The iteration stays `in progress` across the weeks;
+- [x] Prompt log, status `in progress` here and in the roadmap. The iteration stays `in progress` across the weeks;
   each checkpoint is a short session that appends to the "Progress" part of the Result.
 - [ ] Public demo deployed with the I24 build; `Seo:AllowIndexing=true` and `Seo:PublicBaseUrl` set **only** there
   (`deploy/.env`); every other environment still answers `Disallow: /`.
@@ -34,9 +34,10 @@ reporting outcome metrics honestly when traffic is small.
   errors expected), Lighthouse mobile and desktop on the catalog, 3 movies and 2 genre pages in each of `en`, `ru`, `sv`
   (SEO, performance, LCP, CLS, TBT), Rich Results Test of one movie page by URL, response times of cached and uncached
   pages.
-- [ ] Crawler visits: a script (`tools/seo-audit` subcommand or `deploy/` script) that counts requests per bot from the
+- [x] Crawler visits: a script (`tools/seo-audit` subcommand or `deploy/` script) that counts requests per bot from the
   Caddy JSON access logs (Googlebot, Bingbot, GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot, social
-  preview bots) and per kind of page; run it on day 0 as the zero line.
+  preview bots) and per kind of page; run it on day 0 as the zero line. *(S32: `tools/seo-audit/bots.mjs`; the access
+  log goes to a file in the volume `caddy-logs` too, so it survives deploys. Running it on day 0 is left.)*
 
 ### Checkpoints (week 2, week 4, week 8)
 - [ ] Export from Search Console: pages indexed / not indexed with reasons, per locale (by URL prefix); impressions,
@@ -83,3 +84,53 @@ reporting outcome metrics honestly when traffic is small.
 
 ## Result
 _Filled in during and at the end of the iteration. Progress per checkpoint goes under a "Progress" heading._
+
+### Progress
+
+**S32, 2026-11-26: local preparation, no deployment** ([S32](../../prompts/sessions/2026-11-26_S32_seo-launch-prep-capacity.md)).
+The owner decided not to deploy yet. Everything that does not need the public domain is done:
+
+- **Crawler visits:** `tools/seo-audit/bots.mjs` reads Caddy's JSON access log (files, rolled `.gz` files, folders or
+  stdin) and counts requests per bot, status class, kind of URL and language. Checked against the access log of the
+  local stack with requests under the user agents of Googlebot, Bingbot, GPTBot, ClaudeBot and Facebook's preview bot
+  (5 each, sorted into robots, sitemap, movie, genre and a 404).
+- **The log survives deploys:** Caddy writes the access log to stdout *and* to `/var/log/caddy/access.log` in the new
+  volume `caddy-logs` (rolled at 50 MB, gzipped, 90 days). Before, the log was only the container's stdout, which a
+  deploy (new container) drops: an 8-week count would have been impossible. Docker logs of every service are rotated
+  now (3 × 20 MB, `x-logging` in compose).
+- **Only the demo is indexable:** `audit.mjs --expect-noindex` checks `robots.txt` and `X-Robots-Tag` of another
+  environment; passed on the local stack (robots `Disallow: /`, `noindex` on catalog, `ru`, a `sv` genre page, search
+  and the sitemap).
+- **Server size for the launch** comes from the load tests of [I28](I28-capacity-load-tests.md) and the
+  [capacity plan](../production-capacity.md).
+- **IndexNow (open question): not at launch.** Google does not use it; Bing and Yandex find the pages through the
+  submitted sitemap within days. It needs a key file at the site root and a call after every import (the revalidation
+  hook of I24 would be the place). Decide again at the week-2 checkpoint if Bing has indexed little.
+
+#### Launch day checklist
+
+What is left needs the public domain (the owner's step):
+
+1. Server of the size of the capacity plan's first step, DNS, `deploy/.env` with `SEO_ALLOW_INDEXING=true`,
+   `PUBLIC_URL=https://<domain>`, `SITE_ADDRESS=<domain>` (only there); deploy the current tag.
+2. `node tools/seo-audit/audit.mjs --base https://<domain> --out evals/reports/<date>_I25_seo-baseline-audit.md`
+   (0 errors), and `--expect-noindex` against every other environment.
+3. Google Search Console: add a *domain* property, verify with the DNS TXT record, submit `https://<domain>/sitemap.xml`.
+   Bing Webmaster Tools: import the site from Search Console (or verify by DNS), submit the sitemap. Record in the
+   operator handbook who has access (the owner), never tokens.
+4. Lighthouse mobile and desktop (catalog, 3 movies, 2 genres, in `en`, `ru`, `sv`), Rich Results Test and
+   validator.schema.org of one movie page by URL; response times of cached and uncached pages
+   (`curl -w '%{time_starttransfer}'`, the first and the second request of a movie page). Write
+   `evals/reports/<date>_I25_seo-baseline.md`.
+5. Zero line of crawler visits: `bots.mjs` on the access log of day 0.
+6. The fixed answer-engine questions (below) in two answer engines with web search, answers noted in the baseline.
+
+**Answer-engine questions** (the same every checkpoint; `<movie>` = Fight Club, Amélie, The Seventh Seal):
+
+| Language | Questions |
+|---|---|
+| en | "Where can I rent `<movie>` online?" · "Where can I buy `<movie>` as a digital download?" · "Recommend a sci-fi movie to rent tonight." |
+| ru | "Где взять напрокат фильм `<movie>` онлайн?" · "Где купить цифровую копию фильма `<movie>`?" · "Посоветуй фантастику, которую можно взять напрокат сегодня." |
+| sv | "Var kan jag hyra `<movie>` online?" · "Var kan jag köpa `<movie>` digitalt?" · "Tipsa om en science fiction-film att hyra i kväll." |
+
+Record per answer: cited the store (yes / no / link), which other sites were cited.

@@ -53,6 +53,7 @@ flowchart LR
 | How do I deploy or roll back? | [Handbook: operator](handbook/operator.md), [deploy runbook](../deploy/README.md) |
 | Which problems came up while building it? | [Journal: problems and solutions](journal/README.md#problems-and-solutions) |
 | How will people find the store from Google or an AI assistant, and why Next.js? | [Guide ch. 15: being found](guide/15-seo-and-server-rendering.md), [ADR-0014](adr/0014-nextjs-web-app-for-seo.md), [spec 11 SEO](spec/11-seo.md) |
+| How many users does one server hold, and what does growth cost? | [Production capacity plan](plan/production-capacity.md), [load testing runbook](runbooks/load-testing.md), [I28 report](../evals/reports/2026-11-26_I28_load-test.md) |
 | What is planned next? | [Roadmap: M7 Discoverable store](plan/roadmap.md#milestones) (SEO, I23–I27), [stretch goals](plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting) |
 
 ## Reference
@@ -62,7 +63,8 @@ flowchart LR
 | [Spec](spec/00-overview.md) | The source of truth for behavior: requirements, architecture, domain, API, search, assistant, payments, ingestion, evaluation, ops, SEO |
 | [ADRs](adr/README.md) | Architecture decisions with alternatives and consequences |
 | [Roadmap](plan/roadmap.md) and [iteration plans](plan/iterations/) | The plan: milestones, iterations, dependencies, tasks, acceptance criteria, results |
-| [Runbooks](runbooks/observability.md) and [deploy runbook](../deploy/README.md) | Step-by-step operations |
+| [Runbooks](runbooks/observability.md) ([observability](runbooks/observability.md), [load testing](runbooks/load-testing.md)) and [deploy runbook](../deploy/README.md) | Step-by-step operations |
+| [Production capacity plan](plan/production-capacity.md) | Users per server size, steps of growth, monthly cost (AWS, Azure, AI tiers), alerts and capacity signals |
 | [Evaluations](../evals/README.md) and [reports](../evals/reports/) | How quality is measured, and the history of the numbers |
 | [Learning path](learning-path.md) | AI-engineering skills mapped to iterations |
 | [Prompt history](prompts/README.md) | Every prompt used to build the project, by session |

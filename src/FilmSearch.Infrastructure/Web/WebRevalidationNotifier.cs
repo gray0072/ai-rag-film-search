@@ -14,10 +14,13 @@ namespace FilmSearch.Infrastructure.Web;
 /// the shared secret as a bearer token and <c>{ "movies": [ids] }</c> or <c>{ "catalog": true }</c>; the web app maps them to
 /// its cache tags. A short timeout and one more try; after that the failure is logged and counted
 /// (<c>web.revalidations</c>, outcome <c>failed</c>) and the caller goes on: the pages expire within an hour anyway.
+/// With <see cref="WebOptions.RevalidateEveryAddress"/> every address of the host name gets the call (one per replica,
+/// each counted on its own).
 /// </summary>
 internal sealed partial class WebRevalidationNotifier(
     IHttpClientFactory httpClientFactory,
     IOptions<WebOptions> options,
+    IWebHostResolver resolver,
     WebMetrics metrics,
     ILogger<WebRevalidationNotifier> logger) : ICatalogChangeNotifier
 {
@@ -55,6 +58,34 @@ internal sealed partial class WebRevalidationNotifier(
 
         var url = new Uri(new Uri(web.InternalUrl!.TrimEnd('/') + "/"), Path);
         var client = httpClientFactory.CreateClient(HttpClientName);
+        var targets = web.RevalidateEveryAddress ? await ResolveTargetsAsync(url, cancellationToken) : [url];
+        await Task.WhenAll(targets.Select(target => SendToAsync(client, target, url.Authority, body, web, cancellationToken)));
+    }
+
+    /// <summary>One URL per address of the host (the replicas of the web app); the name itself when it does not resolve.</summary>
+    private async Task<IReadOnlyList<Uri>> ResolveTargetsAsync(Uri url, CancellationToken cancellationToken)
+    {
+        if (url.HostNameType != UriHostNameType.Dns)
+        {
+            return [url];
+        }
+
+        try
+        {
+            var addresses = await resolver.ResolveAsync(url.DnsSafeHost, cancellationToken);
+            return addresses.Length == 0
+                ? [url]
+                : [.. addresses.Distinct().Select(address => new UriBuilder(url) { Host = address.ToString() }.Uri)];
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            LogResolveFailed(logger, ex, url.DnsSafeHost);
+            return [url];
+        }
+    }
+
+    private async Task SendToAsync(HttpClient client, Uri url, string authority, RevalidateRequest body, WebOptions web, CancellationToken cancellationToken)
+    {
         Exception? error = null;
         int? status = null;
         for (var attempt = 1; attempt <= Attempts; attempt++)
@@ -68,6 +99,8 @@ internal sealed partial class WebRevalidationNotifier(
                     Content = JsonContent.Create(body, options: Json),
                 };
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", web.RevalidateSecret);
+                // An address of one replica keeps the configured host name in the Host header.
+                request.Headers.Host = authority;
 
                 using var response = await client.SendAsync(request, timeout.Token);
                 if (response.IsSuccessStatusCode)
@@ -105,6 +138,9 @@ internal sealed partial class WebRevalidationNotifier(
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Web:InternalUrl is not set: cached web pages are not revalidated (they expire within an hour)")]
     private static partial void LogSkipped(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Resolving the web app's host {Host} failed; revalidating through the name")]
+    private static partial void LogResolveFailed(ILogger logger, Exception exception, string host);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Revalidating the web pages at {Url} failed ({Status}); the pages refresh within an hour")]
     private static partial void LogFailed(ILogger logger, Exception? exception, Uri url, string status);

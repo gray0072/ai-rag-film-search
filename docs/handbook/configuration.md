@@ -292,6 +292,7 @@ How the API and the Worker reach the web app to refresh its cached pages after c
 | `Web:InternalUrl` | unset (no revalidation calls; metric outcome `skipped`); the AppHost sets the web endpoint; compose `http://web:3000` | Base URL of the Next.js server inside the network | Operator | no |
 | `Web:RevalidateSecret` | unset; required (≥ 16 characters) with `Web:InternalUrl` | Shared secret, the web app's `WEB_REVALIDATE_SECRET` | Operator | **yes** |
 | `Web:RevalidateTimeoutMs` | `5000` | Timeout of one call; a failed call is tried once more, then logged and counted (`web.revalidations`, `failed`) | Operator | no |
+| `Web:RevalidateEveryAddress` | `false`; compose `true` | Send the call to every address of the `Web:InternalUrl` host: one per replica of the web app (`WEB_REPLICAS`, I28), each has its own page cache | Operator | no |
 
 ## AppHost
 

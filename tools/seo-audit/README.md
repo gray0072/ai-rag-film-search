@@ -44,6 +44,38 @@ outside (Caddy answers 404).
 Not checked here: rendering with JavaScript, Core Web Vitals (Lighthouse), rich result eligibility (Google's Rich
 Results Test). Those are manual lab checks of the iteration.
 
+## Every other environment: `--expect-noindex`
+
+The opposite check (I25): a local stack, a copy of the demo or CI must not be indexable. With `--expect-noindex` the
+tool only checks that `robots.txt` is `Disallow: /` (and has no `Allow`) and that the catalog, a genre page, search
+and the sitemap answer with `X-Robots-Tag: noindex`; exit code 1 otherwise.
+
+```bash
+node tools/seo-audit/audit.mjs --base https://localhost --insecure --expect-noindex
+```
+
+## Crawler visits: `bots.mjs`
+
+Counts the requests of search engine, AI and social preview bots in Caddy's JSON access log (I25, spec 11 §10): per
+bot the requests, unique URLs, status classes and pages per language, then per kind of URL (catalog, movie, genre,
+search, robots, sitemap, assets, `/_next`, API). Bots are recognized by the user agent (Googlebot, Bingbot, YandexBot,
+Applebot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-User, PerplexityBot, CCBot, Bytespider, Meta,
+Amazonbot, Facebook / X / LinkedIn / Slack / Telegram / WhatsApp / Discord previews, SEO tools, then anything that looks
+like a bot). A user agent can be faked: a real Googlebot is confirmed by a reverse DNS lookup of its IP, not done here.
+`Google-Extended` and `Applebot-Extended` are only `robots.txt` tokens (they never visit), so they have no row.
+
+Caddy writes the access log to stdout and to `/var/log/caddy/access.log` in the volume `caddy-logs` (rolled at 50 MB,
+gzipped, kept 90 days), which survives deploys:
+
+```bash
+# on the server, in the deploy folder
+docker compose cp proxy:/var/log/caddy ./access-logs
+node bots.mjs access-logs --since 2026-12-01 --until 2026-12-14 --out crawlers.md   # files, folders (.log, .log.gz) or -
+docker compose logs --no-log-prefix proxy | node bots.mjs -                         # the recent stdout log only
+```
+
+`--humans` adds a row for browsers and other clients (everything that is not a bot).
+
 ---
 
 **See also:** [Spec 11 §10 Measurement](../../docs/spec/11-seo.md#10-measurement) · [I24 plan](../../docs/plan/iterations/I24-seo-features.md) · [Operator handbook](../../docs/handbook/operator.md)

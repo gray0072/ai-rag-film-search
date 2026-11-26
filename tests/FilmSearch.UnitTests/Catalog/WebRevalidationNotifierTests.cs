@@ -101,12 +101,52 @@ public sealed class WebRevalidationNotifierTests : IDisposable
         outcomes.Values.ShouldHaveSingleItem().Tags["outcome"].ShouldBe(WebMetrics.Skipped);
     }
 
+    [Fact]
+    public async Task Every_address_of_the_web_host_gets_the_call_when_replicas_are_on()
+    {
+        using var services = Create(everyAddress: true, resolver: new FakeResolver(IPAddress.Parse("10.0.0.11"), IPAddress.Parse("10.0.0.12")));
+        using var outcomes = new OwnedMeasurements(_meters, "web.revalidations");
+
+        await Notifier(services).CatalogChangedAsync(Ct);
+
+        _handler.Requests.Select(r => r.Uri?.ToString()).Order(StringComparer.Ordinal).ShouldBe(
+        [
+            "http://10.0.0.11:3000/internal/revalidate",
+            "http://10.0.0.12:3000/internal/revalidate",
+        ]);
+        _handler.Requests.ShouldAllBe(r => r.Host == "web.test:3000" && r.Authorization == $"Bearer {Secret}");
+        outcomes.Values.Count.ShouldBe(2);
+        outcomes.Values.ShouldAllBe(v => (string?)v.Tags["outcome"] == WebMetrics.Ok);
+    }
+
+    [Fact]
+    public async Task A_host_that_does_not_resolve_is_called_by_its_name()
+    {
+        using var services = Create(everyAddress: true, resolver: new FakeResolver());
+
+        await Notifier(services).CatalogChangedAsync(Ct);
+
+        _handler.Requests.ShouldHaveSingleItem().Uri.ShouldBe(new Uri("http://web.test:3000/internal/revalidate"));
+    }
+
+    [Fact]
+    public async Task Without_the_replica_setting_the_name_is_not_resolved()
+    {
+        var resolver = new FakeResolver(IPAddress.Parse("10.0.0.11"));
+        using var services = Create(resolver: resolver);
+
+        await Notifier(services).CatalogChangedAsync(Ct);
+
+        resolver.Calls.ShouldBe(0);
+        _handler.Requests.ShouldHaveSingleItem().Uri.ShouldBe(new Uri("http://web.test:3000/internal/revalidate"));
+    }
+
     public void Dispose() => _meters.Dispose();
 
     private static ICatalogChangeNotifier Notifier(ServiceProvider services) =>
         services.CreateScope().ServiceProvider.GetRequiredService<ICatalogChangeNotifier>();
 
-    private ServiceProvider Create(string? url = "http://web.test:3000", int timeoutMs = 5000)
+    private ServiceProvider Create(string? url = "http://web.test:3000", int timeoutMs = 5000, bool everyAddress = false, FakeResolver? resolver = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -114,18 +154,31 @@ public sealed class WebRevalidationNotifierTests : IDisposable
                 ["Web:InternalUrl"] = url,
                 ["Web:RevalidateSecret"] = Secret,
                 ["Web:RevalidateTimeoutMs"] = timeoutMs.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["Web:RevalidateEveryAddress"] = everyAddress ? "true" : "false",
             })
             .Build();
 
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IMeterFactory>(_meters);
+        services.AddSingleton<IWebHostResolver>(resolver ?? new FakeResolver());
         services.AddWebRevalidation(configuration);
         services.ConfigureHttpClientDefaults(http => http.ConfigurePrimaryHttpMessageHandler(() => _handler));
         return services.BuildServiceProvider(validateScopes: true);
     }
 
-    private sealed record RecordedRequest(HttpMethod Method, Uri? Uri, string? Authorization, string Body);
+    private sealed record RecordedRequest(HttpMethod Method, Uri? Uri, string? Authorization, string? Host, string Body);
+
+    private sealed class FakeResolver(params IPAddress[] addresses) : IWebHostResolver
+    {
+        public int Calls { get; private set; }
+
+        public Task<IPAddress[]> ResolveAsync(string host, CancellationToken cancellationToken)
+        {
+            Calls++;
+            return Task.FromResult(addresses);
+        }
+    }
 
     private sealed class RecordingHandler : HttpMessageHandler
     {
@@ -151,7 +204,7 @@ public sealed class WebRevalidationNotifierTests : IDisposable
             var body = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
             lock (_requests)
             {
-                _requests.Add(new RecordedRequest(request.Method, request.RequestUri, request.Headers.Authorization?.ToString(), body));
+                _requests.Add(new RecordedRequest(request.Method, request.RequestUri, request.Headers.Authorization?.ToString(), request.Headers.Host, body));
             }
 
             if (Delay > TimeSpan.Zero)

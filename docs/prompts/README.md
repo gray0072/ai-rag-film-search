@@ -83,6 +83,7 @@ Rules:
 | [S29](sessions/2026-11-24_S29_seo-options.md) | 2026-11-24 | M7 planning | SEO: pages, rendering options, Next.js decision (ADR-0014), spec 11, plans I23–I27 |
 | [S30](sessions/2026-11-24_S30_nextjs-web-app.md) | 2026-11-24 | I23 | Next.js web app: server-rendered catalog and movie pages, locale URLs, proxy image |
 | [S31](sessions/2026-11-24_S31_seo-features.md) | 2026-11-24 | I24 | SEO: slugs, metadata, JSON-LD, sitemaps, genre pages, revalidation, audit tool |
+| [S32](sessions/2026-11-26_S32_seo-launch-prep-capacity.md) | 2026-11-26 | I25, I28 | SEO launch preparation (local), production capacity plan, load tests on limited resources |
 
 ---
 

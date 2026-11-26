@@ -14,5 +14,8 @@ public sealed class WebOptions
     /// <summary>Timeout of one revalidation call; a call that fails is tried once more.</summary>
     public int RevalidateTimeoutMs { get; set; } = 5000;
 
+    /// <summary>Send the call to every address the host name of <see cref="InternalUrl"/> resolves to (I28): each replica of the web app has its own page cache. Off: one call to the name.</summary>
+    public bool RevalidateEveryAddress { get; set; }
+
     public bool RevalidationEnabled => !string.IsNullOrWhiteSpace(InternalUrl);
 }

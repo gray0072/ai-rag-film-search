@@ -43,6 +43,9 @@ tools/seed-builder/.cache/
 # Evaluation raw outputs (reports in markdown are committed)
 evals/reports/**/*.raw.json
 
+# Load test results (I28; the numbers are in evals/reports)
+deploy/loadtest/results/
+
 # OS
 .DS_Store
 Thumbs.db

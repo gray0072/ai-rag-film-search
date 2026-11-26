@@ -18,7 +18,9 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, …) working in t
 | Learning map | [docs/learning-path.md](docs/learning-path.md) |
 | Code layout (target) | [docs/spec/02-architecture.md §4](docs/spec/02-architecture.md#4-solution-layout-target) |
 | Evaluation runner, datasets and reports | [evals/](evals/README.md) |
-| Runbooks (observability: find a slow or bad turn) | [docs/runbooks/](docs/runbooks/observability.md) |
+| Runbooks (observability: find a slow or bad turn; load testing) | [docs/runbooks/](docs/runbooks/observability.md), [load testing](docs/runbooks/load-testing.md) |
+| Production capacity plan: users per server size, steps of growth, cost, alerts (I28) | [docs/plan/production-capacity.md](docs/plan/production-capacity.md) |
+| Load tests on an emulated small host (k6, AI stub, CPU set and memory limits) | [deploy/loadtest/](deploy/loadtest/README.md) (I28) |
 | Seed data | `data/seed/` (from I03) |
 | Background jobs, TMDB import | `src/FilmSearch.Worker`, `src/FilmSearch.Infrastructure/Ingestion` (from I16) |
 | Deployment: Dockerfiles, compose, Caddy, deploy scripts, runbook | [deploy/](deploy/README.md) (from I20) |
@@ -206,6 +208,7 @@ Notes:
 - Search defaults (I22): `Search:Defaults:Mode` / `Understand`, served by `GET /api/search/settings`; `POST /api/search` without `mode` uses the configured mode, `understand` stays false when omitted. The search page waits for the settings (unknown route in `mockApi` → 404 → built-in defaults, hybrid with understanding).
 - Playwright (I20): `src/web/e2e`, config `playwright.config.ts` (smoke tests of a deployment; `e2e/ssr` is excluded there and runs with `playwright.ssr.config.ts`), typed by the one `tsconfig.json`, excluded from Vitest. Install the browser once with `npx playwright install chromium`. With `CI` set it retries once and writes `playwright-report/`.
 - AppHost web resource (I23): `AddJavaScriptApp("web", "../web", "dev")` with `WithHttpEndpoint(env: "PORT")` (`AddNextJsApp` is experimental), `API_INTERNAL_URL` from the API's https endpoint, `WithDeveloperCertificateTrust(true)` (Node trusts neither the ASP.NET dev certificate nor, with `NODE_USE_SYSTEM_CA`, the OS store on this machine) and `WithOtlpExporter(OtlpProtocol.HttpProtobuf)` (the dashboard's OTLP/HTTP endpoint is in the AppHost launch profile). Find the web port with `Get-NetTCPConnection` for `node`, or in the dashboard.
+- Load tests (I28): `deploy/loadtest/run.sh <xs|s|m|l>` runs the compose stack as project `filmsearch-loadtest` (own volumes, proxy on `127.0.0.1:8443`) with a shared `cpuset` and memory limits per service, the AI stub and k6 (`grafana/k6:2.4.0`) on cores 12–23 ([runbook](docs/runbooks/load-testing.md)). Build the images first; do not build or test on the host while it runs and keep the laptop on mains power (the runner warns on battery); do not edit `run.sh` while it runs (bash reads the script as it goes). `./run.sh down` deletes the stack. Results in `deploy/loadtest/results/` are not committed; the numbers go to `evals/reports/` and the [capacity plan](docs/plan/production-capacity.md).
 - The AppHost Postgres container is named `filmsearch-postgres`, uses `ContainerLifetime.Persistent` and the named volume `filmsearch-postgres-data`: it keeps running after the AppHost stops. Its password is stored in the AppHost user secrets. To reset the DB: `docker rm -f filmsearch-postgres` and `docker volume rm filmsearch-postgres-data`.
 
 ## Git

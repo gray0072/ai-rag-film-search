@@ -8,7 +8,7 @@
 //
 // Options: --base <url> (required), --api <url> (default: the base; /api is routed by Caddy), --out <file>,
 // --concurrency <n> (default 6), --limit <n> (movie pages at most, default all), --insecure (accept a self-signed
-// certificate, e.g. Caddy's local CA).
+// certificate, e.g. Caddy's local CA), --expect-noindex (only check that this environment cannot be indexed: I25).
 import fs from "node:fs";
 import path from "node:path";
 
@@ -391,6 +391,10 @@ async function spotChecks(entries) {
 // ---------------------------------------------------------------------------------------------------------------
 // Run
 
+if (options["expect-noindex"]) {
+  await expectNoindex();
+}
+
 const entries = await readSitemap();
 let movieCount = 0;
 const selected = entries.filter((entry) => !/\/movies\//.test(entry.loc) || movieCount++ < limit);
@@ -458,11 +462,33 @@ if (options.out) {
 console.log(report);
 process.exit(errors.length > 0 ? 1 : 0);
 
+/**
+ * --expect-noindex (I25): the opposite check for every environment that is not the public demo (a local stack, a copy
+ * of the demo, CI): robots.txt disallows everything and pages say noindex, so nothing but the demo can be indexed.
+ */
+async function expectNoindex() {
+  const results = [];
+  const robots = await get(`${base}/robots.txt`, "text/plain");
+  results.push({
+    url: "/robots.txt",
+    ok: robots.status === 200 && /^Disallow:\s*\/\s*$/m.test(robots.text) && !/^Allow:/m.test(robots.text),
+    detail: robots.text.split("\n").filter(Boolean).slice(0, 3).join(" · "),
+  });
+  for (const pathname of ["/", "/ru", "/sv/genres/drama", "/search", "/sitemap.xml"]) {
+    const response = await get(`${base}${pathname}`);
+    const header = response.headers.get("x-robots-tag") ?? "";
+    results.push({ url: pathname, ok: /noindex/i.test(header), detail: `${response.status}, X-Robots-Tag: ${header || "missing"}` });
+  }
+  console.log(`# Indexing is off: ${base}\n\n| URL | Result | Detail |\n|---|---|---|`);
+  for (const r of results) console.log(`| ${r.url} | ${r.ok ? "ok" : "**indexable**"} | ${r.detail} |`);
+  process.exit(results.every((r) => r.ok) ? 0 : 1);
+}
+
 function parseArgs(args) {
   const parsed = {};
   for (let i = 0; i < args.length; i++) {
     const name = args[i].replace(/^--/, "");
-    if (name === "insecure") parsed.insecure = true;
+    if (name === "insecure" || name === "expect-noindex") parsed[name] = true;
     else parsed[name] = args[++i];
   }
   return parsed;
