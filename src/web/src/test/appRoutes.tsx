@@ -14,6 +14,7 @@ import {
   loadMovie,
   loadMovieBySlug,
   loadMovieList,
+  loadPerson,
   loadSimilarMovies,
 } from "@/server/catalog";
 import { AdminAiPage } from "@/views/admin/AdminAiPage";
@@ -31,6 +32,7 @@ import { LibraryPage } from "@/views/LibraryPage";
 import { LoginPage } from "@/views/LoginPage";
 import { MovieDetailsPage } from "@/views/MovieDetailsPage";
 import { NotFoundPage } from "@/views/NotFoundPage";
+import { PersonPage } from "@/views/PersonPage";
 import { RegisterPage } from "@/views/RegisterPage";
 import { SearchPage } from "@/views/SearchPage";
 
@@ -65,6 +67,7 @@ const routes: Route[] = [
   route("/", () => <CatalogRoute />),
   route("/movies/:slug", ({ slug = "" }) => <MovieRoute slug={slug} />),
   route("/genres/:slug", ({ slug = "" }) => <GenreRoute slug={slug} />),
+  route("/people/:slug", ({ slug = "" }) => <PersonRoute slug={slug} />),
   route("/search", () => <SearchPage />),
   route("/cart", () => <CartPage />),
   route("/checkout/success", () => <CheckoutSuccessPage />),
@@ -198,6 +201,16 @@ function GenreRoute({ slug }: { slug: string }) {
           <NotFoundPage />
         )
       }
+    />
+  );
+}
+
+function PersonRoute({ slug }: { slug: string }) {
+  return (
+    <ServerRoute
+      load={async (locale) => ({ person: await loadPerson(locale, slug) })}
+      // notFound() in app/[locale]/people/[slug]/page.tsx
+      render={({ person }) => (person ? <PersonPage person={person} /> : <NotFoundPage />)}
     />
   );
 }

@@ -1,10 +1,11 @@
-import { loadSitemap } from "@/server/catalog";
-import { genrePath, moviePath } from "@/seo/urls";
+import { loadPeopleSitemap, loadSitemap } from "@/server/catalog";
+import { genrePath, moviePath, personPath } from "@/seo/urls";
 import { moviesPerSitemap, urlsetXml, xmlResponse, type SitemapEntry } from "@/seo/sitemap";
 
 /**
  * The parts of the sitemap index (spec 11 §7): `pages.xml` (the catalog), `genres.xml` (the genre pages) and
- * `movies-{n}.xml` (10 000 movie pages each, `lastmod` from the data). Any other name is a 404.
+ * `movies-{n}.xml` (10 000 movie pages each, `lastmod` from the data) and `people-{n}.xml` (I26: the indexable person
+ * pages, 10 000 each, `lastmod` from their movies). Any other name is a 404.
  */
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
     const entries: SitemapEntry[] = data.movies.map((movie) => ({
       path: moviePath(movie.slug),
       lastModified: movie.updatedAt,
+    }));
+    return xmlResponse(urlsetXml(entries));
+  }
+
+  const people = /^people-([1-9][0-9]{0,3})\.xml$/.exec(file);
+  if (people) {
+    const data = await loadPeopleSitemap(Number(people[1]), moviesPerSitemap);
+    if (data.people.length === 0 && data.page > 1) {
+      return new Response("Not Found", { status: 404 });
+    }
+    const entries: SitemapEntry[] = data.people.map((person) => ({
+      path: personPath(person.slug),
+      lastModified: person.updatedAt,
     }));
     return xmlResponse(urlsetXml(entries));
   }

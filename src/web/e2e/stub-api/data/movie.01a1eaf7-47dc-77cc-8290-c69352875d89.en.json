@@ -54,67 +54,80 @@
   "directors": [
     {
       "id": "01a1eaf7-4804-74a8-a3d2-71dae91648ea",
+      "slug": "zach-cregger",
       "name": "Zach Cregger"
     }
   ],
   "writers": [
     {
       "id": "01a1eaf7-448a-782d-9b5f-349da44d6aff",
+      "slug": "shay-hatten",
       "name": "Shay Hatten"
     },
     {
       "id": "01a1eaf7-4804-74a8-a3d2-71dae91648ea",
+      "slug": "zach-cregger",
       "name": "Zach Cregger"
     }
   ],
   "cast": [
     {
       "id": "01a1eaf7-4804-78db-8d5d-0c76073248f9",
+      "slug": "austin-abrams",
       "name": "Austin Abrams",
       "character": "Bryan"
     },
     {
       "id": "01a1eaf7-42bc-7612-bc3d-c1d74e88747c",
+      "slug": "paul-walter-hauser",
       "name": "Paul Walter Hauser",
       "character": "Paul"
     },
     {
       "id": "01a1eaf7-480f-7519-9da2-86c8e8d88633",
+      "slug": "kali-reis",
       "name": "Kali Reis",
       "character": "Maxine"
     },
     {
       "id": "01a1eaf7-480a-7b98-b497-e39ae16328bc",
+      "slug": "zach-cherry",
       "name": "Zach Cherry",
       "character": "Carl"
     },
     {
       "id": "01a1eaf7-480f-7973-947b-ec231b844ad5",
+      "slug": "johnno-wilson",
       "name": "Johnno Wilson",
       "character": "Officer Wilson"
     },
     {
       "id": "01a1eaf7-480f-7b8c-92e5-5b780db21b39",
+      "slug": "shaun-w-loeser",
       "name": "Shaun W. Loeser",
       "character": "Puker"
     },
     {
       "id": "01a1eaf7-4804-74a8-a3d2-71dae91648ea",
+      "slug": "zach-cregger",
       "name": "Zach Cregger",
       "character": "Intercom (voice)"
     },
     {
       "id": "01a1eaf7-480f-79de-86a3-5a2bae27eafa",
+      "slug": "emily-piggford",
       "name": "Emily Piggford",
       "character": "Dr. Maria Stokes"
     },
     {
       "id": "01a1eaf7-40f1-7bfe-892d-86e36fe0d5c5",
+      "slug": "will-merrick",
       "name": "Will Merrick",
       "character": "Dave"
     },
     {
       "id": "01a1eaf7-480f-71ab-86c5-fef1c0df84ee",
+      "slug": "zoe-bellas",
       "name": "Zoé Bellas",
       "character": "Birdie"
     }

@@ -1,7 +1,7 @@
-import type { MovieDetails, MovieSummary, OfferItem } from "@/api/types";
+import type { MovieDetails, MovieSummary, OfferItem, PersonDetails } from "@/api/types";
 import type { SupportedLanguage } from "@/i18n/languages";
 import { posterUrl } from "@/lib/tmdb";
-import { absoluteUrl, moviePath } from "./urls";
+import { absoluteUrl, moviePath, personPath } from "./urls";
 
 /**
  * Structured data (JSON-LD) of the public pages (spec 11 §6, FR-SEO-5). Every value comes from the API response:
@@ -55,7 +55,12 @@ export function movieJsonLd(
   offerNames: OfferNames,
 ): JsonLd {
   const url = absoluteUrl(moviePath(movie.slug), locale);
-  const person = (name: string) => ({ "@type": "Person", name });
+  // Each person links to their page (I26), the same URL as the person page's own `Person`.
+  const person = (p: { name: string; slug: string }) => ({
+    "@type": "Person",
+    name: p.name,
+    url: absoluteUrl(personPath(p.slug), locale),
+  });
   return compact({
     "@type": "Movie",
     "@id": `${url}#movie`,
@@ -69,8 +74,8 @@ export function movieJsonLd(
     duration: movie.runtimeMinutes ? isoDuration(movie.runtimeMinutes) : undefined,
     genre: movie.genres.length > 0 ? movie.genres.map((genre) => genre.name) : undefined,
     inLanguage: movie.originalLanguage || undefined,
-    director: movie.directors.length > 0 ? movie.directors.map((p) => person(p.name)) : undefined,
-    actor: movie.cast.length > 0 ? movie.cast.slice(0, 5).map((p) => person(p.name)) : undefined,
+    director: movie.directors.length > 0 ? movie.directors.map(person) : undefined,
+    actor: movie.cast.length > 0 ? movie.cast.slice(0, 5).map(person) : undefined,
     offers:
       movie.offers.length > 0
         ? movie.offers.map((offer) => offerJsonLd(offer, url, offerNames))
@@ -149,6 +154,48 @@ export function genreJsonLd(options: {
       itemListElement: movies.map((movie, index) => ({
         "@type": "ListItem",
         position: firstPosition + index,
+        url: absoluteUrl(moviePath(movie.slug), locale),
+        name: movie.title,
+      })),
+    },
+  };
+}
+
+/**
+ * A person page (I26, spec 11 §6): `ProfilePage` whose `mainEntity` is the `Person` (with the TMDB profile as `sameAs`),
+ * and an `ItemList` of the person's movies on the page.
+ */
+export function personJsonLd(options: {
+  person: PersonDetails;
+  name: string;
+  description: string;
+  locale: SupportedLanguage;
+  movies: readonly MovieSummary[];
+}): JsonLd {
+  const { person, name, description, locale, movies } = options;
+  const url = absoluteUrl(personPath(person.slug), locale);
+  return {
+    "@type": "ProfilePage",
+    "@id": `${url}#page`,
+    name,
+    description,
+    url,
+    inLanguage: locale,
+    mainEntity: compact({
+      "@type": "Person",
+      "@id": `${url}#person`,
+      name: person.name,
+      url,
+      sameAs:
+        person.tmdbId === null
+          ? undefined
+          : `https://www.themoviedb.org/person/${String(person.tmdbId)}`,
+    }),
+    hasPart: {
+      "@type": "ItemList",
+      itemListElement: movies.map((movie, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
         url: absoluteUrl(moviePath(movie.slug), locale),
         name: movie.title,
       })),

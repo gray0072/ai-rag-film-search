@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MovieDetails } from "@/api/types";
+import type { MovieDetails, PersonDetails } from "@/api/types";
 import { serverTranslation } from "@/i18n/server";
 import { aMovie } from "@/test/mockApi";
 import {
@@ -10,9 +10,18 @@ import {
   isoDuration,
   majorUnits,
   movieJsonLd,
+  personJsonLd,
   serializeJsonLd,
 } from "./jsonLd";
-import { catalogMetadata, genreMetadata, movieMetadata, movieName } from "./metadata";
+import {
+  catalogMetadata,
+  genreMetadata,
+  movieMetadata,
+  movieName,
+  personMetadata,
+  personMovies,
+  personName,
+} from "./metadata";
 import { urlsetXml, sitemapIndexXml } from "./sitemap";
 import { cutAtWord, describe as describeText, fitTitle } from "./text";
 import { absoluteUrl, languageAlternates } from "./urls";
@@ -29,13 +38,38 @@ function details(overrides: Partial<MovieDetails> = {}): MovieDetails {
     tagline: null,
     backdropPath: null,
     keywords: [],
-    directors: [{ id: "d1", name: "Lana Wachowski" }],
+    directors: [{ id: "d1", slug: "lana-wachowski", name: "Lana Wachowski" }],
     writers: [],
     cast: Array.from({ length: 7 }, (_, index) => ({
       id: `c${String(index)}`,
+      slug: `actor-${String(index + 1)}`,
       name: `Actor ${String(index + 1)}`,
       character: null,
     })),
+    ...overrides,
+  };
+}
+
+function person(overrides: Partial<PersonDetails> = {}): PersonDetails {
+  const matrix = aMovie();
+  const speedRacer = aMovie({
+    id: "m2",
+    slug: "speed-racer-2008",
+    title: "Speed Racer",
+    year: 2008,
+  });
+  return {
+    id: "p1",
+    slug: "lana-wachowski",
+    tmdbId: 172069,
+    name: "Lana Wachowski",
+    movieCount: 2,
+    directed: [
+      { movie: speedRacer, character: null },
+      { movie: matrix, character: null },
+    ],
+    written: [{ movie: matrix, character: null }],
+    cast: [],
     ...overrides,
   };
 }
@@ -118,7 +152,7 @@ describe("metadata (FR-SEO-4)", () => {
       title: "The Odyssey",
       year: 2026,
       slug: "the-odyssey-2026-2",
-      directors: [{ id: "d", name: "Marcel Walz" }],
+      directors: [{ id: "d", slug: "marcel-walz", name: "Marcel Walz" }],
     });
     expect(movieMetadata(t, "en", second).title).toEqual({
       absolute: "The Odyssey (2026, Marcel Walz) — buy or rent online | FilmSearch",
@@ -166,6 +200,34 @@ describe("metadata (FR-SEO-4)", () => {
   });
 });
 
+describe("person pages (I26, FR-SEO-12)", () => {
+  it("names the person's movies in the description and indexes from two movies", () => {
+    const t = serverTranslation("en");
+    const metadata = personMetadata(t, "en", person());
+
+    expect(metadata.title).toEqual({
+      absolute: "Lana Wachowski movies — buy or rent online | FilmSearch",
+    });
+    expect(metadata.description).toBe(
+      "Lana Wachowski in the FilmSearch catalog: Speed Racer (2008), The Matrix (1999). Buy or rent them online.",
+    );
+    expect(metadata.alternates?.canonical).toBe(`${base}/people/lana-wachowski`);
+    expect(metadata.robots).toBeUndefined();
+
+    const thin = personMetadata(serverTranslation("ru"), "ru", person({ movieCount: 1 }));
+    expect(thin.robots).toEqual({ index: false, follow: true });
+
+    // A second person of the same name is told apart by their newest movie.
+    expect(personMetadata(t, "en", person({ slug: "lana-wachowski-2" })).title).toEqual({
+      absolute: "Lana Wachowski (Speed Racer) movies | FilmSearch",
+    });
+    expect(personName({ name: "Player 2", slug: "player-2" }, aMovie())).toBe("Player 2");
+    expect(thin.title).toEqual({
+      absolute: "Lana Wachowski: фильмы — купить или взять напрокат | FilmSearch",
+    });
+  });
+});
+
 describe("JSON-LD (spec 11 §6, FR-SEO-5)", () => {
   it("describes a movie with one offer per active offer and prices from the API", () => {
     const data = movieJsonLd(details({ originalTitle: "Matrix" }), "en", offerNames);
@@ -179,7 +241,9 @@ describe("JSON-LD (spec 11 §6, FR-SEO-5)", () => {
       duration: "PT2H16M",
       genre: ["Science Fiction"],
       inLanguage: "en",
-      director: [{ "@type": "Person", name: "Lana Wachowski" }],
+      director: [
+        { "@type": "Person", name: "Lana Wachowski", url: `${base}/people/lana-wachowski` },
+      ],
       offers: [
         {
           "@type": "Offer",
@@ -258,6 +322,43 @@ describe("JSON-LD (spec 11 §6, FR-SEO-5)", () => {
         itemListElement: [{ position: 21, url: `${base}/movies/the-matrix-1999` }],
       },
     });
+  });
+
+  it("describes a person page with the person, the TMDB profile and each movie once", () => {
+    const data = personJsonLd({
+      person: person(),
+      name: "Lana Wachowski movies",
+      description: "Intro.",
+      locale: "sv",
+      movies: personMovies(person()),
+    });
+    expect(data).toMatchObject({
+      "@type": "ProfilePage",
+      url: `${base}/sv/people/lana-wachowski`,
+      inLanguage: "sv",
+      mainEntity: {
+        "@type": "Person",
+        name: "Lana Wachowski",
+        url: `${base}/sv/people/lana-wachowski`,
+        sameAs: "https://www.themoviedb.org/person/172069",
+      },
+      hasPart: {
+        "@type": "ItemList",
+        itemListElement: [
+          { position: 1, url: `${base}/sv/movies/speed-racer-2008`, name: "Speed Racer" },
+          { position: 2, url: `${base}/sv/movies/the-matrix-1999`, name: "The Matrix" },
+        ],
+      },
+    });
+    expect(
+      personJsonLd({
+        person: person({ tmdbId: null }),
+        name: "x",
+        description: "x",
+        locale: "en",
+        movies: [],
+      }).mainEntity,
+    ).not.toHaveProperty("sameAs");
   });
 
   it("formats prices and durations", () => {

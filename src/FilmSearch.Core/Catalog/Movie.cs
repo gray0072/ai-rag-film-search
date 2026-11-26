@@ -106,6 +106,9 @@ public sealed class Person
     public int? TmdbId { get; set; }
 
     public required string Name { get; set; }
+
+    /// <summary>URL slug of the person page (I26, <see cref="PersonSlug"/>): unique, assigned on creation, never changed.</summary>
+    public required string Slug { get; set; }
 }
 
 public sealed class MovieCredit

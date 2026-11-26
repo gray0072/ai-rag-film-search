@@ -370,7 +370,35 @@ internal sealed partial class CatalogWriter(
             .GroupBy(p => p.Name, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
-        return new PeopleIndex(db, time, byTmdbId, byName);
+        // Names of the people this batch creates (a TMDB id or a hand-made name not seen before).
+        var newNames = credits
+            .Where(c => c.PersonTmdbId is { } id ? !byTmdbId.ContainsKey(id) : !byName.ContainsKey(c.Name.Trim()))
+            .Select(c => c.Name.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        var takenSlugs = await TakenPersonSlugsAsync(newNames, ct);
+
+        return new PeopleIndex(db, time, byTmdbId, byName, takenSlugs);
+    }
+
+    /// <summary>
+    /// The slugs that new people of a batch must not take (I26, spec 11 §3): each base slug of their names, taken as is or
+    /// with a numeric suffix. Read under the upsert lock, so two writers never pick the same slug.
+    /// </summary>
+    private async Task<HashSet<string>> TakenPersonSlugsAsync(List<string> newNames, CancellationToken ct)
+    {
+        if (newNames.Count == 0)
+        {
+            return new HashSet<string>(StringComparer.Ordinal);
+        }
+
+        var bases = newNames.Select(PersonSlug.Create).Distinct().ToArray();
+        return (await db.Database.SqlQuery<string>(
+                $"""
+                SELECT slug AS "Value" FROM catalog.people
+                WHERE slug = ANY({bases}) OR regexp_replace(slug, '-[0-9]+$', '') = ANY({bases})
+                """).ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
     }
 
     private Task<int> LockAsync(CancellationToken ct) =>
@@ -390,12 +418,16 @@ internal sealed partial class CatalogWriter(
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>People of one batch: found by TMDB id (or by name for hand-made data), created on first use.</summary>
+    /// <summary>
+    /// People of one batch: found by TMDB id (or by name for hand-made data), created on first use with the first free
+    /// slug of their name (<paramref name="takenSlugs"/> grows with each new person).
+    /// </summary>
     private sealed class PeopleIndex(
         AppDbContext db,
         TimeProvider time,
         Dictionary<int, Person> byTmdbId,
-        Dictionary<string, Person> byName)
+        Dictionary<string, Person> byName,
+        HashSet<string> takenSlugs)
     {
         public Person Get(CreditImport credit)
         {
@@ -423,7 +455,15 @@ internal sealed partial class CatalogWriter(
 
         private Person Create(int? tmdbId, string name)
         {
-            var person = new Person { Id = Guid.CreateVersion7(time.GetUtcNow()), TmdbId = tmdbId, Name = name };
+            var slug = PersonSlug.Create(name);
+            var candidate = slug;
+            for (var number = 2; takenSlugs.Contains(candidate); number++)
+            {
+                candidate = MovieSlug.WithSuffix(slug, number);
+            }
+
+            takenSlugs.Add(candidate);
+            var person = new Person { Id = Guid.CreateVersion7(time.GetUtcNow()), TmdbId = tmdbId, Name = name, Slug = candidate };
             db.Add(person);
             return person;
         }

@@ -12,7 +12,7 @@ export interface SitemapEntry {
   lastModified?: string | undefined;
 }
 
-/** Spec 11 §7: at most 10 000 URLs per file (the protocol allows 50 000). */
+/** Spec 11 §7: at most 10 000 URLs per file (the protocol allows 50 000); also the size of a people file (I26). */
 export const moviesPerSitemap = 10_000;
 
 export function escapeXml(value: string): string {

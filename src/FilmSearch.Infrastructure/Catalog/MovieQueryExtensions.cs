@@ -149,17 +149,17 @@ public static class MovieQueryExtensions
         m.Credits
             .Where(c => c.Role == CreditRole.Director)
             .OrderBy(c => c.Order)
-            .Select(c => new PersonItem(c.PersonId, c.Person.Name))
+            .Select(c => new PersonItem(c.PersonId, c.Person.Slug, c.Person.Name))
             .ToList(),
         m.Credits
             .Where(c => c.Role == CreditRole.Writer)
             .OrderBy(c => c.Order)
-            .Select(c => new PersonItem(c.PersonId, c.Person.Name))
+            .Select(c => new PersonItem(c.PersonId, c.Person.Slug, c.Person.Name))
             .ToList(),
         m.Credits
             .Where(c => c.Role == CreditRole.Cast)
             .OrderBy(c => c.Order)
-            .Select(c => new CastItem(c.PersonId, c.Person.Name, c.Character))
+            .Select(c => new CastItem(c.PersonId, c.Person.Slug, c.Person.Name, c.Character))
             .ToList(),
         m.Offers
             .Where(o => o.IsActive)

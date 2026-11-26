@@ -582,6 +582,83 @@
         }
       }
     },
+    "/api/catalog/sitemap/people": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "People for the web app's sitemaps (I26): paged slugs of people with at least two movies.",
+        "operationId": "GetPeopleSitemap",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 10000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeopleSitemap"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/people/{slug}": {
+      "get": {
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "A person page (I26): the person and their movies as director, writer and cast, newest first. Texts in the Accept-Language locale.",
+        "operationId": "GetPerson",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/cart": {
       "get": {
         "tags": [
@@ -2353,6 +2430,7 @@
       "CastItem": {
         "required": [
           "id",
+          "slug",
           "name",
           "character"
         ],
@@ -2361,6 +2439,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
           },
           "name": {
             "type": "string"
@@ -3795,9 +3876,95 @@
           }
         }
       },
+      "PeopleSitemap": {
+        "required": [
+          "people",
+          "page",
+          "pageSize",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitemapPerson"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "A page of `GET /api/catalog/sitemap/people`: people with at least int PersonDetails.MinIndexedMovies movies, in creation order."
+      },
+      "PersonDetails": {
+        "required": [
+          "id",
+          "slug",
+          "tmdbId",
+          "name",
+          "movieCount",
+          "directed",
+          "written",
+          "cast"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "tmdbId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "movieCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "directed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonMovie"
+            }
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonMovie"
+            }
+          },
+          "cast": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonMovie"
+            }
+          }
+        },
+        "description": "A person page (I26, FR-SEO-12): the person and their movies by role, newest first; movieCount counts each movie once, the page is indexable from two movies."
+      },
       "PersonItem": {
         "required": [
           "id",
+          "slug",
           "name"
         ],
         "type": "object",
@@ -3806,10 +3973,33 @@
             "type": "string",
             "format": "uuid"
           },
+          "slug": {
+            "type": "string"
+          },
           "name": {
             "type": "string"
           }
-        }
+        },
+        "description": "A person of a movie's credits; string PersonItem.Slug is the URL of the person page (I26)."
+      },
+      "PersonMovie": {
+        "required": [
+          "movie",
+          "character"
+        ],
+        "type": "object",
+        "properties": {
+          "movie": {
+            "$ref": "#/components/schemas/MovieSummary"
+          },
+          "character": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A movie of a person page; character is set for cast credits that have one."
       },
       "ProblemDetails": {
         "type": "object",
@@ -4377,6 +4567,23 @@
           }
         },
         "description": "A movie in the sitemap: its slug and when its data or prices last changed."
+      },
+      "SitemapPerson": {
+        "required": [
+          "slug",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A person in the sitemap: the slug and when the newest data of their movies changed."
       },
       "SseItemOfAssistantEvent": {
         "type": "object",

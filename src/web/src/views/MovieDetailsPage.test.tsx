@@ -17,9 +17,9 @@ function details(): components["schemas"]["MovieDetails"] {
     tagline: "Welcome to the Real World.",
     backdropPath: null,
     keywords: ["simulation"],
-    directors: [{ id: "d1", name: "Lana Wachowski" }],
+    directors: [{ id: "d1", slug: "lana-wachowski", name: "Lana Wachowski" }],
     writers: [],
-    cast: [{ id: "c1", name: "Keanu Reeves", character: "Neo" }],
+    cast: [{ id: "c1", slug: "keanu-reeves", name: "Keanu Reeves", character: "Neo" }],
   };
 }
 
@@ -46,7 +46,15 @@ describe("MovieDetailsPage", () => {
       await screen.findByRole("heading", { level: 1, name: /The Matrix/ }),
     ).toBeInTheDocument();
     expect(screen.getByText("Welcome to the Real World.")).toBeInTheDocument();
-    expect(screen.getByText("Lana Wachowski")).toBeInTheDocument();
+    // Credits link to the person pages (I26).
+    expect(screen.getByRole("link", { name: "Lana Wachowski" })).toHaveAttribute(
+      "href",
+      "/people/lana-wachowski",
+    );
+    expect(screen.getByRole("link", { name: "Keanu Reeves" })).toHaveAttribute(
+      "href",
+      "/people/keanu-reeves",
+    );
     // TMDB sizes straight from the CDN (spec 11 §9), the LCP image loaded at once.
     const poster = screen.getByRole("img", { name: "Poster of The Matrix" });
     expect(poster.getAttribute("srcset")).toContain("https://image.tmdb.org/t/p/w500/matrix.jpg");

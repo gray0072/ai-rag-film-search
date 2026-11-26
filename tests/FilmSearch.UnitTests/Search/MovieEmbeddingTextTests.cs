@@ -93,16 +93,16 @@ public sealed class MovieEmbeddingTextTests
         VoteCount: 38000,
         Keywords: ["dream", "subconscious", "heist"],
         Genres: [new GenreItem(28, "action", "Action"), new GenreItem(878, "science-fiction", "Science Fiction"), new GenreItem(12, "adventure", "Adventure")],
-        Directors: [new PersonItem(Guid.NewGuid(), "Christopher Nolan")],
-        Writers: [new PersonItem(Guid.NewGuid(), "Christopher Nolan")],
+        Directors: [new PersonItem(Guid.NewGuid(), "slug", "Christopher Nolan")],
+        Writers: [new PersonItem(Guid.NewGuid(), "slug", "Christopher Nolan")],
         Cast:
         [
-            new CastItem(Guid.NewGuid(), "Leonardo DiCaprio", "Cobb"),
-            new CastItem(Guid.NewGuid(), "Joseph Gordon-Levitt", "Arthur"),
-            new CastItem(Guid.NewGuid(), "Elliot Page", "Ariadne"),
-            new CastItem(Guid.NewGuid(), "Tom Hardy", "Eames"),
-            new CastItem(Guid.NewGuid(), "Ken Watanabe", "Saito"),
-            new CastItem(Guid.NewGuid(), "Cillian Murphy", "Robert Fischer"),
+            new CastItem(Guid.NewGuid(), "slug", "Leonardo DiCaprio", "Cobb"),
+            new CastItem(Guid.NewGuid(), "slug", "Joseph Gordon-Levitt", "Arthur"),
+            new CastItem(Guid.NewGuid(), "slug", "Elliot Page", "Ariadne"),
+            new CastItem(Guid.NewGuid(), "slug", "Tom Hardy", "Eames"),
+            new CastItem(Guid.NewGuid(), "slug", "Ken Watanabe", "Saito"),
+            new CastItem(Guid.NewGuid(), "slug", "Cillian Murphy", "Robert Fischer"),
         ],
         Offers: []);
 }

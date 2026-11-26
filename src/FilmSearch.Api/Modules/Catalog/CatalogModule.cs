@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 
 namespace FilmSearch.Api.Modules.Catalog;
 
-/// <summary>Catalog endpoints (spec 04 "Catalog"): movie list with filters and sorting, movie details by id or slug, genres, sitemap data.</summary>
+/// <summary>Catalog endpoints (spec 04 "Catalog"): movie list with filters and sorting, movie details by id or slug, person pages, genres, sitemap data.</summary>
 public static class CatalogModule
 {
     public static IServiceCollection AddCatalogModule(this IServiceCollection services, IConfiguration configuration) =>
@@ -37,6 +37,15 @@ public static class CatalogModule
         group.MapGet("/catalog/sitemap", GetSitemap)
             .WithName("GetCatalogSitemap")
             .WithSummary("Data for the web app's sitemaps (I24): paged slugs of movies with an active offer, genre slugs.");
+
+        group.MapGet("/catalog/sitemap/people", GetPeopleSitemap)
+            .WithName("GetPeopleSitemap")
+            .WithSummary("People for the web app's sitemaps (I26): paged slugs of people with at least two movies.");
+
+        app.MapGroup("/api/people").WithTags("Catalog")
+            .MapGet("/{slug}", GetPerson)
+            .WithName("GetPerson")
+            .WithSummary("A person page (I26): the person and their movies as director, writer and cast, newest first. Texts in the Accept-Language locale.");
 
         return app;
     }
@@ -89,6 +98,23 @@ public static class CatalogModule
         CancellationToken cancellationToken) =>
         TypedResults.Ok(await catalog.GetSitemapAsync(
             request.Page ?? 1, request.PageSize ?? SitemapRequest.MaxPageSize, cancellationToken));
+
+    private static async Task<Ok<PeopleSitemap>> GetPeopleSitemap(
+        [AsParameters] SitemapRequest request,
+        ICatalogReader catalog,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(await catalog.GetPeopleSitemapAsync(
+            request.Page ?? 1, request.PageSize ?? SitemapRequest.MaxPageSize, cancellationToken));
+
+    private static async Task<Results<Ok<PersonDetails>, NotFound>> GetPerson(
+        string slug,
+        ICatalogReader catalog,
+        HttpContext httpContext,
+        CancellationToken cancellationToken)
+    {
+        var person = await catalog.GetPersonBySlugAsync(slug, httpContext.GetLocale(), cancellationToken);
+        return person is null ? TypedResults.NotFound() : TypedResults.Ok(person);
+    }
 
     private static async Task<Ok<IReadOnlyList<GenreItem>>> ListGenres(
         ICatalogReader catalog,

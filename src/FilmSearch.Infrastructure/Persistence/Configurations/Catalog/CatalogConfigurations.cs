@@ -105,7 +105,9 @@ internal sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
         builder.HasKey(p => p.Id);
         builder.Property(p => p.Id).ValueGeneratedNever();
         builder.Property(p => p.Name).HasMaxLength(300);
+        builder.Property(p => p.Slug).HasMaxLength(MovieSlug.MaxLength);
         builder.HasIndex(p => p.TmdbId).IsUnique();
+        builder.HasIndex(p => p.Slug).IsUnique();
         builder.HasIndex(p => p.Name);
     }
 }

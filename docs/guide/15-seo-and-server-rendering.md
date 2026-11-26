@@ -2,10 +2,9 @@
 
 > [Docs](../README.md) › [Guide](README.md) › 15. Being found
 
-> **Status:** milestone M7. Server rendering (I23) and the SEO features (I24) are built; the lab numbers are in
+> **Status:** milestone M7. Server rendering (I23), the SEO features (I24) and person pages (I26) are built; the lab numbers are in
 > "Evidence". Indexing, traffic and field data come with the measurement iteration
-> [I25](../plan/iterations/I25-seo-launch-measurement.md) on the public demo; person pages (I26) and collections (I27)
-> are planned.
+> [I25](../plan/iterations/I25-seo-launch-measurement.md) on the public demo; collections (I27) are planned.
 
 Chapters 1–14 made the store good at finding movies for a customer who is already in it. This chapter is about the
 step before: a person who does not know the store exists, types "movie about time travel without action" into Google or
@@ -92,7 +91,8 @@ flowchart LR
     W --> P
 ```
 
-- **Indexed:** catalog, movie pages, genre pages (I24); later person pages (I26) and AI-assisted collections (I27).
+- **Indexed:** catalog, movie pages, genre pages (I24), person pages with at least two movies (I26: fewer is thin
+  content, `noindex`); later AI-assisted collections (I27).
   **Not indexed:** search results, cart, checkout, library, chat, sign-in, admin.
 - **URLs:** English at the root, `/ru/…` and `/sv/…`; movies by a stable slug (`/movies/the-godfather-1972`).
 - **Rendering:** public pages are server components rendered from the API. The API responses are cached for at most

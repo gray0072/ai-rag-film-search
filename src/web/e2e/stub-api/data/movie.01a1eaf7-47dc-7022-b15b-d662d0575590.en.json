@@ -41,38 +41,45 @@
   "directors": [
     {
       "id": "01a1eaf7-3ad6-7ce0-ab17-5b5cf7fa6de6",
+      "slug": "david-ayer",
       "name": "David Ayer"
     }
   ],
   "writers": [
     {
       "id": "01a1eaf7-480a-72e2-918d-793edd1748c1",
+      "slug": "cameron-alexander",
       "name": "Cameron Alexander"
     }
   ],
   "cast": [
     {
       "id": "01a1eaf7-3515-7567-b374-13c27587dfdb",
+      "slug": "brad-pitt",
       "name": "Brad Pitt",
       "character": "James Belmont"
     },
     {
       "id": "01a1eaf7-3873-785e-84b0-30b513152519",
+      "slug": "j-k-simmons",
       "name": "J.K. Simmons",
       "character": "Watkins"
     },
     {
       "id": "01a1eaf7-480a-7659-a1aa-609d1d520659",
+      "slug": "anna-lambe",
       "name": "Anna Lambe",
       "character": "Amber"
     },
     {
       "id": "01a1eaf7-480a-7442-b9e0-dc1e23ef5680",
+      "slug": "justin-melnick",
       "name": "Justin Melnick",
       "character": "Military Soldier"
     },
     {
       "id": "01a1eaf7-480a-74bb-b55f-577533877810",
+      "slug": "shaun-dezern",
       "name": "Shaun DeZern",
       "character": "Military Soldier"
     }

@@ -94,6 +94,82 @@ internal sealed class CatalogReader(AppDbContext db) : ICatalogReader
         return new CatalogSitemap(items, genres, page, pageSize, total);
     }
 
+    public async Task<PersonDetails?> GetPersonBySlugAsync(string slug, string locale, CancellationToken cancellationToken)
+    {
+        if (!MovieSlug.IsWellFormed(slug))
+        {
+            return null;
+        }
+
+        locale = Locales.Normalize(locale);
+        var person = await db.Set<Person>()
+            .AsNoTracking()
+            .Where(p => p.Slug == slug)
+            .Select(p => new { p.Id, p.Slug, p.TmdbId, p.Name })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (person is null)
+        {
+            return null;
+        }
+
+        var credits = await db.Set<MovieCredit>()
+            .AsNoTracking()
+            .Where(c => c.PersonId == person.Id)
+            .Select(c => new { c.MovieId, c.Role, c.Character })
+            .ToListAsync(cancellationToken);
+        var movieIds = credits.Select(c => c.MovieId).Distinct().ToList();
+
+        // Newest first (movies without a year last), like the year sort of the catalog.
+        var movies = movieIds.Count == 0
+            ? []
+            : await db.Set<Movie>()
+                .AsNoTracking()
+                .Where(m => movieIds.Contains(m.Id))
+                .ApplySort(MovieSort.Year, locale)
+                .Select(MovieQueryExtensions.ToSummary(locale))
+                .AsSplitQuery()
+                .ToListAsync(cancellationToken);
+
+        List<PersonMovie> Of(CreditRole role)
+        {
+            // One credit per (movie, person, role): the key of movie_credits.
+            var characters = credits.Where(c => c.Role == role).ToDictionary(c => c.MovieId, c => c.Character);
+            return [.. movies.Where(m => characters.ContainsKey(m.Id)).Select(m => new PersonMovie(m, characters[m.Id]))];
+        }
+
+        return new PersonDetails(
+            person.Id,
+            person.Slug,
+            person.TmdbId,
+            person.Name,
+            movies.Count,
+            Of(CreditRole.Director),
+            Of(CreditRole.Writer),
+            Of(CreditRole.Cast));
+    }
+
+    public async Task<PeopleSitemap> GetPeopleSitemapAsync(int page, int pageSize, CancellationToken cancellationToken)
+    {
+        // Spec 11 §7: only people whose page is indexable; lastmod is the newest change of their movies.
+        var indexed = db.Set<Movie>()
+            .AsNoTracking()
+            .SelectMany(m => m.Credits, (m, c) => new { c.PersonId, MovieId = m.Id, m.UpdatedAt })
+            .GroupBy(x => x.PersonId)
+            .Where(g => g.Select(x => x.MovieId).Distinct().Count() >= PersonDetails.MinIndexedMovies)
+            .Select(g => new { PersonId = g.Key, UpdatedAt = g.Max(x => x.UpdatedAt) });
+
+        var total = await indexed.CountAsync(cancellationToken);
+        var people = await indexed
+            .Join(db.Set<Person>(), x => x.PersonId, p => p.Id, (x, p) => new { p.Id, p.Slug, x.UpdatedAt })
+            .OrderBy(x => x.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new SitemapPerson(x.Slug, x.UpdatedAt))
+            .ToListAsync(cancellationToken);
+
+        return new PeopleSitemap(people, page, pageSize, total);
+    }
+
     public async Task<IReadOnlyList<MovieDetails>> GetMovieDetailsAsync(IReadOnlyList<Guid> ids, string locale, CancellationToken cancellationToken)
     {
         if (ids.Count == 0)

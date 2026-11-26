@@ -65,9 +65,12 @@ lead to the genre's own page ("Drama movies", with a short introduction and the 
 lists all genres.
 
 Click a poster to open the movie: title (and original title), year, runtime, genres, rating with the number of votes,
-description, director, writers, cast, and under **Watch** the buttons **Buy for $…** and **Rent for 48 h, $…**. If you
+description, director, writers, cast (each name opens the person's page), and under **Watch** the buttons **Buy for $…** and **Rent for 48 h, $…**. If you
 already own or rent the movie, or it is in your cart, the page says so. **Similar movies** at the bottom are the movies
 closest in meaning to this one.
+
+A person's page (`/people/christopher-nolan`) lists their movies in the catalog, newest first, under **Director**,
+**Writer** and **Actor** (with the character they played); each card opens the movie.
 
 ## The assistant
 

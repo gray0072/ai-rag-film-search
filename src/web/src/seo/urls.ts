@@ -23,4 +23,4 @@ export function withPage(path: string, page: number): string {
   return page > 1 ? `${path}?page=${String(page)}` : path;
 }
 
-export { genrePath, moviePath } from "@/lib/paths";
+export { genrePath, moviePath, personPath } from "@/lib/paths";

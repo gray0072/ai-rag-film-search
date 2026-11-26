@@ -82,7 +82,7 @@ Planned for milestone M7 (I23–I27). Details and the exact rules: [spec 11](11-
 | FR-SEO-9 | Unknown pages answer HTTP 404; API errors give 503 and are not cached. (I23, I24) |
 | FR-SEO-10 | A data change (TMDB import, seed, reindex) appears on public pages without a deploy: on-demand revalidation by the Worker, and pages at most 1 hour old. (I24) |
 | FR-SEO-11 | Indexing is off unless the environment enables it (`Seo:AllowIndexing`): otherwise `robots.txt` disallows everything and every response has `X-Robots-Tag: noindex`. (I23) |
-| FR-SEO-12 | Person pages `/people/{slug}` with the filmography; indexed when the person has at least 2 movies. (I26, later) |
+| FR-SEO-12 | Person pages `/people/{slug}` with the filmography by role (director, writer, actor with the character); indexed and in the sitemap when the person has at least 2 movies, else `noindex`; movie pages link their credits to them. (I26) |
 | FR-SEO-13 | Collections `/collections/{slug}`: drafted from a theme by hybrid search and the chat model, reviewed and published by an admin. (I27, later) |
 
 ## Non-functional requirements

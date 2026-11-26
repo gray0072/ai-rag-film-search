@@ -6,12 +6,14 @@
 a URL per language, metadata, structured data and sitemaps, then numbers from the search consoles
 ([roadmap](../plan/roadmap.md#milestones), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md),
 [spec 11](../spec/11-seo.md), [guide ch. 15](../guide/15-seo-and-server-rendering.md)). Planned in session S29.
-**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I25–I27 to do.
+**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I26 on 2026-11-26 (S33); I25 waits for
+the public demo, I27 to do.
 
 | Iteration | Planned sessions | Fact | Key number |
 |---|---|---|---|
 | [I23 Next.js web app](#i23--nextjs-web-app) | 2–3 | S30 | 50 movie pages without cookies: 0 `Set-Cookie`, 0 new owners |
 | [I24 SEO features](#i24--seo-features) | 2 | S31 | Audit of 3057 pages: 0 errors; Lighthouse SEO 100 |
+| [I26 Person pages](#i26--person-pages) | 1 | S33 | Audit of 8580 pages (5523 person pages): 0 errors |
 
 ---
 
@@ -97,6 +99,28 @@ index in the convention), the id → slug redirect in the proxy, Caddy maps the 
 503 for a page), the single-genre catalog gets a canonical instead of `noindex` (they contradict), performance ≥ 90 met
 on the catalog and (mostly) the movie page but not on the genre page in the lab (follow-up for I25 on the demo), the
 Rich Results Test was not run (needs a public URL or the owner's browser: I25).
+
+---
+
+## I26 — Person pages
+
+[Plan](../plan/iterations/I26-people-pages.md) · [Session S33](../prompts/sessions/2026-11-26_S33_people-pages.md) ·
+[Spec 11 §2](../spec/11-seo.md#2-pages) · [Audit report](../../evals/reports/2026-11-26_I26_seo-audit.md)
+
+**Built:** a page per director, writer and actor (`/people/christopher-nolan`, in three languages) with their movies
+by role, newest first, linked from every movie page; slugs from the name with the movie slug rules, never changed;
+metadata, `ProfilePage` / `Person` JSON-LD with the TMDB profile, breadcrumbs, `people-{n}.xml` in the sitemap index.
+A person with fewer than two movies keeps the page but is `noindex` and not in the sitemap (thin content).
+
+| Check | Result |
+|---|---|
+| People of the seed with an indexable page | 1841 of 8957 (2+ movies), 188 with 5+ |
+| Backfill of the migration on the load test database | 8957 unique slugs, 6 numbered collisions |
+| `tools/seo-audit` on the local stack (indexing on) | 2860 sitemap URLs, 8580 pages, 18 spot checks: **0 errors** (first run) |
+| Tests | .NET 597 (+18: slugs, writer collisions, the endpoints, the backfill), web 125 unit (+5), 28 server rendering e2e (+3) |
+
+**Plan vs fact:** one session as planned. Deviations: people come from their own sitemap endpoint, no `person:{id}`
+cache tag (a person only changes with their movies, cached under `movies`), `ProfilePage` around the `Person`.
 
 ---
 

@@ -161,6 +161,59 @@ test.describe("genre page", () => {
   });
 });
 
+test.describe("person page", () => {
+  test("has an H1, the movies by role with characters, Person JSON-LD, and noindex with one movie", async ({
+    page,
+  }) => {
+    await page.goto("/ru/people/zach-cregger");
+
+    await expect(page.getByRole("heading", { name: "Zach Cregger", level: 1 })).toBeVisible();
+    for (const role of ["Режиссёр", "Сценарист", "Актёрские работы"]) {
+      await expect(
+        page.getByRole("list", { name: role }).getByRole("link", { name: /Обитель зла/ }),
+      ).toHaveAttribute("href", "/ru/movies/resident-evil-2026");
+    }
+
+    await expect(page).toHaveTitle("Zach Cregger: фильмы — купить или взять напрокат | FilmSearch");
+    expect(await head(page, 'link[rel="canonical"]', "href")).toBe(
+      `${base}/ru/people/zach-cregger`,
+    );
+    expect(await head(page, 'meta[name="robots"]', "content")).toBe("noindex, follow");
+    const [profile, breadcrumbs] = await jsonLd(page);
+    expect(profile).toMatchObject({
+      "@type": "ProfilePage",
+      mainEntity: {
+        "@type": "Person",
+        name: "Zach Cregger",
+        url: `${base}/ru/people/zach-cregger`,
+      },
+      hasPart: { itemListElement: [{ position: 1, url: `${base}/ru/movies/resident-evil-2026` }] },
+    });
+    expect(breadcrumbs).toMatchObject({ "@type": "BreadcrumbList" });
+  });
+
+  test("movie pages link their credits, and the movie JSON-LD links the person pages", async ({
+    page,
+  }) => {
+    await page.goto(`/movies/${heart.slug}`);
+    await expect(
+      page.getByRole("article").getByRole("link", { name: "Brad Pitt", exact: true }),
+    ).toHaveAttribute("href", "/people/brad-pitt");
+    const [movie] = await jsonLd(page);
+    expect(movie).toMatchObject({
+      director: [{ "@type": "Person", name: "David Ayer", url: `${base}/people/david-ayer` }],
+    });
+
+    await page.getByRole("article").getByRole("link", { name: "Brad Pitt", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Brad Pitt", level: 1 })).toBeVisible();
+  });
+
+  test("an unknown person is a 404 and an API error is a server error", async ({ request }) => {
+    expect((await request.get("/people/nobody-at-all")).status()).toBe(404);
+    expect((await request.get("/people/api-error-person")).status()).toBeGreaterThanOrEqual(500);
+  });
+});
+
 test.describe("catalog", () => {
   test("has its title, canonical and WebSite and Organization JSON-LD", async ({ page }) => {
     await page.goto("/?page=2");
@@ -200,6 +253,13 @@ test.describe("sitemaps and robots", () => {
     const genres = await (await request.get("/sitemaps/genres.xml")).text();
     expect(genres).toContain(`<loc>${base}/genres/horror</loc>`);
     expect((await request.get("/sitemaps/movies-2.xml")).status()).toBe(404);
+
+    // I26: every person of the recordings is in one movie: no indexable person page, so no people file in the index.
+    expect(xml).not.toContain("people-1.xml");
+    const people = await (await request.get("/sitemaps/people-1.xml")).text();
+    expect(people).toContain("<urlset");
+    expect(people).not.toContain("<url>");
+    expect((await request.get("/sitemaps/people-2.xml")).status()).toBe(404);
     expect((await request.get("/sitemaps/other.xml")).status()).toBe(404);
   });
 

@@ -79,10 +79,25 @@ public static class MovieSlug
     /// <summary>The slug of a title and year without a collision suffix: <c>("The Godfather", 1972)</c> → <c>the-godfather-1972</c>.</summary>
     public static string Create(string title, int? year)
     {
-        ArgumentNullException.ThrowIfNull(title);
+        var slug = Words(title);
+        if (slug.Length == 0)
+        {
+            slug = Fallback;
+        }
 
-        var words = new StringBuilder(title.Length + 8);
-        foreach (var ch in title.Normalize(NormalizationForm.FormC).ToLowerInvariant())
+        return year is { } y ? $"{slug}-{y.ToString(CultureInfo.InvariantCulture)}" : slug;
+    }
+
+    /// <summary>
+    /// The words of a text as a slug, without a year or fallback: lower-case ASCII joined by <c>-</c>, at most
+    /// <see cref="MaxTitleLength"/> characters; empty when nothing is left (also used by <see cref="PersonSlug"/>).
+    /// </summary>
+    internal static string Words(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var words = new StringBuilder(text.Length + 8);
+        foreach (var ch in text.Normalize(NormalizationForm.FormC).ToLowerInvariant())
         {
             if (ch is '\'' or '’' or 'ʼ')
             {
@@ -103,16 +118,10 @@ public static class MovieSlug
             }
         }
 
-        var slug = Shorten(Collapse(words.ToString()));
-        if (slug.Length == 0)
-        {
-            slug = Fallback;
-        }
-
-        return year is { } y ? $"{slug}-{y.ToString(CultureInfo.InvariantCulture)}" : slug;
+        return Shorten(Collapse(words.ToString()));
     }
 
-    /// <summary>The <paramref name="number"/>-th movie with the same slug: 1 → <c>slug</c>, 2 → <c>slug-2</c>.</summary>
+    /// <summary>The <paramref name="number"/>-th movie (or person) with the same slug: 1 → <c>slug</c>, 2 → <c>slug-2</c>.</summary>
     public static string WithSuffix(string slug, int number) =>
         number <= 1 ? slug : $"{slug}-{number.ToString(CultureInfo.InvariantCulture)}";
 

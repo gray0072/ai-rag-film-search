@@ -20,9 +20,10 @@ public sealed record MovieSummary(
     IReadOnlyList<GenreItem> Genres,
     IReadOnlyList<OfferItem> Offers);
 
-public sealed record PersonItem(Guid Id, string Name);
+/// <summary>A person of a movie's credits; <see cref="Slug"/> is the URL of the person page (I26).</summary>
+public sealed record PersonItem(Guid Id, string Slug, string Name);
 
-public sealed record CastItem(Guid Id, string Name, string? Character);
+public sealed record CastItem(Guid Id, string Slug, string Name, string? Character);
 
 public sealed record MovieDetails(
     Guid Id,
@@ -53,3 +54,27 @@ public sealed record SitemapMovie(string Slug, DateTimeOffset UpdatedAt);
 
 /// <summary>A page of <c>GET /api/catalog/sitemap</c>: movies with an active offer in creation order, and the slugs of the genres that have such movies.</summary>
 public sealed record CatalogSitemap(IReadOnlyList<SitemapMovie> Movies, IReadOnlyList<string> Genres, int Page, int PageSize, int Total);
+
+/// <summary>A movie of a person page; character is set for cast credits that have one.</summary>
+public sealed record PersonMovie(MovieSummary Movie, string? Character);
+
+/// <summary>A person page (I26, FR-SEO-12): the person and their movies by role, newest first; movieCount counts each movie once, the page is indexable from two movies.</summary>
+public sealed record PersonDetails(
+    Guid Id,
+    string Slug,
+    int? TmdbId,
+    string Name,
+    int MovieCount,
+    IReadOnlyList<PersonMovie> Directed,
+    IReadOnlyList<PersonMovie> Written,
+    IReadOnlyList<PersonMovie> Cast)
+{
+    /// <summary>Spec 11 §2: fewer movies make a thin page, which is <c>noindex</c> and not in the sitemap.</summary>
+    public const int MinIndexedMovies = 2;
+}
+
+/// <summary>A person in the sitemap: the slug and when the newest data of their movies changed.</summary>
+public sealed record SitemapPerson(string Slug, DateTimeOffset UpdatedAt);
+
+/// <summary>A page of <c>GET /api/catalog/sitemap/people</c>: people with at least <see cref="PersonDetails.MinIndexedMovies"/> movies, in creation order.</summary>
+public sealed record PeopleSitemap(IReadOnlyList<SitemapPerson> People, int Page, int PageSize, int Total);

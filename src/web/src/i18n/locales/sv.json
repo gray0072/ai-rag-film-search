@@ -522,6 +522,20 @@
     "genre": {
       "name": "Filmer i genren {{genre}}",
       "title": "{{name}} – köp eller hyr online | FilmSearch"
+    },
+    "person": {
+      "name": "{{name}}: filmer",
+      "title": "{{name}} – köp eller hyr online | FilmSearch",
+      "description": "{{name}} i FilmSearchs katalog: {{movies}}. Köp eller hyr dem online."
     }
+  },
+  "person": {
+    "intro": "{{name}}: filmer i FilmSearchs katalog, de nyaste först. Köp eller hyr dem online.",
+    "total": "Filmer i katalogen: {{total}}",
+    "directed": "Regi",
+    "written": "Manus",
+    "cast": "Skådespelare",
+    "character": "som {{character}}",
+    "link": "Filmer med {{name}}"
   }
 }

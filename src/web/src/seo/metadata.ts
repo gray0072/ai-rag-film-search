@@ -1,12 +1,19 @@
 import type { TFunction } from "i18next";
 import type { Metadata } from "next";
-import type { GenreItem, MovieDetails } from "@/api/types";
+import type { GenreItem, MovieDetails, MovieSummary, PersonDetails } from "@/api/types";
 import { supportedLanguages, type SupportedLanguage } from "@/i18n/languages";
 import { genreIntro } from "@/lib/genres";
 import { posterUrl } from "@/lib/tmdb";
 import { publicBaseUrl } from "@/server/config";
 import { describe, fitTitle } from "./text";
-import { absoluteUrl, genrePath, languageAlternates, moviePath, withPage } from "./urls";
+import {
+  absoluteUrl,
+  genrePath,
+  languageAlternates,
+  moviePath,
+  personPath,
+  withPage,
+} from "./urls";
 
 /**
  * Metadata of the indexable pages (spec 11 §5, FR-SEO-2, FR-SEO-4): a localized title and description, the canonical
@@ -148,4 +155,61 @@ export function genreMetadata(
     description: describe(genreIntro(t, genre), t("seo.catalog.description")),
     image: poster ? { url: poster, width: 780, height: 1170, alt: name } : undefined,
   });
+}
+
+/**
+ * Spec 11 §2 (FR-SEO-12): a person page with fewer movies is thin content, `noindex` (and not in the sitemap). The API
+ * uses the same number (`PersonDetails.MinIndexedMovies`).
+ */
+export const minIndexedPersonMovies = 2;
+
+/** Every movie of a person once, in the order of the page: directed, written, then acted in. */
+export function personMovies(person: PersonDetails): MovieSummary[] {
+  const movies = new Map<string, MovieSummary>();
+  for (const { movie } of [...person.directed, ...person.written, ...person.cast]) {
+    if (!movies.has(movie.id)) {
+      movies.set(movie.id, movie);
+    }
+  }
+  return [...movies.values()];
+}
+
+/**
+ * The person's name for titles: "Karl Berg", or with their newest movie when the slug has a collision suffix
+ * (`karl-berg-2`: another person has the same name), so the page titles stay unique ("Karl Berg (Beta)"). A name that
+ * ends in a digit itself ("Player 2" → `player-2`) has no suffix.
+ */
+export function personName(
+  person: Pick<PersonDetails, "name" | "slug">,
+  newest?: MovieSummary,
+): string {
+  const suffixed = /-\d+$/.test(person.slug) && !/\d$/.test(person.name.trim());
+  return suffixed && newest ? `${person.name} (${newest.title})` : person.name;
+}
+
+export function personMetadata(
+  t: TFunction,
+  locale: SupportedLanguage,
+  person: PersonDetails,
+): Metadata {
+  const movies = personMovies(person);
+  const name = t("seo.person.name", { name: personName(person, movies[0]) });
+  const titles = movies
+    .slice(0, 3)
+    .map((movie) => (movie.year === null ? movie.title : `${movie.title} (${String(movie.year)})`))
+    .join(", ");
+  const poster = posterUrl(movies[0]?.posterPath, "w780");
+  const metadata = pageMetadata({
+    path: personPath(person.slug),
+    locale,
+    title: fitTitle([t("seo.person.title", { name }), t("seo.site", { name }), name]),
+    description: describe(
+      t("seo.person.description", { name: person.name, movies: titles }),
+      t("seo.catalog.description"),
+    ),
+    image: poster ? { url: poster, width: 780, height: 1170, alt: name } : undefined,
+  });
+  return person.movieCount < minIndexedPersonMovies
+    ? { ...metadata, robots: { index: false, follow: true } }
+    : metadata;
 }

@@ -522,6 +522,20 @@
     "genre": {
       "name": "{{genre}} movies",
       "title": "{{name}} — buy or rent online | FilmSearch"
+    },
+    "person": {
+      "name": "{{name}} movies",
+      "title": "{{name}} — buy or rent online | FilmSearch",
+      "description": "{{name}} in the FilmSearch catalog: {{movies}}. Buy or rent them online."
     }
+  },
+  "person": {
+    "intro": "{{name}}: movies in the FilmSearch catalog, newest first. Buy or rent them online.",
+    "total": "Movies in the catalog: {{total}}",
+    "directed": "Director",
+    "written": "Writer",
+    "cast": "Actor",
+    "character": "as {{character}}",
+    "link": "Movies with {{name}}"
   }
 }

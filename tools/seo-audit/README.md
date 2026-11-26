@@ -16,7 +16,7 @@ node tools/seo-audit/audit.mjs --base https://localhost --insecure --out evals/r
 | `--base <url>` | The site (required). Canonical URLs must start with it: run the stack with `PUBLIC_URL` = this URL. |
 | `--api <url>` | Where `/api` answers (default: the base; Caddy routes it). Used to compare the JSON-LD prices with the database. |
 | `--out <file>` | Also write the Markdown report to a file. |
-| `--limit <n>` | Check at most `n` movie pages (default: all of them, ×3 languages). |
+| `--limit <n>` | Check at most `n` movie pages and `n` person pages (default: all of them, ×3 languages). |
 | `--concurrency <n>` | Parallel requests (default 6). |
 | `--insecure` | Accept a self-signed certificate (Caddy's local CA on `localhost`). |
 
@@ -32,12 +32,13 @@ For every URL of the sitemap, in `en`, `ru` and `sv` (the `xhtml:link` alternate
   the same set on every language version (reciprocal);
 - no `noindex` (meta or `X-Robots-Tag`: a stack with `SEO_ALLOW_INDEXING=false` fails here on purpose);
 - JSON-LD that parses: `Movie` with `name`, `url` and `Offer`s (`price`, `priceCurrency`, `availability`) plus a
-  `BreadcrumbList` on movie pages, `CollectionPage` with an `ItemList` on genre pages, `WebSite` and `Organization` on
-  the catalog; no `aggregateRating`;
+  `BreadcrumbList` on movie pages, `CollectionPage` with an `ItemList` on genre pages, `ProfilePage` with a `Person`,
+  an `ItemList` of movies and a `BreadcrumbList` on person pages (I26), `WebSite` and `Organization` on the catalog; no
+  `aggregateRating`;
 - the JSON-LD prices of a movie equal the API's (`GET /api/movies/by-slug/{slug}`).
 
-Spot checks: `noindex` of search, filtered catalog and app pages; 404 of unknown pages, slugs, genres and language
-prefixes; 308 from the old id URLs, `/en/…` and trailing slashes (one `Location` header); `robots.txt` (private areas
+Spot checks: `noindex` of search, filtered catalog and app pages, and of a thin person page (a person of a movie who is
+not in the sitemap: fewer than two movies); 404 of unknown pages, slugs, genres, people and language prefixes; 308 from the old id URLs, `/en/…` and trailing slashes (one `Location` header); `robots.txt` (private areas
 disallowed in every language, `/search` allowed, the sitemap named); the revalidation route is not reachable from
 outside (Caddy answers 404).
 

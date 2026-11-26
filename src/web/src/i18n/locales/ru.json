@@ -522,6 +522,20 @@
     "genre": {
       "name": "Фильмы в жанре «{{genre}}»",
       "title": "{{name}} — купить или взять напрокат | FilmSearch"
+    },
+    "person": {
+      "name": "{{name}}: фильмы",
+      "title": "{{name}} — купить или взять напрокат | FilmSearch",
+      "description": "{{name}} в каталоге FilmSearch: {{movies}}. Купите или возьмите напрокат онлайн."
     }
+  },
+  "person": {
+    "intro": "{{name}}: фильмы в каталоге FilmSearch, сначала новые. Их можно купить или взять напрокат онлайн.",
+    "total": "Фильмов в каталоге: {{total}}",
+    "directed": "Режиссёр",
+    "written": "Сценарист",
+    "cast": "Актёрские работы",
+    "character": "роль: {{character}}",
+    "link": "Фильмы: {{name}}"
   }
 }

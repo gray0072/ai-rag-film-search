@@ -55,63 +55,75 @@
   "directors": [
     {
       "id": "01a1eaf7-3512-7d07-b8d9-3b9b20f5cf01",
+      "slug": "christopher-nolan",
       "name": "Christopher Nolan"
     }
   ],
   "writers": [
     {
       "id": "01a1eaf7-3512-7d07-b8d9-3b9b20f5cf01",
+      "slug": "christopher-nolan",
       "name": "Christopher Nolan"
     }
   ],
   "cast": [
     {
       "id": "01a1eaf7-3871-7e1b-a561-39159c618396",
+      "slug": "matt-damon",
       "name": "Matt Damon",
       "character": "Odysseus"
     },
     {
       "id": "01a1eaf7-42b7-752a-bff0-a64d1b9b40c7",
+      "slug": "tom-holland",
       "name": "Tom Holland",
       "character": "Telemachus"
     },
     {
       "id": "01a1eaf7-3518-7fa3-b8dd-6dfbf59d0225",
+      "slug": "anne-hathaway",
       "name": "Anne Hathaway",
       "character": "Penelope"
     },
     {
       "id": "01a1eaf7-387a-7da8-a6e0-e3ed2054cbce",
+      "slug": "robert-pattinson",
       "name": "Robert Pattinson",
       "character": "Antinous"
     },
     {
       "id": "01a1eaf7-448f-717f-969e-fb04b7528995",
+      "slug": "himesh-patel",
       "name": "Himesh Patel",
       "character": "Eurylochus"
     },
     {
       "id": "01a1eaf7-40ed-7edb-902f-62d34c7e21dd",
+      "slug": "charlize-theron",
       "name": "Charlize Theron",
       "character": "Calypso"
     },
     {
       "id": "01a1eaf7-3526-7e22-89f2-d7a4ee9d0d21",
+      "slug": "john-leguizamo",
       "name": "John Leguizamo",
       "character": "Eumaeus"
     },
     {
       "id": "01a1eaf7-480e-7d29-8ec4-792e3d392fe0",
+      "slug": "travis-scott",
       "name": "Travis Scott",
       "character": "Bard"
     },
     {
       "id": "01a1eaf7-40f8-7d03-9bba-058d13fa0809",
+      "slug": "corey-hawkins",
       "name": "Corey Hawkins",
       "character": "Polybus"
     },
     {
       "id": "01a1eaf7-480e-72ed-8542-81f1f282cca8",
+      "slug": "jarreth-j-merz",
       "name": "Jarreth J. Merz",
       "character": "Leodes"
     }

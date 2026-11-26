@@ -15,7 +15,7 @@ import { Poster } from "@/features/movies/Poster";
 import { useLocale } from "@/i18n/LocaleProvider";
 import { Breadcrumbs } from "@/features/movies/Breadcrumbs";
 import { formatDateTime, formatMoney, formatRating, languageName } from "@/lib/format";
-import { genrePath } from "@/lib/paths";
+import { genrePath, personPath } from "@/lib/paths";
 import { Link } from "@/lib/router";
 
 /**
@@ -111,19 +111,25 @@ function MovieInfo({ movie }: { movie: MovieDetails }) {
           {movie.directors.length > 0 && (
             <>
               <dt className="text-muted-foreground">{t("movie.directors")}</dt>
-              <dd>{movie.directors.map((person) => person.name).join(", ")}</dd>
+              <dd>
+                <PeopleLinks people={movie.directors} />
+              </dd>
             </>
           )}
           {movie.writers.length > 0 && (
             <>
               <dt className="text-muted-foreground">{t("movie.writers")}</dt>
-              <dd>{movie.writers.map((person) => person.name).join(", ")}</dd>
+              <dd>
+                <PeopleLinks people={movie.writers} />
+              </dd>
             </>
           )}
           {movie.cast.length > 0 && (
             <>
               <dt className="text-muted-foreground">{t("movie.cast")}</dt>
-              <dd>{movie.cast.map((person) => person.name).join(", ")}</dd>
+              <dd>
+                <PeopleLinks people={movie.cast} />
+              </dd>
             </>
           )}
         </dl>
@@ -132,6 +138,24 @@ function MovieInfo({ movie }: { movie: MovieDetails }) {
       </div>
     </article>
   );
+}
+
+/** Names of a credit list, each a link to the person page (I26). */
+function PeopleLinks({ people }: { people: { id: string; slug: string; name: string }[] }) {
+  const { t } = useTranslation();
+  return people.map((person, index) => (
+    <span key={person.id}>
+      {index > 0 && ", "}
+      <Link
+        to={personPath(person.slug)}
+        prefetch={false}
+        title={t("person.link", { name: person.name })}
+        className="underline-offset-4 hover:underline"
+      >
+        {person.name}
+      </Link>
+    </span>
+  ));
 }
 
 /** Buy / Rent buttons with prices from the DB (FR-CAT-5), the cart and library state of the movie. */

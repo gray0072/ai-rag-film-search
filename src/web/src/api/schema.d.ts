@@ -242,6 +242,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/sitemap/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People for the web app's sitemaps (I26): paged slugs of people with at least two movies. */
+        get: operations["GetPeopleSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A person page (I26): the person and their movies as director, writer and cast, newest first. Texts in the Accept-Language locale. */
+        get: operations["GetPerson"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cart": {
         parameters: {
             query?: never;
@@ -805,6 +839,7 @@ export interface components {
         CastItem: {
             /** Format: uuid */
             id: string;
+            slug: string;
             name: string;
             character: null | string;
         };
@@ -1333,10 +1368,41 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        /** @description A page of `GET /api/catalog/sitemap/people`: people with at least int PersonDetails.MinIndexedMovies movies, in creation order. */
+        PeopleSitemap: {
+            people: components["schemas"]["SitemapPerson"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        /** @description A person page (I26, FR-SEO-12): the person and their movies by role, newest first; movieCount counts each movie once, the page is indexable from two movies. */
+        PersonDetails: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            /** Format: int32 */
+            tmdbId: null | number;
+            name: string;
+            /** Format: int32 */
+            movieCount: number;
+            directed: components["schemas"]["PersonMovie"][];
+            written: components["schemas"]["PersonMovie"][];
+            cast: components["schemas"]["PersonMovie"][];
+        };
+        /** @description A person of a movie's credits; string PersonItem.Slug is the URL of the person page (I26). */
         PersonItem: {
             /** Format: uuid */
             id: string;
+            slug: string;
             name: string;
+        };
+        /** @description A movie of a person page; character is set for cast credits that have one. */
+        PersonMovie: {
+            movie: components["schemas"]["MovieSummary"];
+            character: null | string;
         };
         ProblemDetails: {
             type?: null | string;
@@ -1516,6 +1582,12 @@ export interface components {
         };
         /** @description A movie in the sitemap: its slug and when its data or prices last changed. */
         SitemapMovie: {
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description A person in the sitemap: the slug and when the newest data of their movies changed. */
+        SitemapPerson: {
             slug: string;
             /** Format: date-time */
             updatedAt: string;
@@ -1983,6 +2055,58 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CatalogSitemap"];
                 };
+            };
+        };
+    };
+    GetPeopleSitemap: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeopleSitemap"];
+                };
+            };
+        };
+    };
+    GetPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

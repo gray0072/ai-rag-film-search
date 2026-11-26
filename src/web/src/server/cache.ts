@@ -1,6 +1,6 @@
 /**
- * Cache tags of the server-side API responses (spec 11 §4, I24). Every cached response carries `catalog`; lists also
- * carry `movies`, the details of a movie `movie:{id}`. Revalidating a tag refreshes the responses and the cached pages
+ * Cache tags of the server-side API responses (spec 11 §4, I24). Every cached response carries `catalog`; lists (and
+ * person pages, I26: a list of a person's movies) also carry `movies`, the details of a movie `movie:{id}`. Revalidating a tag refreshes the responses and the cached pages
  * that used them, on their next request.
  * - Changed movies (TMDB import): `movie:{id}` of each (expired at once) and `movies` (stale-while-revalidate: the
  *   lists, genre pages and similar movies that show them, and the slug lookups).

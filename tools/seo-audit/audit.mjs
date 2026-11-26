@@ -7,7 +7,7 @@
 //   node tools/seo-audit/audit.mjs --base https://localhost --insecure --out evals/reports/seo-audit.md
 //
 // Options: --base <url> (required), --api <url> (default: the base; /api is routed by Caddy), --out <file>,
-// --concurrency <n> (default 6), --limit <n> (movie pages at most, default all), --insecure (accept a self-signed
+// --concurrency <n> (default 6), --limit <n> (movie pages and person pages at most, each; default all), --insecure (accept a self-signed
 // certificate, e.g. Caddy's local CA), --expect-noindex (only check that this environment cannot be indexed: I25).
 import fs from "node:fs";
 import path from "node:path";
@@ -180,8 +180,8 @@ async function readSitemap() {
           error("sitemap alternates", loc, `no xhtml:link for ${hreflang}`);
         }
       }
-      if (!/<lastmod>/.test(url[1]) && /\/movies\//.test(loc)) {
-        warn("sitemap lastmod", loc, "a movie URL without lastmod");
+      if (!/<lastmod>/.test(url[1]) && /\/(?:movies|people)\//.test(loc)) {
+        warn("sitemap lastmod", loc, "a movie or person URL without lastmod");
       }
       entries.push({ loc, alternates, file });
     }
@@ -198,11 +198,12 @@ async function readSitemap() {
  */
 const titles = new Map();
 const pages = new Map();
-const kinds = { movie: 0, genre: 0, catalog: 0, other: 0 };
+const kinds = { movie: 0, person: 0, genre: 0, catalog: 0, other: 0 };
 
 function kindOf(pathname) {
   if (/^\/(?:(?:ru|sv)\/)?movies\//.test(pathname)) return "movie";
   if (/^\/(?:(?:ru|sv)\/)?genres\//.test(pathname)) return "genre";
+  if (/^\/(?:(?:ru|sv)\/)?people\//.test(pathname)) return "person";
   if (/^\/(?:ru|sv)?$/.test(pathname)) return "catalog";
   return "other";
 }
@@ -257,6 +258,15 @@ async function checkPage(url, locale) {
   if (kind === "genre") {
     const collection = items.find((item) => item["@type"] === "CollectionPage");
     if (!collection?.mainEntity?.itemListElement?.length) error("JSON-LD fields", url, "no CollectionPage with an ItemList");
+    if (!types.includes("BreadcrumbList")) error("JSON-LD fields", url, "no BreadcrumbList");
+  }
+  if (kind === "person") {
+    // I26: ProfilePage about the Person, an ItemList of the person's movies, breadcrumbs.
+    const profile = items.find((item) => item["@type"] === "ProfilePage");
+    if (profile?.mainEntity?.["@type"] !== "Person" || !profile.mainEntity.name) {
+      error("JSON-LD fields", url, "no ProfilePage with a named Person");
+    }
+    if (!profile?.hasPart?.itemListElement?.length) error("JSON-LD fields", url, "no ItemList of movies");
     if (!types.includes("BreadcrumbList")) error("JSON-LD fields", url, "no BreadcrumbList");
   }
   if (kind === "catalog") {
@@ -338,7 +348,13 @@ async function spotChecks(entries) {
       return /noindex/.test(page.robots ?? "") ? undefined : `meta robots "${page.robots ?? "missing"}"`;
     });
   }
-  for (const pathname of ["/no-such-page", "/movies/no-such-movie-0000", "/genres/no-such-genre", "/de/movies/x"]) {
+  for (const pathname of [
+    "/no-such-page",
+    "/movies/no-such-movie-0000",
+    "/genres/no-such-genre",
+    "/people/no-such-person-0000",
+    "/de/movies/x",
+  ]) {
     const url = `${base}${pathname}`;
     await expect("404", url, async () => {
       const { status } = await get(url);
@@ -356,6 +372,20 @@ async function spotChecks(entries) {
       [`/en/movies/${slug}`, `/movies/${slug}`],
       [`/sv/movies/${slug}/`, `/sv/movies/${slug}`],
     ];
+    // I26: a person of the movie who is not in the sitemap has fewer than two movies: the page exists but is noindex.
+    const listed = new Set(entries.map((entry) => new URL(entry.loc).pathname));
+    const thin = [...details.directors, ...details.writers, ...details.cast].find(
+      (person) => !listed.has(`/people/${person.slug}`),
+    );
+    if (thin) {
+      const url = `${base}/people/${thin.slug}`;
+      await expect("thin person page noindex", url, async () => {
+        const response = await get(url);
+        if (response.status !== 200) return `HTTP ${response.status}`;
+        const page = parsePage(response.text);
+        return /noindex/.test(page.robots ?? "") ? undefined : `meta robots "${page.robots ?? "missing"}"`;
+      });
+    }
     for (const [from, to] of redirects) {
       const url = `${base}${from}`;
       await expect("308", url, async () => {
@@ -396,8 +426,11 @@ if (options["expect-noindex"]) {
 }
 
 const entries = await readSitemap();
-let movieCount = 0;
-const selected = entries.filter((entry) => !/\/movies\//.test(entry.loc) || movieCount++ < limit);
+const limited = { movies: 0, people: 0 };
+const selected = entries.filter((entry) => {
+  const kind = /\/(movies|people)\//.exec(entry.loc)?.[1];
+  return !kind || limited[kind]++ < limit;
+});
 const targets = selected.flatMap((entry) =>
   locales.map((locale) => ({
     url: entry.alternates[locale] ?? normalize(`${base}${localized(new URL(entry.loc).pathname, locale)}`),
@@ -432,8 +465,8 @@ const lines = [
   "",
   "| | |",
   "|---|---|",
-  `| Sitemap URLs | ${entries.length}${Number.isFinite(limit) ? ` (movies limited to ${limit})` : ""} |`,
-  `| Pages fetched (all languages) | ${targets.length} (catalog ${kinds.catalog}, genre ${kinds.genre}, movie ${kinds.movie}, other ${kinds.other}) |`,
+  `| Sitemap URLs | ${entries.length}${Number.isFinite(limit) ? ` (movies and people limited to ${limit} each)` : ""} |`,
+  `| Pages fetched (all languages) | ${targets.length} (catalog ${kinds.catalog}, genre ${kinds.genre}, movie ${kinds.movie}, person ${kinds.person}, other ${kinds.other}) |`,
   `| Spot checks | ${spots.length} (${spots.filter((spot) => spot.ok).length} passed) |`,
   `| **Errors** | **${errors.length}** |`,
   `| Warnings | ${warnings.length} |`,

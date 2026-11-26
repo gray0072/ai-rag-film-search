@@ -275,6 +275,10 @@ internal sealed class GenreCatalog : ICatalogReader
 
     public Task<CatalogSitemap> GetSitemapAsync(int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+    public Task<PersonDetails?> GetPersonBySlugAsync(string slug, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<PeopleSitemap> GetPeopleSitemapAsync(int page, int pageSize, CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public Task<IReadOnlyList<MovieDetails>> GetMovieDetailsAsync(IReadOnlyList<Guid> ids, string locale, CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<Guid>> GetMovieIdsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();

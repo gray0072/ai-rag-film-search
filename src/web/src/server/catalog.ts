@@ -1,6 +1,6 @@
 import "server-only";
 import type { operations } from "@/api/schema";
-import type { GenreItem, MovieDetails, SearchItem } from "@/api/types";
+import type { GenreItem, MovieDetails, PersonDetails, SearchItem } from "@/api/types";
 import type { SupportedLanguage } from "@/i18n/languages";
 import { defaultLanguage } from "@/i18n/languages";
 import { ApiUnavailableError, serverApi } from "./api";
@@ -110,6 +110,38 @@ export async function loadSitemap(page: number, pageSize: number) {
   );
   if (!data) {
     throw new ApiUnavailableError("/api/catalog/sitemap", response.status);
+  }
+  return data;
+}
+
+/**
+ * A person page (I26), or `undefined` for an unknown or malformed slug. Cached under `movies`: the page is a list of
+ * movies, and a person changes only with an import of their movies, which marks `movies` stale.
+ */
+export async function loadPerson(
+  locale: SupportedLanguage,
+  slug: string,
+): Promise<PersonDetails | undefined> {
+  const { data, response } = await serverApi(locale, [cacheTags.movies]).GET("/api/people/{slug}", {
+    params: { path: { slug } },
+  });
+  if (response.status === 404 || response.status === 400) {
+    return undefined;
+  }
+  if (!data) {
+    throw new ApiUnavailableError("/api/people/{slug}", response.status);
+  }
+  return data;
+}
+
+/** A page of the people of the sitemap (`GET /api/catalog/sitemap/people`, I26). */
+export async function loadPeopleSitemap(page: number, pageSize: number) {
+  const { data, response } = await serverApi(defaultLanguage, [cacheTags.movies]).GET(
+    "/api/catalog/sitemap/people",
+    { params: { query: { page, pageSize } } },
+  );
+  if (!data) {
+    throw new ApiUnavailableError("/api/catalog/sitemap/people", response.status);
   }
   return data;
 }

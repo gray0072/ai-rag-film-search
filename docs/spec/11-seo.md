@@ -26,7 +26,7 @@ Not goals: paid search, link building, a blog, AMP.
 | Catalog with filters or a sort | `/?genres=…&sort=…` | `noindex, follow`; a single genre and nothing else (but `page`) → canonical `/genres/{slug}` instead of `noindex` (the two signals contradict each other) | I23 (noindex), I24 (canonical) |
 | Movie | `/movies/{slug}`; `/movies/{id}` answers 308 to it | yes; a movie without an active offer keeps its page (without offers) but leaves the sitemap | I23 (rendering), I24 (slug, metadata, JSON-LD) |
 | Genre | `/genres/{slug}`, `?page=N` (a page past the last one: 404) | yes | I24 |
-| Person (director, actor) | `/people/{slug}` | yes when the person has at least 2 movies in the catalog, else `noindex` | I26 |
+| Person (director, writer, actor) | `/people/{slug}` (unknown: 404) | yes when the person has at least 2 movies in the catalog (counted once per movie), else `noindex, follow` (thin content) and not in the sitemap | I26 |
 | Collection | `/collections/{slug}` | yes when published | I27 |
 | Search | `/search?q=…` | `noindex, follow` (search engines do not want internal search results) | I23 |
 | Cart, checkout, library, chat, sign-in, registration, admin | `/cart`, `/checkout/*`, `/library`, `/chat/*`, `/login`, `/register`, `/admin/*` | `noindex`, disallowed in `robots.txt` | I23 |
@@ -52,6 +52,9 @@ real links (`<a href="?page=2" rel="next">`), so crawlers find the later pages w
   `/movies/{id}` (chat history, bookmarks) answer 308 to the slug URL in the same language; the proxy does it, not the
   page (Next.js 16.4 sends `Location` twice when a cached page redirects on a cache miss). Genres already have slugs
   (spec 03).
+- **Person slugs** (I26): the name with the same rules, no year (`christopher-nolan`, `andrey-tarkovskiy`); a name
+  without Latin letters becomes `person`. Collisions (two people of the same name) get `-2`, `-3` in order of creation;
+  assigned once, never changed when TMDB renames the person.
 - Query parameters other than `page` never make a URL indexable.
 - Trailing slashes are removed (308).
 
@@ -63,7 +66,8 @@ real links (`<a href="?page=2" rel="next">`), so crawlers find the later pages w
 | `/?…filters` | server, dynamic | API responses | same |
 | `/movies/{slug}` | server, ISR (rendered on the first request, then cached) | page and API responses | tags `movie:{id}`, `catalog` (details), `movies` (slug lookup, similar movies); at most 1 h old |
 | `/genres/{slug}` | server, dynamic (`?page`) | API responses | tags `catalog`, `movies`, `genres`; at most 1 h old |
-| `/people/{slug}`, `/collections/{slug}` | server | yes | tags `person:{id}` / `collection:{id}`, `catalog` |
+| `/people/{slug}` | server, ISR | page and API response | tags `movies`, `catalog` (a person changes only with an import of their movies, which marks `movies` stale; no `person:{id}` tag); at most 1 h old |
+| `/collections/{slug}` | server | yes | tags `collection:{id}`, `catalog` |
 | Search, cart, checkout, library, chat, auth, admin | client components in a server-rendered layout | no | — |
 
 Rules:
@@ -104,7 +108,10 @@ Every indexable page has, in its locale:
 Texts of the templates live in the i18n resources (`en`, `ru`, `sv`, keys `seo.*`), not in code. A title longer than
 65 characters falls back to a shorter localized template (`{name}: buy or rent | FilmSearch`), then `{name} | FilmSearch`,
 then the name alone (cut at a word); a movie whose slug has a collision suffix adds its director to the name
-(`The Odyssey (2026, Marcel Walz)`), so titles stay unique per language. A description shorter than 50 characters gets
+(`The Odyssey (2026, Marcel Walz)`), so titles stay unique per language. Person pages (I26): title
+`{name} movies — buy or rent online | FilmSearch`, description "{name} in the FilmSearch catalog: {three newest movies
+with years}. Buy or rent them online.", Open Graph image = poster of the newest movie; a person whose slug has a
+collision suffix adds their newest movie to the name (`Karl Berg (Beta)`). A description shorter than 50 characters gets
 a localized tail ("Buy or rent it online at FilmSearch."). Later pages of a list say "page N" in the title. The site
 image is `/og-image.png` (1200 × 630) and the logo `/logo.png`, both drawn by `next/og` at build time. Metadata is
 always in `<head>` (`htmlLimitedBots: /.*/`: Next.js would stream it into `<body>` for clients it does not know as
@@ -121,6 +128,9 @@ bots). `noindex` pages get `<meta name="robots" content="noindex, follow">` (`no
   ratings breaks the search engines' review snippet rules.
 - **Catalog:** `WebSite` and `Organization` (name, logo, URL).
 - **Genre page:** `CollectionPage` with an `ItemList` of the movies on the page, `BreadcrumbList`.
+- **Person page** (I26): `ProfilePage` whose `mainEntity` is the `Person` (`name`, `url`, `sameAs` = the TMDB profile
+  when the TMDB id is known), `hasPart` an `ItemList` of the person's movies (each once), and `BreadcrumbList`
+  (Catalog › person). The `director` and `actor` of a movie page's `Movie` carry the `url` of their person page.
 - **Escaping:** JSON-LD is serialized with `<` written as `<`, so a `</script>` in movie data cannot end the tag.
   Movie data is untrusted text (AGENTS.md security rules).
 
@@ -130,7 +140,9 @@ bots). `noindex` pages get `<meta name="robots" content="noindex, follow">` (`no
   slugs. Route handlers write the XML (`app/sitemap.xml/route.ts`, `app/sitemaps/[file]/route.ts`, `src/seo/sitemap.ts`):
   Next.js's `sitemap.ts` convention has no sitemap index with named parts. `robots.txt` is `app/robots.ts`.
 - `/sitemap.xml` is an index: `/sitemaps/pages.xml` (the catalog), `/sitemaps/genres.xml`, `/sitemaps/movies-{n}.xml`
-  (≤ 10 000 URLs each); later `people.xml`, `collections.xml`. Each entry is the English URL with `xhtml:link rel="alternate"` for `en`, `ru`, `sv` and
+  (≤ 10 000 URLs each), `/sitemaps/people-{n}.xml` (I26, from `GET /api/catalog/sitemap/people`: people with at least
+  2 movies, ≤ 10 000 each, `lastmod` = the newest change of their movies; not listed while there are none); later
+  `collections.xml`. Each entry is the English URL with `xhtml:link rel="alternate"` for `en`, `ru`, `sv` and
   `x-default`; `lastmod` from the data.
 - `robots.txt` allows everything except `/api/`, `/cart`, `/checkout/`, `/library`, `/chat`, `/login`, `/register`,
   `/admin` (with and without the `/ru`, `/sv` prefixes) and names the sitemap. `/search` is not disallowed, so its

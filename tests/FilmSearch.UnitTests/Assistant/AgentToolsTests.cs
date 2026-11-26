@@ -235,8 +235,8 @@ public sealed class AgentToolsTests
         var id = Guid.CreateVersion7();
         _harness.Catalog.Details[id] = new MovieDetails(
             id, "solaris-1972", 1, "tt1", "Солярис", "Солярис", "ru", new DateOnly(1972, 3, 20), 1972, 167, new string('о', 1500), "A tagline", "/p.jpg", null, 8.1m, 900,
-            ["space", "memory"], [new GenreItem(1, "science-fiction", "Фантастика")], [new PersonItem(Guid.NewGuid(), "Андрей Тарковский")], [],
-            [.. Enumerable.Range(1, 10).Select(i => new CastItem(Guid.NewGuid(), $"Actor {i}", i == 1 ? "Kris Kelvin" : null))],
+            ["space", "memory"], [new GenreItem(1, "science-fiction", "Фантастика")], [new PersonItem(Guid.NewGuid(), "slug", "Андрей Тарковский")], [],
+            [.. Enumerable.Range(1, 10).Select(i => new CastItem(Guid.NewGuid(), "slug", $"Actor {i}", i == 1 ? "Kris Kelvin" : null))],
             [new OfferItem(Guid.NewGuid(), OfferType.Buy, 1299, "USD", null)]);
         var tool = Tool<GetMovieDetailsTool>();
 

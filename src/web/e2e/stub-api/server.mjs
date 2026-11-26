@@ -2,6 +2,8 @@
 // recorded from the real API (data/, three movies in en, ru and sv). Server rendering calls it as API_INTERNAL_URL.
 //   node e2e/stub-api/server.mjs [port]     (default 4180)
 // I24: slugs, the sitemap data, genre filters, and the slug `api-error-2000`, which answers 500 (an API outage).
+// I26: person pages built from the credits of the recorded movies (each person is in one movie, so every page is
+// `noindex` and the people sitemap is empty), and the slug `api-error-person`, which answers 500.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -42,6 +44,54 @@ function movieList(url, lang) {
 /** When a movie's data last changed: fixed, the recordings have no such field. */
 const updatedAt = "2026-11-20T08:00:00+00:00";
 
+/** Like the API's `PersonDetails.MinIndexedMovies`. */
+const minIndexedMovies = 2;
+
+/** A person of the recorded credits, like `GET /api/people/{slug}`: movies by role, newest first. */
+function person(slug, lang) {
+    const summaries = readJson(`movies.${lang}.json`).items;
+    let found;
+    const roles = { directed: [], written: [], cast: [] };
+    for (const summary of summaries) {
+        const movie = readJson(`movie.${summary.id}.${lang}.json`);
+        for (const [role, credits] of [
+            ["directed", movie.directors],
+            ["written", movie.writers],
+            ["cast", movie.cast],
+        ]) {
+            const credit = credits.find((item) => item.slug === slug);
+            if (credit) {
+                found = credit;
+                roles[role].push({ movie: summary, character: credit.character ?? null });
+            }
+        }
+    }
+    if (!found) {
+        return undefined;
+    }
+    const movieIds = new Set(
+        Object.values(roles).flatMap((items) => items.map((item) => item.movie.id)),
+    );
+    return {
+        id: found.id,
+        slug,
+        tmdbId: null,
+        name: found.name,
+        movieCount: movieIds.size,
+        ...roles,
+    };
+}
+
+/** Slugs of every person of the recordings. */
+function personSlugs() {
+    const movies = readJson("movies.en.json").items.map((m) => readJson(`movie.${m.id}.en.json`));
+    return [
+        ...new Set(
+            movies.flatMap((m) => [...m.directors, ...m.writers, ...m.cast].map((p) => p.slug)),
+        ),
+    ];
+}
+
 http.createServer((request, response) => {
     const url = new URL(request.url ?? "/", "http://stub");
     const lang = locale(request);
@@ -76,6 +126,28 @@ http.createServer((request, response) => {
             pageSize,
             total: movies.length,
         });
+    }
+    if (url.pathname === "/api/catalog/sitemap/people") {
+        const people = personSlugs()
+            .map((slug) => person(slug, "en"))
+            .filter((item) => item.movieCount >= minIndexedMovies)
+            .map((item) => ({ slug: item.slug, updatedAt }));
+        const page = Number(url.searchParams.get("page") ?? "1");
+        const pageSize = Number(url.searchParams.get("pageSize") ?? "10000");
+        return send(response, 200, {
+            people: people.slice((page - 1) * pageSize, page * pageSize),
+            page,
+            pageSize,
+            total: people.length,
+        });
+    }
+    const personSlug = /^\/api\/people\/([^/]+)$/.exec(url.pathname);
+    if (personSlug) {
+        if (personSlug[1] === "api-error-person") {
+            return send(response, 500, { title: "Internal Server Error", status: 500 });
+        }
+        const body = person(personSlug[1], lang);
+        return body ? send(response, 200, body) : send(response, 404, notFound);
     }
     const bySlug = /^\/api\/movies\/by-slug\/([^/]+)$/.exec(url.pathname);
     if (bySlug) {
