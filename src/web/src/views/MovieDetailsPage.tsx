@@ -2,12 +2,13 @@
 
 import { Check, ShoppingCart, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { MovieDetails, OfferItem, SearchItem } from "@/api/types";
+import type { CollectionSummary, MovieDetails, OfferItem, SearchItem } from "@/api/types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAddToCart, useCart, useLibrary } from "@/features/cart/cart";
 import { commerceErrorMessage } from "@/features/cart/commerceErrors";
+import { CollectionLinks } from "@/features/collections/CollectionLinks";
 import { MovieCard } from "@/features/movies/MovieCard";
 import { MovieGrid } from "@/features/movies/MovieGrid";
 import { sortOffers } from "@/features/movies/offers";
@@ -19,16 +20,19 @@ import { genrePath, personPath } from "@/lib/paths";
 import { Link } from "@/lib/router";
 
 /**
- * FR-CAT-3: movie details, offers with "add to cart", similar movies. The movie and the similar movies come from the
+ * FR-CAT-3: movie details, offers with "add to cart", the collections it is in (I27), similar movies. The movie and the similar movies come from the
  * server (`app/[locale]/movies/[slug]/page.tsx`), so title, overview and prices are in the HTML (spec 11 §4); the cart
  * and library state of the offers loads in the browser. The breadcrumbs match the page's `BreadcrumbList` JSON-LD.
  */
 export function MovieDetailsPage({
   movie,
   similar,
+  collections = [],
 }: {
   movie: MovieDetails;
   similar: SearchItem[];
+  /** Published collections with this movie (I27). */
+  collections?: CollectionSummary[];
 }) {
   const { t } = useTranslation();
   const genre = movie.genres[0];
@@ -42,6 +46,11 @@ export function MovieDetailsPage({
         ]}
       />
       <MovieInfo movie={movie} />
+      <CollectionLinks
+        collections={collections}
+        title={t("collection.links.movie")}
+        id="collections-heading"
+      />
       <SimilarMovies similar={similar} />
     </div>
   );

@@ -6,6 +6,7 @@ import { graph, siteJsonLd } from "@/seo/jsonLd";
 import { JsonLdScript } from "@/seo/JsonLdScript";
 import { absoluteUrl, genrePath, withPage } from "@/seo/urls";
 import { loadMovieList } from "@/server/catalog";
+import { loadCollectionLinks } from "@/server/content";
 import { publicBaseUrl } from "@/server/config";
 import { pageLocale, toSearchParams } from "@/server/locale";
 import { noindex } from "@/server/metadata";
@@ -46,10 +47,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function CatalogRoute({ params, searchParams }: Props) {
   const locale = await pageLocale(params);
   const query = toSearchParams(await searchParams);
-  const movies = await loadMovieList(
-    locale,
-    toListQuery(parseFilters(query), parseSort(query.get("sort")), parsePage(query.get("page"))),
-  );
+  const page = parsePage(query.get("page"));
+  // The collections (I27) are linked from the first page of the plain catalog only.
+  const plain = [...query.keys()].every((key) => key === "page") && page === 1;
+  const [movies, collections] = await Promise.all([
+    loadMovieList(locale, toListQuery(parseFilters(query), parseSort(query.get("sort")), page)),
+    plain ? loadCollectionLinks(locale) : Promise.resolve([]),
+  ]);
   const t = serverTranslation(locale);
   return (
     <>
@@ -63,7 +67,7 @@ export default async function CatalogRoute({ params, searchParams }: Props) {
           }),
         )}
       />
-      <CatalogPage movies={movies} />
+      <CatalogPage movies={movies} collections={collections} />
     </>
   );
 }

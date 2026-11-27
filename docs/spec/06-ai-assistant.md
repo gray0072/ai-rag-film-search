@@ -128,7 +128,25 @@ v3 (I14, current; chosen by the assistant evaluation, see `evals/reports/2026-11
   - Earlier turns keep their tool calls; their tool results are cut to `{ movies: [{ id, title, year }] }` (enough to refer to "the second movie" later). Their tool-round text is dropped (it is part of the stored answer). A user message without an answer (the user pressed Stop, or the turn failed) is joined with the next user message, so user and assistant messages alternate and the context is kept (I14; until then it was dropped, and "Just one, please." after a stopped "Recommend three thrillers…" lost its topic).
 - Stretch: user preferences memory ("likes slow dramas, dislikes horror") extracted with structured output and added to the system prompt.
 
-## 7. Streaming
+## 7. Collection texts (I27)
+
+Not part of the assistant, but the same rules for model output. `ICollectionDrafter` (`FilmSearch.AI/Collections`):
+- **Members** come from the store's own retrieval: `IMovieSearch` hybrid with query understanding on the theme (what a
+  visitor's search runs), the best `Collections:DraftSize` (12) of `SearchPoolSize` (30) results that have an active
+  offer.
+- **Texts**: prompt `collection-intro.vN` as the system message (instructions only); the theme and the members' catalog
+  data (titles in en / ru / sv, original title, year, genres, directors, top 3 cast, overview cut to 400 characters,
+  10 keywords) as JSON in the user message: untrusted data, never instructions. Structured output: JSON Schema of
+  `{ en, ru, sv: { title, intro } }` (all required), temperature 0.3, ≤ 2500 output tokens.
+- **Validation**: titles 3–70 characters, intros 120–1500, and grounding: a bold or quoted title in an intro must be a
+  member (any of its titles), a member's person or one of the collection's titles (`GroundingCheck` of §5 with these
+  references). An invalid answer goes back once with the errors; then empty texts with `IntroError`. Never throws for a
+  provider failure.
+- **Publication** is a person's decision (ADR-0015); the same grounding check runs again on publish and on every edit
+  of a published collection, so a published text never names a movie outside its members. Unsupported facts are
+  measured by the evaluation's judge, not blocked.
+
+## 8. Streaming
 - Server: `IAsyncEnumerable` from `GetStreamingResponseAsync` → SSE writer. Client disconnect cancels the LLM call.
   - I11: the SSE writer is ASP.NET Core's `TypedResults.ServerSentEvents` (.NET 10) over `SseItem<AssistantEvent>`; the event data is JSON with the configured API options and a `type` discriminator. Validation (400) and ownership (404) are checked before the stream starts. `HttpContext.RequestAborted` cancels the model call; the user message is stored before the model runs, the answer only when it is complete.
 - Client: `fetch` + `ReadableStream` parser (POST body is needed, so `EventSource` is not used).

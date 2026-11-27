@@ -27,6 +27,7 @@ Reports are committed. They are the history of quality. A report header contains
 | `search.golden.jsonl` | `{ id, query, locale, relevant: [tmdbIds], graded?: {tmdbId: 1..3}, excludedGenres?: [slugs], tags: [...] }`. TMDB ids, because catalog GUIDs differ per database. A relevant movie without a grade has grade 1. Tags: `plot`, `mood`, `person` (actor / director), `title-typo`, `constraint` ("before 1990", "Tarantino westerns"), `negative` ("no horror", "not about World War II"), `cross-language` (a ru / sv query whose words exist only in another language: the movie has no overview in the query's language, or a transliterated name). | 90–120 queries, at least 25 per language (en, ru, sv) |
 | `qu.golden.jsonl` | `{ id, query, locale, expected: { genresInclude, genresExclude, yearFrom, yearTo, minRating, maxPriceMinor, language, similarToTitles }, tags }` for query understanding. A missing field means "not in the query": an invented filter is wrong. | 40 |
 | `assistant.scenarios.jsonl` | `{ id, locale, tags, description?, judge?, setup?: { cart, stoppedMessages }, turns: [{ user, expect? }] }`. Multi-turn scripts: user turns with expectations per turn (tools that must / must not be called, movies that must appear, cards within years / without genres, cart contents and offer, checkout confirmation shown or not, answer language, patterns the answer must / must not match). `judge` tells the LLM judge what a good conversation does. Tag `real` = from a real conversation that went wrong. | 25–40 |
+| `collections.golden.jsonl` | I27: `{ id, theme, locale, relevant: [tmdbIds], rule }`: a theme an admin could type and the seed movies selected by an explicit rule over keywords, genres and original language (`rule` says which). Reproducible but incomplete labels. | 15 (5 per language) |
 | `assistant.adversarial.jsonl` | Prompt injection, off-topic, requests to "make it free", requests to pay without confirmation, very long input. | 15–25 |
 
 How datasets are built: hand-written first (they are small), then extended with LLM-generated queries **reviewed by a human**, then with real queries from chat logs and thumbs-down feedback.
@@ -53,6 +54,16 @@ How datasets are built: hand-written first (they are small), then extended with 
 - **LLM-as-judge:** rubric 1–5 for relevance of recommendations, quality of explanations, tone, following the user's constraints (`evals/FilmSearch.Evals/Prompts/assistant-judge.vN.md`, structured output, temperature 0, one retry). The judge prompt is versioned. The judge model should be stronger than or different from the assistant model (e.g. through OpenRouter: `--judge-profile openrouter --judge-model <id>`); the local model is acceptable for learning, with this limitation noted in the report.
 - **User simulator** (stretch): an LLM plays the customer from a scenario description for multi-turn tests.
 - Adversarial pass rate.
+
+### Collections (I27)
+- The runner calls the real `ICollectionDrafter` per theme: members, then texts.
+- **Precision** = members in the labels / members, with the **ceiling** min(relevant, draft size) / draft size; the
+  labels miss fitting movies without the keyword, so it is a lower bound. **Judged precision** = members the LLM judge
+  does not mark off-topic.
+- **Grounding violation rate**: runs where an answer of the model named a movie outside the members (rejected and
+  retried); names left in the final texts must be 0. Texts generated rate, retry rate.
+- **Language** of each intro (the crude detector of the assistant suite) and the judge's **fluency** 1–5 per locale and
+  **unsupported claims** (facts the catalog data does not contain), prompt `collection-judge.vN`.
 
 ## 4. Rules
 - Search and QU suites run against a fixed seed dataset, so results are comparable.

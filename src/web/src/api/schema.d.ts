@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog/sitemap/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published collections for the web app's sitemap (I27): slugs and when they last changed. */
+        get: operations["GetCollectionsSitemap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/info": {
         parameters: {
             query?: never;
@@ -465,6 +482,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published collections, most recently published first; with movieId only those that contain the movie. Texts in the Accept-Language locale. */
+        get: operations["ListCollections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/collections/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A published collection page (I27): title, intro and the member movies with prices. Drafts and unknown slugs: 404. */
+        get: operations["GetCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/ingestion/seed": {
         parameters: {
             query?: never;
@@ -619,6 +670,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All collections, drafts and published, most recently changed first. */
+        get: operations["AdminListCollections"];
+        put?: never;
+        /** Drafts a collection from a theme: members from hybrid search with query understanding, title and intro in en, ru, sv by the chat model (empty when it failed, see introError). */
+        post: operations["AdminCreateCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A collection with its texts in every locale and its members with search scores (movies in the Accept-Language locale). */
+        get: operations["AdminGetCollection"];
+        /** Saves the texts, the members in page order and, before the first publication, the slug. A published collection must stay publishable. */
+        put: operations["AdminUpdateCollection"];
+        post?: never;
+        /** Deletes the collection. */
+        delete: operations["AdminDeleteCollection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/{id}/texts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Writes the title and intro again from the current members (drafts only: 409 for a published collection). A failed generation keeps the texts and sets introError. */
+        post: operations["AdminRegenerateCollectionTexts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publishes the collection: needs at least 3 movies, a title and an intro in every locale, and intros that name no movie outside the members (400 with the problems). */
+        post: operations["AdminPublishCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/admin/collections/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Makes the collection a draft again: its page answers 404. The slug stays. */
+        post: operations["AdminUnpublishCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -667,6 +806,66 @@ export interface components {
             model: string;
             hasApiKey: boolean;
             supportsTools: boolean;
+        };
+        /** @description A collection on the admin page (I27): status, theme, texts in every locale, members with scores, and how the texts were written. */
+        AdminCollection: {
+            /**
+             * Format: uuid
+             * @description Collection id.
+             */
+            id: string;
+            /** @description URL slug of the public page. */
+            slug: string;
+            /** @description True from the first publication: published URLs never change. */
+            slugLocked: boolean;
+            /** @description Draft or published. */
+            status: components["schemas"]["CollectionStatus"];
+            /** @description The theme the draft was made from. */
+            theme: string;
+            /** @description Title and intro per locale (en, ru, sv), always all three. */
+            texts: components["schemas"]["CollectionText"][];
+            /** @description Members in page order. */
+            items: components["schemas"]["AdminCollectionItem"][];
+            /** @description Prompt that wrote the texts; null when a person edited them. */
+            introPromptId: null | string;
+            /** @description Why the last generation failed; null after a success. */
+            introError: null | string;
+            /**
+             * Format: date-time
+             * @description Creation time.
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Last change.
+             */
+            updatedAt: string;
+            /**
+             * Format: date-time
+             * @description Current publication; null for a draft.
+             */
+            publishedAt: null | string;
+        };
+        /** @description A member of a collection on the admin page: the movie in the requested locale and the hybrid search score that found it (null when added by hand). */
+        AdminCollectionItem: {
+            movie: components["schemas"]["MovieSummary"];
+            /** Format: double */
+            score: null | number;
+        };
+        /** @description A collection in the admin list: English title (the theme while there is none), status and number of members. */
+        AdminCollectionListItem: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            status: components["schemas"]["CollectionStatus"];
+            title: string;
+            theme: string;
+            /** Format: int32 */
+            movieCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            publishedAt: null | string;
         };
         /** @description An embedding profile: name, model, vector dimensions and whether its API key is set. */
         AdminEmbeddingProfile: {
@@ -868,6 +1067,48 @@ export interface components {
              */
             expiresAt: string;
         };
+        /** @description A published collection page (I27, FR-SEO-13): title, intro (paragraphs, movie titles in **bold**) and the member movies with prices, in the requested locale. */
+        CollectionDetails: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            intro: string;
+            movies: components["schemas"]["MovieSummary"][];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description The published collections for the web app's sitemap (I27), in order of first publication. */
+        CollectionsSitemap: {
+            collections: components["schemas"]["SitemapCollection"][];
+        };
+        /** @enum {unknown} */
+        CollectionStatus: "draft" | "published";
+        /** @description A published collection in a list (I27): title and the posters of its first movies in the requested locale. */
+        CollectionSummary: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            title: string;
+            /** Format: int32 */
+            movieCount: number;
+            posterPaths: string[];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description Title and intro of a collection in one locale (en, ru, sv); the intro is plain text with movie titles in **bold**. */
+        CollectionText: {
+            locale: string;
+            title: string;
+            intro: string;
+        };
+        /** @description Title and intro of one locale in an edit. */
+        CollectionTextRequest: {
+            /** @description `en`, `ru` or `sv`. */
+            locale: string;
+            title?: null | string;
+            intro?: null | string;
+        };
         /** @description Body of `POST /api/chat/conversations/{id}/confirmations/{confirmationId}`. */
         ConfirmationAnswerRequest: {
             /** @description true: go to payment; false: decline. */
@@ -978,6 +1219,11 @@ export interface components {
             usage: components["schemas"]["UsageView"];
             /** @description Messages in order. */
             messages: components["schemas"]["MessageView"][];
+        };
+        /** @description Body of `POST /api/admin/collections`. */
+        CreateCollectionRequest: {
+            /** @description What the collection is about, in any supported language ("time travel without action"). */
+            theme: string;
         };
         /** @description Body of `POST /api/chat/conversations`. */
         CreateConversationRequest: {
@@ -1580,6 +1826,12 @@ export interface components {
             /** @description The user's message, 1–2000 characters. */
             text: null | string;
         };
+        /** @description A published collection in the sitemap: its slug and when it was last published or edited. */
+        SitemapCollection: {
+            slug: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         /** @description A movie in the sitemap: its slug and when its data or prices last changed. */
         SitemapMovie: {
             slug: string;
@@ -1641,6 +1893,15 @@ export interface components {
             promptVersion?: null | string;
             /** @description Why the result is a fallback (validation or provider error), for debugging. */
             error?: null | string;
+        };
+        /** @description Body of `PUT /api/admin/collections/{id}`: the whole editable state. */
+        UpdateCollectionRequest: {
+            /** @description New slug; null keeps it. Fixed since the first publication. */
+            slug?: null | string;
+            /** @description Title and intro per locale; a locale left out keeps its texts. */
+            texts: components["schemas"]["CollectionTextRequest"][];
+            /** @description Member movies in page order. */
+            movieIds: string[];
         };
         /** @description Token usage and estimated cost. */
         UsageView: {
@@ -1787,6 +2048,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LibraryItem"][];
+                };
+            };
+        };
+    };
+    GetCollectionsSitemap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionsSitemap"];
                 };
             };
         };
@@ -2541,6 +2822,58 @@ export interface operations {
             };
         };
     };
+    ListCollections: {
+        parameters: {
+            query?: {
+                movieId?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionSummary"][];
+                };
+            };
+        };
+    };
+    GetCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     LoadSeed: {
         parameters: {
             query?: never;
@@ -2990,6 +3323,424 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobStatus"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminListCollections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollectionListItem"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminCreateCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollection"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminGetCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollection"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUpdateCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollection"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDeleteCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminRegenerateCollectionTexts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollection"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdminPublishCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollection"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUnpublishCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCollection"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Unauthorized */

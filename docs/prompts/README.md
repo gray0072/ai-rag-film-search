@@ -85,6 +85,7 @@ Rules:
 | [S31](sessions/2026-11-24_S31_seo-features.md) | 2026-11-24 | I24 | SEO: slugs, metadata, JSON-LD, sitemaps, genre pages, revalidation, audit tool |
 | [S32](sessions/2026-11-26_S32_seo-launch-prep-capacity.md) | 2026-11-26 | I25, I28 | SEO launch preparation (local), production capacity plan, load tests on limited resources |
 | [S33](sessions/2026-11-26_S33_people-pages.md) | 2026-11-26 | I26 | Person pages: directors and actors |
+| [S34](sessions/2026-11-27_S34_ai-collections.md) | 2026-11-27 | I27 | AI-assisted collections: themed pages drafted by AI, published by an admin |
 
 ---
 

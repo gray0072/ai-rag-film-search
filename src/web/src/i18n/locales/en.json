@@ -321,7 +321,8 @@
       "catalog": "Catalog",
       "jobs": "Jobs",
       "embeddings": "Search index",
-      "ai": "AI models"
+      "ai": "AI models",
+      "collections": "Collections"
     },
     "forbidden": {
       "title": "No access",
@@ -477,6 +478,65 @@
         "unavailable": "The provider did not answer.",
         "noKey": "This profile has no API key."
       }
+    },
+    "collections": {
+      "description": "A collection is a themed page of movies. The store's own hybrid search picks the movies for a theme and the AI model drafts a title and an intro in English, Russian and Swedish from the catalog data of those movies only. Nothing is public until you have read it and pressed Publish.",
+      "list": "Collections",
+      "empty": "No collections yet.",
+      "new": {
+        "title": "New collection",
+        "description": "Type a theme in any language. Drafting runs the search and the AI model and can take up to a minute.",
+        "theme": "Theme",
+        "placeholder": "time travel without action",
+        "submit": "Draft a collection",
+        "drafting": "Drafting…",
+        "wait": "The search finds the movies, then the model writes the texts.",
+        "failed": "The draft could not be made. Check the theme and try again."
+      },
+      "columns": {
+        "title": "Title",
+        "status": "Status",
+        "movies": "Movies",
+        "updated": "Changed"
+      },
+      "status": {
+        "draft": "Draft",
+        "published": "Published"
+      },
+      "back": "All collections",
+      "notFound": "This collection does not exist.",
+      "open": "Open the public page",
+      "theme": "Theme",
+      "prompt": "Texts written by",
+      "editedByHand": "a person (edited)",
+      "introError": "The model could not write the texts",
+      "actionFailed": "The action failed. Please try again.",
+      "problems": "The collection cannot be saved or published like this",
+      "save": "Save",
+      "saveFirst": "Save your changes before you publish or let the model write the texts again.",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "rewrite": "Write the texts again",
+      "rewriting": "Writing…",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this collection? Its public page disappears.",
+      "texts": "Texts",
+      "textsHint": "Movie titles in **bold** must be movies of this collection: publishing checks it.",
+      "members": "Movies ({{count}})",
+      "membersHint": "In page order, with the hybrid search score that found each movie.",
+      "moveUp": "Move {{title}} up",
+      "moveDown": "Move {{title}} down",
+      "remove": "Remove {{title}}",
+      "slug": "URL slug",
+      "slugHint": "Fixed from the first publication: published URLs never change.",
+      "slugLocked": "Fixed since the first publication.",
+      "title": "Title",
+      "intro": "Intro",
+      "locale": {
+        "en": "English",
+        "ru": "Russian",
+        "sv": "Swedish"
+      }
     }
   },
   "genres": {
@@ -527,6 +587,9 @@
       "name": "{{name}} movies",
       "title": "{{name}} — buy or rent online | FilmSearch",
       "description": "{{name}} in the FilmSearch catalog: {{movies}}. Buy or rent them online."
+    },
+    "collection": {
+      "title": "{{name}} — movies to buy or rent | FilmSearch"
     }
   },
   "person": {
@@ -537,5 +600,14 @@
     "cast": "Actor",
     "character": "as {{character}}",
     "link": "Movies with {{name}}"
+  },
+  "collection": {
+    "total": "Movies in this collection: {{total}}",
+    "movies": "Movies of the collection",
+    "count": "{{count}} movies",
+    "links": {
+      "catalog": "Collections",
+      "movie": "In collections"
+    }
   }
 }

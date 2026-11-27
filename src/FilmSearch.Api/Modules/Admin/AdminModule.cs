@@ -1,3 +1,4 @@
+using FilmSearch.Api.Modules.Content;
 using FilmSearch.Api.Modules.Identity;
 using FilmSearch.Core.Ingestion;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -25,6 +26,7 @@ public static class AdminModule
         group.MapAdminAiEndpoints();
         group.MapAdminEmbeddingEndpoints();
         group.MapAdminJobEndpoints();
+        group.MapAdminCollectionEndpoints();
 
         return app;
     }

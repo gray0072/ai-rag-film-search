@@ -2,9 +2,9 @@
 
 > [Docs](../README.md) › [Guide](README.md) › 15. Being found
 
-> **Status:** milestone M7. Server rendering (I23), the SEO features (I24) and person pages (I26) are built; the lab numbers are in
-> "Evidence". Indexing, traffic and field data come with the measurement iteration
-> [I25](../plan/iterations/I25-seo-launch-measurement.md) on the public demo; collections (I27) are planned.
+> **Status:** milestone M7. Server rendering (I23), the SEO features (I24), person pages (I26) and AI-assisted
+> collections (I27) are built; the lab numbers are in "Evidence". Indexing, traffic and field data come with the
+> measurement iteration [I25](../plan/iterations/I25-seo-launch-measurement.md) on the public demo.
 
 Chapters 1–14 made the store good at finding movies for a customer who is already in it. This chapter is about the
 step before: a person who does not know the store exists, types "movie about time travel without action" into Google or
@@ -29,7 +29,7 @@ by machines is now part of being found, sometimes called GEO, generative engine 
 | The person… | Searches for | Should land on |
 |---|---|---|
 | knows the movie | "inception 2010 rent", "начало фильм купить" | the movie page, in their language |
-| knows the kind | "best science fiction movies", "svenska kriminalfilmer" | a genre page (later: a collection) |
+| knows the kind | "best science fiction movies", "svenska kriminalfilmer" | a genre page or a collection (I27) |
 | knows a person | "films by Christopher Nolan" | a person page (I26) |
 | asks an assistant | "what to watch like Before Sunrise" | a movie or collection page cited as a source |
 
@@ -92,7 +92,7 @@ flowchart LR
 ```
 
 - **Indexed:** catalog, movie pages, genre pages (I24), person pages with at least two movies (I26: fewer is thin
-  content, `noindex`); later AI-assisted collections (I27).
+  content, `noindex`), published collections (I27).
   **Not indexed:** search results, cart, checkout, library, chat, sign-in, admin.
 - **URLs:** English at the root, `/ru/…` and `/sv/…`; movies by a stable slug (`/movies/the-godfather-1972`).
 - **Rendering:** public pages are server components rendered from the API. The API responses are cached for at most
@@ -125,6 +125,39 @@ The decision and its seven alternatives are in [ADR-0014](../adr/0014-nextjs-web
 The AI connection runs both ways: server-rendered pages make the store citable by AI answer engines, and the store's
 own AI (hybrid search, I07) can draft collection pages that a person reviews before publishing (I27).
 
+## The AI part: collections (I27)
+
+A genre page answers "drama movies"; nobody searches for that. People search for a kind of movie: "time travel without
+action", "japanska animerade filmer", "фильмы про космос". A collection is a page for one such theme, and the store
+already has the two tools to make one: retrieval that understands the theme (hybrid search with query understanding,
+chapters 6–7) and a model that writes in three languages. I27 uses them to **create content, not only answers**:
+
+1. An admin types a theme. The drafter runs the visitor's own search on it and keeps the best twelve movies that can
+   be bought or rented. The scores stay with the draft, so the admin sees why a movie is there.
+2. The model writes a title and a two-paragraph intro in en, ru and sv from the catalog data of those movies only
+   (prompt `collection-intro.v1`, structured output). The data goes in the user message as JSON: it is untrusted
+   text, as in the assistant.
+3. **Grounded generation** is checked, not hoped for: a title in bold that is not a member is an error the model gets
+   back for one more try; after that the draft keeps empty texts and the error. The same check runs again on publish
+   and on every edit of a published collection.
+4. **A person publishes.** Search engines treat unreviewed scaled content as spam, and a model can still state a fact
+   the data does not contain. The admin reorders, removes, edits and decides; nothing is public before that
+   ([ADR-0015](../adr/0015-collections-in-a-content-module.md)).
+
+**Evaluating a content pipeline** has two halves. Member relevance: precision against labels made by a rule over the
+seed (keywords, genres, language), which is reproducible but misses fitting movies without the keyword, so an LLM judge
+gives a second number. Text quality: the grounding violations of the model (answers that named another movie), the
+language of each intro, and the judge's fluency per language and unsupported claims.
+
+First numbers (15 themes, [Gemma report](../../evals/reports/2026-11-27_collections_gemma-4-e4b.md),
+[DeepSeek report](../../evals/reports/2026-11-27_collections_deepseek-v4.1-flash.md)): 85% of the members are in the
+labels (the labels allow 93%), the judge accepts 85%; no final text names a movie outside its members (one answer in
+fifteen tried and was sent back). The writer matters for the text, not for the members: the local Gemma 4 E4B writes
+fluent English but stiff Swedish (fluency 2.8 of 5) and 3.3 statements per draft that the data does not hold;
+DeepSeek V4.1 Flash on OpenRouter 4.1 and 1.2, in a fifth of the time. Retrieval decides the members: where query
+understanding missed a filter ("советское кино" without `language: ru`) the list filled with Hollywood classics, which
+is what the review step is for.
+
 ## Evidence
 
 Lab numbers from I24 (the compose stack on a laptop, [I24 result](../plan/iterations/I24-seo-features.md#result));
@@ -156,7 +189,7 @@ Collected while designing; I23–I25 add the ones met in practice (marked with t
 - **Duplicate descriptions.** TMDB overviews are on TMDB and IMDb too, and the original ranks first. Translations, genre
   intros and reviewed collections are what make the pages the store's own.
 - **Mass AI-generated pages.** Search engines treat unreviewed scaled content as spam. Collections in I27 are drafted by
-  AI and published by a person.
+  AI and published by a person, and the publish step checks that the texts name only member movies.
 - **Metadata streamed into the body (I24).** Next.js streams `generateMetadata` of dynamic pages into `<body>` for
   clients it does not know as bots; crawlers outside its list, link previews and an audit without JavaScript then miss
   title and canonical in `<head>`. `htmlLimitedBots: /.*/` makes metadata blocking for everyone.

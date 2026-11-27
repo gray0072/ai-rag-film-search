@@ -4,15 +4,16 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FilmSearch.Core.Catalog;
+using FilmSearch.Core.Content;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace FilmSearch.Infrastructure.Web;
 
 /// <summary>
-/// <see cref="ICatalogChangeNotifier"/> over HTTP (I24, spec 11 §4): <c>POST {Web:InternalUrl}/internal/revalidate</c> with
-/// the shared secret as a bearer token and <c>{ "movies": [ids] }</c> or <c>{ "catalog": true }</c>; the web app maps them to
-/// its cache tags. A short timeout and one more try; after that the failure is logged and counted
+/// <see cref="ICatalogChangeNotifier"/> and <see cref="IContentChangeNotifier"/> over HTTP (I24, I27, spec 11 §4):
+/// <c>POST {Web:InternalUrl}/internal/revalidate</c> with the shared secret as a bearer token and <c>{ "movies": [ids] }</c>,
+/// <c>{ "catalog": true }</c> or <c>{ "collections": [slugs] }</c>; the web app maps them to its cache tags. A short timeout and one more try; after that the failure is logged and counted
 /// (<c>web.revalidations</c>, outcome <c>failed</c>) and the caller goes on: the pages expire within an hour anyway.
 /// With <see cref="WebOptions.RevalidateEveryAddress"/> every address of the host name gets the call (one per replica,
 /// each counted on its own).
@@ -22,7 +23,7 @@ internal sealed partial class WebRevalidationNotifier(
     IOptions<WebOptions> options,
     IWebHostResolver resolver,
     WebMetrics metrics,
-    ILogger<WebRevalidationNotifier> logger) : ICatalogChangeNotifier
+    ILogger<WebRevalidationNotifier> logger) : ICatalogChangeNotifier, IContentChangeNotifier
 {
     public const string HttpClientName = "web-revalidation";
 
@@ -42,6 +43,14 @@ internal sealed partial class WebRevalidationNotifier(
             0 => Task.CompletedTask,
             > MaxMovieIds => SendAsync(RevalidateRequest.All, cancellationToken),
             _ => SendAsync(new RevalidateRequest([.. movieIds.Distinct()], Catalog: false), cancellationToken),
+        };
+
+    public Task CollectionsChangedAsync(IReadOnlyCollection<string> slugs, CancellationToken cancellationToken) =>
+        slugs.Count switch
+        {
+            0 => Task.CompletedTask,
+            > MaxMovieIds => SendAsync(RevalidateRequest.All, cancellationToken),
+            _ => SendAsync(new RevalidateRequest([], Catalog: false) { Collections = [.. slugs.Distinct(StringComparer.Ordinal)] }, cancellationToken),
         };
 
     public Task CatalogChangedAsync(CancellationToken cancellationToken) => SendAsync(RevalidateRequest.All, cancellationToken);
@@ -106,7 +115,7 @@ internal sealed partial class WebRevalidationNotifier(
                 if (response.IsSuccessStatusCode)
                 {
                     metrics.RecordRevalidation(WebMetrics.Ok);
-                    LogRevalidated(logger, body.Catalog ? "catalog" : $"{body.Movies.Count} movies");
+                    LogRevalidated(logger, body.Catalog ? "catalog" : $"{body.Movies.Count} movies, {body.Collections.Count} collections");
                     return;
                 }
 
@@ -127,9 +136,11 @@ internal sealed partial class WebRevalidationNotifier(
         LogFailed(logger, error, url, status?.ToString(CultureInfo.InvariantCulture) ?? "no response");
     }
 
-    /// <summary>Body of the revalidation call.</summary>
+    /// <summary>Body of the revalidation call; <see cref="Collections"/> are slugs of collection pages (I27).</summary>
     internal sealed record RevalidateRequest(IReadOnlyList<Guid> Movies, bool Catalog)
     {
+        public IReadOnlyList<string> Collections { get; init; } = [];
+
         public static RevalidateRequest All { get; } = new([], Catalog: true);
     }
 

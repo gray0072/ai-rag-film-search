@@ -55,12 +55,13 @@ The full learning map is in [learning-path.md](../learning-path.md).
 - Authentication (ASP.NET Core Identity) for order history and the library. Before it exists, an anonymous session is used.
 - Observability, evaluation, guardrails, CI, containerized deployment.
 - Admin pages in the web app (I22, [ADR-0013](../adr/0013-admin-pages-in-the-store-app.md)): seed load, TMDB import, background jobs, search index, AI profiles — views over the admin API.
-- SEO (M7, planned: I23–I27, [spec 11](11-seo.md), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)): server-rendered public pages, a URL per language, movie slugs, metadata and structured data, genre pages, sitemaps; later person pages and AI-assisted collections reviewed by an admin.
+- SEO (M7, planned: I23–I27, [spec 11](11-seo.md), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md)): server-rendered public pages, a URL per language, movie slugs, metadata and structured data, genre pages, sitemaps, person pages (I26) and themed collections drafted by AI and published by an admin (I27, [ADR-0015](../adr/0015-collections-in-a-content-module.md)).
 
 ### Out of scope (non-goals)
 - Real video streaming. A purchased movie only appears in the library and is marked as owned or rented on its page.
 - Real money and live Stripe mode.
-- Editing the catalog by hand (single movies, prices). Movies come from the seed and TMDB; configuration (AI profiles, budgets, payment provider) is changed by the operator, not in the admin pages.
+- Editing the catalog by hand (single movies, prices). Movies come from the seed and TMDB; configuration (AI profiles, budgets, payment provider) is changed by the operator, not in the admin pages. Collections (I27) are editorial content of their own module (a title, an intro and a list of movie ids), not catalog editing.
+- Publishing AI-written content without a person's review.
 - Mobile apps.
 - Paid search and link building (SEO covers the store's own pages only).
 - Training our own models. Fine-tuning may appear as a stretch goal.

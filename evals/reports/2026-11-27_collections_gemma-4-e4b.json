@@ -1,0 +1,2068 @@
+{
+  "header": {
+    "suite": "collections",
+    "label": "gemma-4-e4b",
+    "startedAt": "2026-11-27T08:01:46.7925698+00:00",
+    "commandLine": "--suite collections --label gemma-4-e4b --parallel 2 --judge-profile openrouter --judge-model openai/gpt-6-luna",
+    "commit": "662dc30+dirty",
+    "dataset": "evals/datasets/collections.golden.jsonl",
+    "datasetVersion": "15ad7c869fdc",
+    "cases": 15,
+    "repeat": 1,
+    "database": "fresh container pgvector/pgvector:pg17",
+    "seedGeneratedAt": "2026-11-17 19:13:07Z",
+    "embeddingProfile": "local",
+    "embeddingModel": "text-embedding-embeddinggemma-300m (768 dims, query prefix \"task: search result | query: \", document prefix \"title: none | text: \")",
+    "embeddingText": "movie-profile-v1",
+    "embeddingLocales": [
+      "en"
+    ],
+    "chatProfile": "local",
+    "chatModel": "google/gemma-4-e4b (reasoning None)",
+    "prompts": [
+      "collection-intro.v1"
+    ],
+    "searchParameters": {
+      "Search:Semantic:MaxResults": "100",
+      "Search:Hybrid:RrfK": "20",
+      "Search:Hybrid:KeywordWeight": "1",
+      "Search:Hybrid:RelaxedKeywordWeight": "0.1",
+      "Search:Hybrid:SemanticWeight": "1",
+      "Search:Hybrid:CandidatesPerList": "50",
+      "Search:Hybrid:SimilarTitles": "AverageVector"
+    },
+    "overrides": {},
+    "assistantParameters": {
+      "Collections:DraftSize": "12",
+      "Collections:SearchPoolSize": "30",
+      "Collections:Understand": "True",
+      "Collections:Temperature": "0.3"
+    },
+    "judge": "profile `eval-judge`: openai/gpt-6-luna; prompt `collection-judge.v1`"
+  },
+  "summary": {
+    "runs": 15,
+    "precision": 0.85,
+    "ceiling": 0.9277777777777777,
+    "recall": 0.589500092408215,
+    "judgedPrecision": 0.8500000000000001,
+    "generatedRate": 1,
+    "retryRate": 0.26666666666666666,
+    "groundingViolationRate": 0.06666666666666667,
+    "ungroundedInFinal": 0,
+    "languageRate": 1,
+    "fluency": 3.911111111111111,
+    "unsupportedClaimsPerRun": 3.2666666666666666,
+    "membersP50Ms": 5170.9244,
+    "textsP50Ms": 22795.9618
+  },
+  "cases": [
+    {
+      "case": {
+        "id": "en-time-travel-no-action",
+        "theme": "time travel without action",
+        "locale": "en",
+        "relevant": [
+          105,
+          141,
+          165,
+          662,
+          673,
+          9963,
+          10192,
+          14069,
+          20803,
+          31011,
+          36865,
+          122906,
+          157336,
+          282848,
+          303867,
+          313106,
+          329865,
+          354857,
+          372058,
+          572154,
+          1101383
+        ],
+        "rule": "keyword time travel, time machine, alternate timeline or time-manipulation; genre not action"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            105,
+            313106,
+            122906,
+            165,
+            14069,
+            31011,
+            157336,
+            9963,
+            1101383,
+            354857,
+            141,
+            662
+          ],
+          "memberTitles": [
+            "Back to the Future",
+            "Doctor Who: The Day of the Doctor",
+            "About Time",
+            "Back to the Future Part II",
+            "The Girl Who Leapt Through Time",
+            "Mr. Nobody",
+            "Interstellar",
+            "Premonition",
+            "The End of Oak Street",
+            "Regular Show: The Movie",
+            "Donnie Darko",
+            "La Jetée"
+          ],
+          "hits": 12,
+          "precision": 1,
+          "ceiling": 1,
+          "recall": 0.5714285714285714,
+          "degraded": false,
+          "understood": "llm: \"time travel\", not action",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Exploring the Fabric of Time Through Film",
+              "intro": "These films explore journeys through time, often without relying on high-octane action sequences. Instead, they focus on the profound personal and emotional impact of altering or revisiting moments in history. They are perfect for a thoughtful evening, encouraging reflection on choices and relationships.\n\nExamples include the temporal mishaps of **Back to the Future** (1985), the poignant family insights of **About Time** (2013), and the complex narrative structures seen in **Mr. Nobody** (2009). The power of time travel here is often found in quiet realization rather than spectacle."
+            },
+            {
+              "locale": "ru",
+              "title": "Путешествия во времени без лишнего шума",
+              "intro": "Эти фильмы исследуют путешествия сквозь время, часто не полагаясь на высокооктанные экшн-сцены. Вместо этого они концентрируются на глубоком личном и эмоциональном влиянии изменения или повторного переживания моментов истории. Они идеально подходят для задумчивого вечера, побуждая к размышлениям о выборе и отношениях.\n\nПримеры включают временные неурядицы в **Назад в будущее** (1985), глубокие семейные озарения в **Бойфренд из будущего** (2013) и сложные повествовательные структуры, как в **Господин Никто** (2009). Сила путешествия во времени здесь часто заключается в тихом осознании, а не в зрелищности."
+            },
+            {
+              "locale": "sv",
+              "title": "Resorgera tiden utan actionfylld spänning",
+              "intro": "Dessa filmer utforskar resor genom tiden, ofta utan att förlita sig på höga actionsekvenser. Istället fokuserar de på den djupa personliga och emotionella inverkan av att ändra eller återbesöka ögonblick i historien. De passar perfekt för en eftertänksam kväll, som uppmuntrar till reflektion över val och relationer.\n\nExempel inkluderar de tidsmässiga missödena i **Tillbaka till framtiden** (1985), de gripande familjeinsikterna i **About Time** (2013) och de komplexa berättarstrukturerna som ses i **Mr. Nobody** (2009). Tidens kraft här ligger ofta i tyst insikt snarare än spektakel."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 3,
+            "ru": 3,
+            "sv": 3
+          },
+          "verdict": {
+            "comment": "The collection contradicts “without action”: several picks are explicitly adventure-oriented or hinge on battles and survival, while the intro presents the set as uniformly quiet and reflective. The Russian and Swedish are understandable but contain conspicuously literal or awkward phrasing; the examples themselves are supported by the catalog.",
+            "offTopic": [
+              2,
+              4,
+              7,
+              9,
+              10
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 3,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 0.5833333333333334,
+          "membersMs": 8506.4036,
+          "textsMs": 17423.5321
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "en-heist",
+        "theme": "heist movies",
+        "locale": "en",
+        "relevant": [
+          16,
+          107,
+          185,
+          500,
+          531,
+          553,
+          562,
+          629,
+          934,
+          949,
+          968,
+          3112,
+          5801,
+          9277,
+          24382,
+          27205,
+          359156,
+          425274,
+          1122573,
+          1171145
+        ],
+        "rule": "keyword heist, diamond heist, jewelry heist, magic heist, heist gone wrong, robbery, bank robbery, bank robber, jewel robbery or botched robbery"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            1171145,
+            949,
+            1122573,
+            500,
+            107,
+            24382,
+            9277,
+            629,
+            27205,
+            425274,
+            934,
+            100
+          ],
+          "memberTitles": [
+            "Crime 101",
+            "Heat",
+            "In the Grey",
+            "Reservoir Dogs",
+            "Snatch",
+            "Big Deal on Madonna Street",
+            "The Sting",
+            "The Usual Suspects",
+            "Inception",
+            "Now You See Me: Now You Don't",
+            "Rififi",
+            "Lock, Stock and Two Smoking Barrels"
+          ],
+          "hits": 11,
+          "precision": 0.9166666666666666,
+          "ceiling": 1,
+          "recall": 0.55,
+          "degraded": false,
+          "understood": "llm: \"heist\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Master Heists and Criminal Caper Adventures",
+              "intro": "This collection gathers tales of elaborate criminal schemes, from high-stakes robberies to intricate cons. Whether you prefer the tension of a police chase or the clever planning of an impossible job, these films offer thrilling entertainment for any night in. Examples include **Heat** (1995), where master thief Neil McCauley is pursued by detective Vincent Hanna, and **Inception** (2010), involving corporate espionage within the subconscious.\n\nDive into worlds filled with deception, expert thieves, and dangerous plans going wrong. From the diamond heist in **Now You See Me: Now You Don't** (2025) to the jewel theft in **Rififi** (1955), these movies showcase the lengths people will go to for a score.\n  \n  The Sting (1973) and Reservoir Dogs (1992) also provide classic examples of criminal ingenuity."
+            },
+            {
+              "locale": "ru",
+              "title": "Мастерские ограбления и криминальные приключения",
+              "intro": "Эта подборка собрала истории об изощренных преступных схемах, от рискованных грабежей до замысловатых афер. Независимо от того, предпочитаете ли вы напряжение погони или продуманный план невозможной кражи, эти фильмы подарят захватывающее зрелище на любой вечер. Примеры включают **Схватка** (1995), где одержимый мастер-воровник Нил МакКолли преследует детектив Винсент Ханна, и **Начало** (2010), связанное с корпоративным шпионажем в подсознании.\n\nПогрузитесь в миры обмана, экспертов-воришек и опасных планов, которые идут не по плану. От ограбления бриллиантов в **Иллюзия обмана 3** (2025) до кражи драгоценностей в **Мужские разборки** (1955), эти фильмы демонстрируют, на что люди готовы ради куша.\n  \n  Также представлены классические примеры криминальной изобретательности в фильмах «Афера» (1973) и «Бешеные псы» (1992)."
+            },
+            {
+              "locale": "sv",
+              "title": "Mästerliga rån och kriminella äventyr",
+              "intro": "Denna samling har samlat berättelser om utsökta brottsliga upplägg, från högriskrans till invecklade konspirationer. Oavsett om du föredrar spänningen i en polisjakt eller planeringen av ett omöjligt jobb, erbjuder dessa filmer underhållning för varje kväll. Exempel inkluderar **Heat** (1995), där den besatthetfulla mastertjuven Neil McCauley jagas av detektiven Vincent Hanna, och **Inception** (2010), som involverar företagsspionage i undermedvetet.\n\nDyk ner i världar fyllda med bedrägeri, experttyverier och farliga planer som går ur kontroll. Från diamantrån i **Now You See Me: Now You Don't** (2025) till smyckestjuveriet i **Rififi** (1955), visar dessa filmer hur långt människor är villiga att gå för en slant.\n  \n  Filmer som The Sting (1973) och Reservoir Dogs (1992) erbjuder också klassiska exempel på kriminellt uppfinningsrikedom."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 4,
+            "ru": 6,
+            "sv": 4
+          },
+          "verdict": {
+            "comment": "The selection fits the heist theme throughout, though The Sting is more specifically a con than a conventional robbery. The copy stays close to the catalog overall, but the Swedish is awkward and contains several conspicuous word-choice and grammar errors; the Russian also has a notable factual reversal in its Heat description.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": [
+                  "«одержимый мастер-воровник Нил МакКолли преследует детектив Винсент Ханна» — в каталоге детектив преследует МакКолли, а не наоборот"
+                ]
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 8505.7751,
+          "textsMs": 23342.058
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "en-wwii-drama",
+        "theme": "World War II dramas",
+        "locale": "en",
+        "relevant": [
+          198,
+          289,
+          307,
+          387,
+          423,
+          424,
+          613,
+          637,
+          821,
+          826,
+          857,
+          887,
+          914,
+          1396,
+          3870,
+          5000,
+          5925,
+          8290,
+          12477,
+          14574,
+          15121,
+          15244,
+          15383,
+          16869,
+          24167,
+          25237,
+          28162,
+          31217,
+          31442,
+          38360,
+          45269,
+          94047,
+          149870,
+          205596,
+          228150,
+          324786,
+          378108,
+          423612,
+          515001,
+          650031,
+          740937,
+          760774,
+          872585
+        ],
+        "rule": "keyword world war ii; genre drama, war or history"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            821,
+            16869,
+            289,
+            15383,
+            94047,
+            424,
+            15244,
+            423612,
+            887,
+            975,
+            55823,
+            49046
+          ],
+          "memberTitles": [
+            "Judgment at Nuremberg",
+            "Inglourious Basterds",
+            "Casablanca",
+            "Army of Shadows",
+            "My Way",
+            "Schindler's List",
+            "A Man Escaped",
+            "Never Look Away",
+            "The Best Years of Our Lives",
+            "Paths of Glory",
+            "The Great War",
+            "All Quiet on the Western Front"
+          ],
+          "hits": 9,
+          "precision": 0.75,
+          "ceiling": 1,
+          "recall": 0.20930232558139536,
+          "degraded": false,
+          "understood": "llm: \"World War II, drama\", genres drama",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Dramas of Conflict and Survival Through War",
+              "intro": "This collection gathers powerful dramas centered on the immense human cost of conflict, particularly during times like World War II. These films explore themes of justice, resistance, survival, and the moral compromises made under extreme duress.\n\nThey suit an evening for deep reflection or thoughtful viewing. Featured titles include **Judgment at Nuremberg** (1961), which examines war crimes; **Inglourious Basterds** (2009), set in Nazi-occupied France; and **Schindler's List** (1993), detailing survival during the Holocaust.\n\nOther notable entries include **A Man Escaped** (1956) and **The Best Years of Our Lives** (1946). We also feature stories from World War I, such as **All Quiet on the Western Front** (2022).\n  \n  These cinematic journeys confront viewers with difficult histories and enduring questions about humanity."
+            },
+            {
+              "locale": "ru",
+              "title": "Драмы конфликта и выживания во время войны",
+              "intro": "Эта подборка собрала мощные драмы, посвященные огромной человеческой цене конфликтов, особенно в такие времена, как Вторая мировая война. Фильмы исследуют темы правосудия, сопротивления, выживания и моральных компромиссов, совершенных в условиях крайнего давления.\n\nОни подойдут для вечера глубоких размышлений или вдумчивого просмотра. Среди представленных работ — **Нюрнбергский процесс** (1961), рассуждающий о военных преступлениях; **Бесславные ублюдки** (2009), действие которого происходит во Франции, оккупированной нацистами; и **Список Шиндлера** (1993), повествующий о выживании во время Холокоста.\n\nДругие заметные картины включают **Приговоренный к смерти бежал, или Дух веет, где хочет** (1956) и **Лучшие годы нашей жизни** (1946). Также представлены истории времен Первой мировой войны, например, **На Западном фронте без перемен** (2022).\n  \n  Эти кинематографические путешествия ставят перед зрителями сложные исторические вопросы и вечные размышления о человечности."
+            },
+            {
+              "locale": "sv",
+              "title": "Dramer om konflikt och överlevnad genom krig",
+              "intro": "Denna samling har samlat kraftfulla dramer centrerade kring den enorma mänskliga kostnaden av konflikter, särskilt under tider som andra världskriget. Filmerna utforskar teman som rättvisa, motstånd, överlevnad och de moraliska kompromisser som görs under extrem press.\n\nDe passar för en kväll med djup eftertanke eller tankeväckande tittande. Bland utvalda titlar finns **Judgment at Nuremberg** (1961), som behandlar krigsförbrytelser; **Inglourious Basterds** (2009), som utspelar sig i det nazistiskt ockuperade Frankrike; och **Schindler's List** (1993), som skildrar överlevnad under förintelsen.\n\nAndra noterbara verk inkluderar **A Man Escaped** (1956) och **The Best Years of Our Lives** (1946). Vi har även berättelser från första världskriget, till exempel **All Quiet on the Western Front** (2022).\n  \n  Dessa filmiska resor ställer inför tittaren svåra historier och eviga frågor om mänskligheten."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 6,
+            "ru": 6,
+            "sv": 6
+          },
+          "verdict": {
+            "comment": "The collection is mostly on theme, but it includes three World War I films, a clear mismatch for a World War II collection. The copy acknowledges these exceptions, but its broad war framing weakens the focus; the Swedish phrasing is noticeably awkward. The film descriptions are generally supported by the catalog.",
+            "offTopic": [
+              10,
+              11,
+              12
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 0.75,
+          "membersMs": 6566.0197,
+          "textsMs": 30171.5327
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "en-serial-killer",
+        "theme": "serial killer thrillers",
+        "locale": "en",
+        "relevant": [
+          274,
+          539,
+          807,
+          832,
+          948,
+          4232,
+          4488,
+          11423,
+          13855,
+          49797,
+          51482,
+          414906,
+          550776,
+          581528,
+          760104,
+          1034541,
+          1159559,
+          1240889,
+          1477712
+        ],
+        "rule": "keyword serial killer"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            832,
+            11423,
+            807,
+            581528,
+            274,
+            948,
+            13855,
+            4232,
+            550776,
+            49797,
+            1477712,
+            1159559
+          ],
+          "memberTitles": [
+            "M",
+            "Memories of Murder",
+            "Se7en",
+            "The Gangster, the Cop, the Devil",
+            "The Silence of the Lambs",
+            "Halloween",
+            "The Chaser",
+            "Scream",
+            "Believe Me: The Abduction of Lisa McVey",
+            "I Saw the Devil",
+            "Ice Cream Man",
+            "Scream 7"
+          ],
+          "hits": 12,
+          "precision": 1,
+          "ceiling": 1,
+          "recall": 0.631578947368421,
+          "degraded": false,
+          "understood": "llm: \"serial killer\", genres crime/thriller",
+          "generated": true,
+          "attempts": 2,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Masterpieces of Serial Killer Thrillers",
+              "intro": "This collection gathers intense psychological thrillers centered around the hunt for dangerous killers. These films explore the dark depths of human nature, from meticulous investigations to brutal confrontations with psychopaths. They are perfect for a night when you want suspense and relentless tension.\n\nFeatured titles include **M** (1931), where a serial killer stalks Berlin; **Se7en** (1995), involving sins as clues; and **The Silence of the Lambs** (1991), featuring FBI work with Hannibal Lecter. Brace yourself for some gripping viewing experiences."
+            },
+            {
+              "locale": "ru",
+              "title": "Шедевры триллеров об убийцах",
+              "intro": "Эта подборка собрала напряженные психологические триллеры, посвященные поиску опасных преступников. Фильмы исследуют темные глубины человеческой натуры — от тщательных расследований до жестоких столкновений с психопатами. Они идеально подойдут для вечера, когда хочется саспенса и непрерывного напряжения.\n\nВ списке представлены такие фильмы как **М убийца** (1931), где серийный убийца терроризирует Берлин; **Семь** (1995), с уликами в виде грехов; и **Молчание ягнят** (1991), о работе ФБР с доктором Лектером. Приготовьтесь к захватывающему просмотру."
+            },
+            {
+              "locale": "sv",
+              "title": "Mästerverk av seriemördartrillrar",
+              "intro": "Denna samling har samlat intensiva psykologiska thrillers centrerade kring jakten på farliga mördare. Dessa filmer utforskar människans mörka djup, från minutiösa utredningar till brutala konfrontationer med psykopater. De passar perfekt för en kväll då du vill ha spänning och obeveklig spänning.\n\nUtvalda titlar inkluderar **M** (1931), där en seriemördare stalkar Berlin; **Se7en** (1995), som involverar synder som ledtrådar; och **När lammen tystnar** (1991), med FBI-arbete kring Hannibal Lecter. Förbered dig på några gripande upplevelser."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 2,
+            "ru": 3,
+            "sv": 2
+          },
+          "verdict": {
+            "comment": "The selection fits the theme throughout, but the copy overstates its consistency by calling the films psychological thrillers; several are horror or action thrillers. The Russian and Swedish titles and phrasing are clumsy, and the featured-title summaries are oversimplified.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": [
+                  "\"När lammen tystnar\" — catalog gives only the English original title"
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 2961.3837,
+          "textsMs": 95393.5249
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "en-christmas",
+        "theme": "Christmas movies",
+        "locale": "en",
+        "relevant": [
+          284,
+          345,
+          562,
+          772,
+          1585,
+          5961,
+          8871,
+          9479,
+          13398,
+          20334,
+          36865,
+          282848,
+          331482,
+          360920,
+          508965,
+          770156
+        ],
+        "rule": "keyword christmas, christmas party, christmas tree, saving christmas, christmas horror or christmas special"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            9479,
+            8871,
+            360920,
+            1585,
+            13398,
+            508965,
+            772,
+            770156,
+            282848,
+            20334,
+            331482,
+            1034541
+          ],
+          "memberTitles": [
+            "The Nightmare Before Christmas",
+            "How the Grinch Stole Christmas",
+            "The Grinch",
+            "It's a Wonderful Life",
+            "Tokyo Godfathers",
+            "Klaus",
+            "Home Alone 2: Lost in New York",
+            "Lucy Shimmers and the Prince of Peace",
+            "Doctor Who: The Time of the Doctor",
+            "The Shop Around the Corner",
+            "Little Women",
+            "Terrifier 3"
+          ],
+          "hits": 11,
+          "precision": 0.9166666666666666,
+          "ceiling": 1,
+          "recall": 0.6875,
+          "degraded": false,
+          "understood": "llm: \"christmas\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Festive Magic and Holiday Spirit Through Film",
+              "intro": "This collection gathers films centered around the magic, challenges, and warmth of the holiday season. Whether it’s the joy of giving, the mystery of a forgotten tradition, or surviving festive scares, these movies capture the unique atmosphere of Christmas time.\n\nIt is perfect for a cozy evening indoors when you want stories filled with wonder and heart. Featured titles include **The Nightmare Before Christmas** (1993), **How the Grinch Stole Christmas** (2000), **Klaus** (2019), and **Little Women** (2019). Both heartwarming and sometimes spooky, these films offer a cinematic journey through the festive spirit in all its forms. \n\nIf you are looking for something more dramatic or thrilling, consider **It's a Wonderful Life** (1946) or even the horror elements of **Terrifier 3** (2024). Pick your mood and settle in for a memorable viewing experience."
+            },
+            {
+              "locale": "ru",
+              "title": "Праздничная магия и дух праздника в кино",
+              "intro": "Эта подборка собрала фильмы, посвященные волшебству, вызовам и теплу праздничного сезона. Будь то радость дарения, тайна забытой традиции или выживание среди праздничных страхов, эти картины передают уникальную атмосферу рождественского времени.\n\nЭто идеальный выбор для уютного вечера дома, когда хочется историй, наполненных чудом и душой. Среди представленных фильмов — **Кошмар перед Рождеством** (1993), **Гринч - Похититель Рождества** (2000), **Клаус** (2019) и **Маленькие Женщины** (2019). Они одновременно трогательные и порой жуткие, предлагая кинематографическое путешествие через праздничный дух в его разных проявлениях. \n\nЕсли вам больше хочется драмы или острых ощущений, рассмотрите **Эта замечательная жизнь** (1946) или даже элементы ужасов из **Ужасающий 3** (2024). Выберите свое настроение и устроитесь на просмотр незабываемого вечера."
+            },
+            {
+              "locale": "sv",
+              "title": "Festlig magi och julstämning på film",
+              "intro": "Denna samling har samlat filmer som kretsar kring magin, utmaningarna och värmen under högtidsperioden. Oavsett om det handlar om givandets glädje, en bortglömd traditions mystik eller att överleva festliga skräckscenarion fångar dessa filmer den unika atmosfären av julen.\n\nDet passar perfekt för en myskväll inomhus när man vill ha berättelser fyllda med förundran och hjärta. Bland de utvalda titlarna finns **Nightmare Before Christmas** (1993), **How the Grinch Stole Christmas** (2000), **Klaus** (2019) och **Little Women** (2019). De är både hjärtevärmande och ibland skrämmande, och erbjuder en filmisk resa genom den festliga andan i alla dess former. \n\nOm du däremot söker något mer dramatiskt eller spännande, överväg **It's a Wonderful Life** (1946) eller till och med de skräckelement som finns i **Terrifier 3** (2024). Välj ditt humör och kryp ner för en minnesvärd filmupplevelse."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 6,
+            "ru": 6,
+            "sv": 6
+          },
+          "verdict": {
+            "comment": "The collection is broadly on theme, but the intro names only a few of its members and presents the selection as cozy and heartwarming despite its horror and dramatic titles. Little Women and The Shop Around the Corner have only Christmas-related catalog keywords, so their inclusion is less clearly justified than the Christmas-centered films.",
+            "offTopic": [
+              10,
+              11
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 0.8333333333333334,
+          "membersMs": 4785.2751,
+          "textsMs": 23905.503
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "ru-zombie",
+        "theme": "фильмы про зомби",
+        "locale": "ru",
+        "relevant": [
+          72190,
+          92060,
+          396535,
+          460458,
+          950387,
+          1100988,
+          1375646,
+          1423191
+        ],
+        "rule": "keyword zombie, zombie apocalypse or zombie horror"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            72190,
+            1423191,
+            396535,
+            1100988,
+            1375646,
+            92060,
+            460458,
+            950387,
+            2721,
+            1212763,
+            1246049,
+            37793
+          ],
+          "memberTitles": [
+            "World War Z",
+            "Resident Evil",
+            "Train to Busan",
+            "28 Years Later",
+            "Colony",
+            "Michael Jackson's Thriller",
+            "Resident Evil: Welcome to Raccoon City",
+            "A Minecraft Movie",
+            "Z",
+            "Evil Dead Burn",
+            "Dracula",
+            "Ghosts"
+          ],
+          "hits": 8,
+          "precision": 0.6666666666666666,
+          "ceiling": 0.6666666666666666,
+          "recall": 1,
+          "degraded": false,
+          "understood": "llm: \"zombies\"",
+          "generated": true,
+          "attempts": 2,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Survival Against Outbreaks and Infected Threats",
+              "intro": "This collection gathers films centered around the terrifying aftermath of viral outbreaks, zombie epidemics, and widespread infection. These movies plunge viewers into desperate struggles for survival against overwhelming odds, making them perfect for a thrilling, suspense-filled night in.\n\nFrom global pandemics to localized horrors, these stories explore what remains when society collapses. Featured titles include **World War Z** (2013), the action of **Train to Busan** (2016), and the contained dread of **Colony** (2026). A night of intense survival horror awaits you here."
+            },
+            {
+              "locale": "ru",
+              "title": "Выживание против вспышек и зараженных угроз",
+              "intro": "Эта подборка собрана вокруг ужасающих последствий вирусных вспышек, зомби-эпидемий и широкомасштабного заражения. Эти фильмы погружают зрителей в отчаянную борьбу за выживание против подавляющих сил, что делает их идеальным выбором для напряженного вечера страха.\n\nОт глобальных пандемий до локализованных ужасов — эти истории исследуют, что остается, когда общество рушится. Среди представленных фильмов — **Война миров Z** (2013), динамика **Поезд в Пусан** (2016) и сдержанный ужас **Колония** (2026). Вас ждет ночь интенсивного хоррора о выживании."
+            },
+            {
+              "locale": "sv",
+              "title": "Överlevnad mot utbrott och infekterade hot",
+              "intro": "Denna samling består av filmer som kretsar kring de skrämmande efterdyningarna av virusutbrott, zombieepidemier och utbredd infektion. Dessa filmer drar tittaren in i desperata överlevnadssträvanden mot överväldigande odds, vilket gör dem perfekta för en spännande kväll.\n\nFrån globala pandemier till lokala skräckscenarier utforskar dessa berättelser vad som återstår när samhället kollapsar. Bland de utvalda titlarna finns **World War Z** (2013), actionen i **Train to Busan** (2016) och den begränsade spänningen i **Colony** (2026). En kväll med intensiv överlevnadsskräck väntar dig här."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 3,
+            "ru": 3,
+            "sv": 3
+          },
+          "verdict": {
+            "comment": "The collection is broadly on theme, but several inclusions are not zombie films; the infection-focused framing does not make them fit. The introductions are understandable, though the Russian and Swedish phrasing is often literal or awkward.",
+            "offTopic": [
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 3,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 0.5833333333333334,
+          "membersMs": 4796.5264,
+          "textsMs": 94990.8322
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "ru-soviet",
+        "theme": "советское кино",
+        "locale": "ru",
+        "relevant": [
+          593,
+          895,
+          1394,
+          1396,
+          9764,
+          20803,
+          20873,
+          25237,
+          31442,
+          38360,
+          285700
+        ],
+        "rule": "original language ru"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            593,
+            31442,
+            20803,
+            20873,
+            895,
+            38360,
+            1396,
+            599,
+            872,
+            25237,
+            935,
+            3082
+          ],
+          "memberTitles": [
+            "Solaris",
+            "Ivan's Childhood",
+            "Ivan Vasilyevich Changes His Profession",
+            "The Diamond Arm",
+            "Andrei Rublev",
+            "The Cranes Are Flying",
+            "Mirror",
+            "Sunset Boulevard",
+            "Singin' in the Rain",
+            "Come and See",
+            "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb",
+            "Modern Times"
+          ],
+          "hits": 8,
+          "precision": 0.6666666666666666,
+          "ceiling": 0.9166666666666666,
+          "recall": 0.7272727272727273,
+          "degraded": false,
+          "understood": "llm: \"\"",
+          "generated": true,
+          "attempts": 2,
+          "groundingRejections": 1,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Soviet Cinema Masterpieces Drama and History",
+              "intro": "This collection showcases seminal films deeply rooted in Soviet history and culture. These movies explore profound human experiences against the backdrop of major historical events, from wartime struggles to moments of personal reckoning.\n\nThey suit an evening for thoughtful viewing, encouraging reflection on memory, conflict, and the passage of time. Featured titles include **Solaris** (1972), **The Cranes Are Flying** (1957), and **Mirror** (1975). A journey through Soviet cinematic art awaits you here. \n\nAndrei Tarkovsky's vision is central to this selection, alongside genre-bending classics like **Ivan Vasilyevich Changes His Profession** (1973). The scope of these works is vast and deeply moving in its storytelling."
+            },
+            {
+              "locale": "ru",
+              "title": "Шедевры советского кино драма и история",
+              "intro": "Эта подборка представляет знаковые фильмы, глубоко укорененные в советской истории и культуре. Здесь исследуются глубокие человеческие переживания на фоне крупных исторических событий — от военных потрясений до моментов личного переосмысления.\n\nЭти картины подойдут для вечера задумчивого просмотра, побуждая к размышлениям о памяти, конфликте и течении времени. Среди представленных работ — **Солярис** (1972), **Летят журавли** (1957) и **Зеркало** (1975). Вас ждет путешествие по советскому кинематографическому искусству.\n\nЦентральное место в этой подборке занимает видение Андрея Тарковского, наряду с жанровыми хитами вроде **Иван Васильевич меняет профессию** (1973). Масштаб этих произведений велик и глубоко трогателен в своем повествовании."
+            },
+            {
+              "locale": "sv",
+              "title": "Mästerverk inom sovjetisk film drama och historia",
+              "intro": "Denna samling presenterar banbrytande filmer djupt rotade i sovjetisk historia och kultur. Dessa filmer utforskar djupa mänskliga erfarenheter mot bakgrund av stora historiska händelser, från krigstider till ögonblick av personlig reflektion.\n\nDe passar för en kväll med eftertänksamma filmer som uppmuntrar till kontemplation över minne, konflikt och tidens gång. Bland utvalda titlar finns **Solaris** (1972), **The Cranes Are Flying** (1957) och **Mirror** (1975). En resa genom sovjetisk filmkonst väntar dig här. \n\nAndrei Tarkovskys vision är central i detta urval, tillsammans med genreblandande klassiker som **Ivan Vasilyevich Changes His Profession** (1973). Omfattningen av dessa verk är vidsträckt och djupt gripande i sitt berättande."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 4,
+            "ru": 4,
+            "sv": 4
+          },
+          "verdict": {
+            "comment": "Most selections fit the Soviet-cinema theme, but films 8, 9, 11, and 12 are not Soviet films and would surprise visitors. The copy also overstates the collection’s focus on history and drama, though the included titles are correctly identified.",
+            "offTopic": [
+              8,
+              9,
+              11,
+              12
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 0.6666666666666666,
+          "membersMs": 4734.9778,
+          "textsMs": 43404.4516
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "ru-samurai",
+        "theme": "фильмы о самураях",
+        "locale": "ru",
+        "relevant": [
+          346,
+          548,
+          616,
+          3777,
+          11712,
+          11878,
+          11953,
+          12496,
+          14537,
+          14696,
+          30959
+        ],
+        "rule": "keyword samurai"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            616,
+            346,
+            12496,
+            5511,
+            11712,
+            14537,
+            11878,
+            14282,
+            11953,
+            3777,
+            548,
+            30959
+          ],
+          "memberTitles": [
+            "The Last Samurai",
+            "Seven Samurai",
+            "The Twilight Samurai",
+            "Le Samouraï",
+            "Sanjuro",
+            "Harakiri",
+            "Yojimbo",
+            "Ninja Scroll",
+            "Kagemusha",
+            "Throne of Blood",
+            "Rashomon",
+            "Kwaidan"
+          ],
+          "hits": 10,
+          "precision": 0.8333333333333334,
+          "ceiling": 0.9166666666666666,
+          "recall": 0.9090909090909091,
+          "degraded": false,
+          "understood": "llm: \"самураи\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Epic Tales of Samurai Warriors and Honor",
+              "intro": "This collection gathers powerful cinematic explorations of the samurai spirit, themes of honor, duty, and conflict in feudal Japan. Whether dealing with battlefield strategy or personal codes of conduct, these films immerse you in a world defined by the sword.\n\nThey suit an evening for deep contemplation or action-packed viewing. Featured titles include **Seven Samurai** (1954), **The Last Samurai** (2003), and **Yojimbo** (1961). Explore tales of martial prowess and moral ambiguity across different eras and genres.\n  \n  These films showcase the depth of samurai life, from survival against overwhelming odds to confronting personal demons."
+            },
+            {
+              "locale": "ru",
+              "title": "Эпические самурайские истории чести и меча",
+              "intro": "Эта подборка собрала мощные кинематографические исследования духа самурая, темы чести, долга и конфликта в феодальной Японии. Будь то военная стратегия или личный кодекс поведения, эти фильмы погружают вас в мир, определяемый мечом.\n\nОни подойдут для вечера глубокого размышления или динамичного просмотра. Среди представленных работ — **Семь Самураев** (1954), **Последний самурай** (2003) и **Телохранитель** (1961). Откройте для себя истории о воинской доблести и моральной двусмысленности разных эпох.\n  \n  Эти фильмы демонстрируют глубину жизни самураев, от выживания против подавляющих сил до противостояния личным демонам."
+            },
+            {
+              "locale": "sv",
+              "title": "Episka sagor om samurajers ära och svärd",
+              "intro": "Denna samling sammanställer kraftfulla filmiska utforskningar av samurajandet, teman som ära, plikt och konflikt i feodala Japan. Oavsett om det handlar om slagfältstaktik eller personliga koder, sätter dessa filmer dig i en värld definierad av svärdet.\n\nDe passar för en kväll med djup eftertanke eller actionfylld underhållning. Bland titlarna finns **De sju samurajerna** (1954), **Den siste samurajen** (2003) och **Yojimbo - Livvakten** (1961). Utforska berättelser om krigisk skicklighet och moralisk tvetydighet över olika epoker och genrer.\n  \n  Dessa filmer visar djupet i samurajlivet, från överlevnad mot överväldigande odds till konfrontation med personliga demoner."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 3,
+            "ru": 3,
+            "sv": 3
+          },
+          "verdict": {
+            "comment": "The collection is mostly on theme, but several films feature samurai only incidentally or use the term metaphorically. The introductions make broad claims about samurai life and the whole collection that the catalog does not support; the Russian and Swedish are understandable but sometimes awkwardly phrased.",
+            "offTopic": [
+              4,
+              8,
+              11
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": [
+                  "\"these films immerse you in a world defined by the sword\"",
+                  "\"These films showcase the depth of samurai life\"",
+                  "\"confronting personal demons\""
+                ]
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": [
+                  "«эти фильмы погружают вас в мир, определяемый мечом»",
+                  "«Эти фильмы демонстрируют глубину жизни самураев»",
+                  "«противостояния личным демонам»"
+                ]
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": [
+                  "\"samurajandet\"",
+                  "\"dessa filmer ... en värld definierad av svärdet\"",
+                  "\"Dessa filmer visar djupet i samurajlivet\"",
+                  "\"konfrontation med personliga demoner\""
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 0.75,
+          "membersMs": 4860.9965,
+          "textsMs": 18797.6223
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "ru-dystopia",
+        "theme": "антиутопии",
+        "locale": "ru",
+        "relevant": [
+          19,
+          78,
+          149,
+          185,
+          218,
+          280,
+          348,
+          550,
+          603,
+          752,
+          5925,
+          9323,
+          10681,
+          37165,
+          70160,
+          72190,
+          76341,
+          123025,
+          131631,
+          131634,
+          142061,
+          157336,
+          263115,
+          283566,
+          335984,
+          399174,
+          438631,
+          460458,
+          695721,
+          823219,
+          1384216
+        ],
+        "rule": "keyword dystopia"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            1384216,
+            438631,
+            335984,
+            76341,
+            78,
+            70160,
+            603,
+            131631,
+            19,
+            218,
+            280,
+            72190
+          ],
+          "memberTitles": [
+            "The Dog Stars",
+            "Dune",
+            "Blade Runner 2049",
+            "Mad Max: Fury Road",
+            "Blade Runner",
+            "The Hunger Games",
+            "The Matrix",
+            "The Hunger Games: Mockingjay - Part 1",
+            "Metropolis",
+            "The Terminator",
+            "Terminator 2: Judgment Day",
+            "World War Z"
+          ],
+          "hits": 12,
+          "precision": 1,
+          "ceiling": 1,
+          "recall": 0.3870967741935484,
+          "degraded": false,
+          "understood": "llm: \"dystopia\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Stories of Dystopian Futures and Societal Collapse",
+              "intro": "These films explore worlds where society has broken down or is under oppressive control. From pandemics ravaging populations to artificial intelligence taking over, these narratives delve into the struggle for survival against overwhelming odds. They suit an evening of intense thought and thrilling action.\n\nExplore the bleak realities in titles like **Blade Runner 2049** (2017), the epic scope of **Dune** (2021), or the desperate fight for order seen in **Mad Max: Fury Road** (2015). If you enjoy tales of rebellion, these cinematic journeys await you.\n  \n  \n  Other notable entries include **The Matrix** (1999) and **The Hunger Games** (2012), offering diverse visions of what comes after civilization's supposed peak."
+            },
+            {
+              "locale": "ru",
+              "title": "Истории антиутопических миров и распада общества",
+              "intro": "Эти фильмы исследуют миры, где общество рухнуло или находится под гнётом. От пандемий, опустошающих население, до искусственного интеллекта, захватывающего власть — эти повествования погружают в борьбу за выживание против непреодолимых сил. Они подойдут для вечера напряженных размышлений и захватывающих приключений.\n\nИсследуйте мрачные реалии в таких фильмах, как **Бегущий по лезвию 2049** (2017), эпический масштаб **Дюны** (2021) или отчаянная борьба за порядок, показанная в **Безумном Максе: Дороге Ярости** (2015). Если вам нравятся истории о восстании, вас ждут эти кинематографические путешествия.\n  \n  \n  Другие заметные работы включают **Матрица** (1999) и **Голодные игры** (2012), предлагая разнообразные видения того, что наступит после предполагаемого расцвета цивилизации."
+            },
+            {
+              "locale": "sv",
+              "title": "Berättelser från dystopiska framtider och samhällskollaps",
+              "intro": "Dessa filmer utforskar världar där samhället har fallerat eller är under förtryckande kontroll. Från pandemier som plågar befolkningen till artificiell intelligens som tar över, gräver sig dessa berättelser ner i kampen för överlevnad mot överväldigande odds. De passar en kväll med intensiv eftertanke och spänning.\n\nUtforska de dystra verkligheterna i filmer som **Blade Runner 2049** (2017), den episka omfattningen av **Dune** (2021) eller det desperata kampen för ordning i **Mad Max: Fury Road** (2015). Om du gillar berättelser om uppror väntar dessa filmiska resor på dig.\n  \n  \n  Andra noterbara titlar inkluderar **The Matrix** (1999) och **The Hunger Games** (2012), vilket erbjuder olika visioner av vad som kommer efter civilisationens antagna höjdpunkt."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 5,
+            "ru": 5,
+            "sv": 5
+          },
+          "verdict": {
+            "comment": "The selection is broadly on theme, but Dune is only a marginal fit: its dystopia tag supports inclusion, while the supplied overview emphasizes a dynastic struggle rather than a dystopian society. The copy is generally clear, though it makes a few claims beyond the catalog and the Swedish has noticeable grammatical awkwardness.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": [
+                  "artificial intelligence taking over",
+                  "The Hunger Games (2012) ... offering ... what comes after civilization's supposed peak"
+                ]
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": [
+                  "искусственного интеллекта, захватывающего власть",
+                  "«Матрица» (1999) и «Голодные игры» (2012), предлагая разнообразные видения того, что наступит после предполагаемого расцвета цивилизации"
+                ]
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": [
+                  "artificiell intelligens som tar över",
+                  "The Hunger Games (2012) ... olika visioner av vad som kommer efter civilisationens antagna höjdpunkt"
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 6894.137,
+          "textsMs": 22737.2229
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "ru-space",
+        "theme": "фильмы про космос и космические путешествия",
+        "locale": "ru",
+        "relevant": [
+          11,
+          62,
+          348,
+          593,
+          679,
+          775,
+          1091,
+          1891,
+          1892,
+          10681,
+          11049,
+          118340,
+          157336,
+          283995,
+          286217,
+          299534,
+          299536,
+          329865,
+          438631,
+          687163,
+          945961,
+          1081003,
+          1226863,
+          1228710
+        ],
+        "rule": "keyword space, space travel, spacecraft, astronaut, space mission, space adventure, space colony, spaceship or spaceman"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            62,
+            157336,
+            679,
+            348,
+            593,
+            775,
+            286217,
+            687163,
+            381284,
+            945961,
+            10681,
+            11049
+          ],
+          "memberTitles": [
+            "2001: A Space Odyssey",
+            "Interstellar",
+            "Aliens",
+            "Alien",
+            "Solaris",
+            "A Trip to the Moon",
+            "The Martian",
+            "Project Hail Mary",
+            "Hidden Figures",
+            "Alien: Romulus",
+            "WALL·E",
+            "Interstella 5555: The 5tory of the 5ecret 5tar 5ystem"
+          ],
+          "hits": 11,
+          "precision": 0.9166666666666666,
+          "ceiling": 1,
+          "recall": 0.4583333333333333,
+          "degraded": false,
+          "understood": "llm: \"outer space, astronauts, space travel\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Journeys Through Space and Beyond",
+              "intro": "This collection gathers films exploring humanity's fascination with space travel, advanced technology, and the mysteries of the cosmos. Whether it involves interstellar voyages across wormholes or encounters with unknown life forms, these movies offer journeys into science fiction worlds.\n\nIt is perfect for an evening that calls for deep thought, thrilling adventure, or a touch of cosmic horror. Featured titles include **Interstellar** (2014), the classic **2001: A Space Odyssey** (1968), and **The Martian** (2015). Show yourself ready to explore the unknown.\n  \n  (Note: Some films feature themes of survival, artificial intelligence, and deep space exploration.)"
+            },
+            {
+              "locale": "ru",
+              "title": "Путешествия в космос и за его пределы",
+              "intro": "Эта подборка собрана вокруг темы человеческого увлечения космическими путешествиями, передовыми технологиями и тайнами космоса. От межзвездных странствий через червоточины до встреч с неизвестными формами жизни — эти фильмы переносят в научно-фантастические миры.\n\nИдеально подойдет для вечера, требующего глубоких размышлений, захватывающего приключения или нотки космического ужаса. Среди представленных работ — **Интерстеллар** (2014), классическая **2001 год: Космическая одиссея** (1968) и **Марсианин** (2015). Приготовьтесь исследовать неизведанное.\n  \n  (Обратите внимание, что некоторые фильмы затрагивают темы выживания, искусственного интеллекта и глубокого космоса.)"
+            },
+            {
+              "locale": "sv",
+              "title": "Resorterna genom rymden och bortom",
+              "intro": "Denna samling har samlat filmer som utforskar människans fascination för rymdresor, avancerad teknik och kosmos mysterier. Oavsett om det handlar om interstellära resor genom vält eller möten med okända livsformer, erbjuder dessa filmer resor till science fiction-världar.\n\nDet passar en kväll som kräver djupa tankar, spännande äventyr eller en touch av kosmisk skräck. Bland titlarna finns **Interstellar** (2014), den klassiska **År 2001 - ett rymdäventyr** (1968) och **The Martian** (2015). Förbered dig på att utforska det okända.\n  \n  (Observera att vissa filmer behandlar teman som överlevnad, artificiell intelligens och djup rymdforskning.)"
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 3,
+            "ru": 3,
+            "sv": 3
+          },
+          "verdict": {
+            "comment": "The selection fits the theme overall, though *Hidden Figures* is about the people and work behind the space race rather than space travel itself; it is still a reasonable inclusion. The Swedish title and intro contain conspicuous language errors, and the Russian title for *2001: A Space Odyssey* is malformed.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 2,
+                "unsupportedClaims": [
+                  "interstellära resor genom vält"
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 6989.8544,
+          "textsMs": 19644.0344
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "sv-swedish-drama",
+        "theme": "svenska dramer",
+        "locale": "sv",
+        "relevant": [
+          490,
+          614,
+          797,
+          5961,
+          10238,
+          11602,
+          11656,
+          12761,
+          29455,
+          58129,
+          133919,
+          1214484
+        ],
+        "rule": "original language sv; genre drama"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            614,
+            29455,
+            490,
+            797,
+            5961,
+            10238,
+            133919,
+            11656,
+            11602,
+            12761,
+            58129,
+            1214484
+          ],
+          "memberTitles": [
+            "Wild Strawberries",
+            "Winter Light",
+            "The Seventh Seal",
+            "Persona",
+            "Fanny and Alexander",
+            "Cries and Whispers",
+            "Scenes from a Marriage",
+            "The Virgin Spring",
+            "Through a Glass Darkly",
+            "Autumn Sonata",
+            "The Phantom Carriage",
+            "Let Go"
+          ],
+          "hits": 12,
+          "precision": 1,
+          "ceiling": 1,
+          "recall": 1,
+          "degraded": false,
+          "understood": "llm: \"\", genres drama, language sv",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Introspective Dramas of Memory and Relationships",
+              "intro": "This collection features profound dramas that explore the complexities of memory, family bonds, and personal reckoning. These films suit an evening for deep contemplation, perfect for exploring life's difficult passages.\n\nThe narratives often delve into strained relationships, confronting characters with issues of identity, loss, and the passage of time. You might find resonance in **Wild Strawberries** (1957), the intense examination in **Persona** (1966), or the emotional reunion depicted in **Autumn Sonata** (1978). A journey through these stories promises rich reflection on what it means to connect and endure.\n  \nThese cinematic explorations touch upon themes of aging, marital strain, and confronting mortality across various eras."
+            },
+            {
+              "locale": "ru",
+              "title": "Интроспективные драмы памяти и отношений",
+              "intro": "Эта подборка представляет глубокие драмы, исследующие сложности памяти, семейных уз и личного переосмысления. Эти фильмы подойдут для вечера в атмосфере глубоких размышлений, идеального для изучения трудных жизненных этапов.\n\nПовествования часто углубляются в напряженные отношения, сталкивая персонажей с проблемами идентичности, утраты и течения времени. Вас может тронуть **Земляничная поляна** (1957), напряженное исследование в фильме **Персона** (1966) или эмоциональная встреча, показанная в **Осенней сонате** (1978). Путешествие по этим историям обещает богатое размышление о смысле связи и выносливости.\n  \nЭти кинематографические изыскания затрагивают темы старения, брачных трудностей и столкновения с конечностью во времени."
+            },
+            {
+              "locale": "sv",
+              "title": "Introspektiva dramer om minne och relationer",
+              "intro": "Denna samling presenterar djupa dramer som utforskar komplexiteten i minnet, familjeband och personlig försoning. Dessa filmer passar en kväll för eftertänksamhet, perfekt för att utforska livets svåra passager.\n\nBerättelserna gräver ofta djupt i ansträngda relationer, konfronterar karaktärer med frågor om identitet, förlust och tidens gång. Du kan finna resonans i **Wild Strawberries** (1957), den intensiva granskningen i **Persona** (1966) eller det emotionella återseendet som skildras i **Autumn Sonata** (1978). En resa genom dessa berättelser lovar rik reflektion över vad det innebär att koppla an och uthärda.\n  \nDessa filmiska utforskningar berör teman kring åldrande, äktenskapliga spänningar och mötet med dödligheten över olika epoker."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 3,
+            "ru": 3,
+            "sv": 3
+          },
+          "verdict": {
+            "comment": "The collection fits the theme: every entry is cataloged as a drama, and the Swedish connection is clear from the titles and catalog details. The copy is polished overall, but it only names three films and includes broad thematic claims that are not supported for the collection as a whole.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": [
+                  "These films suit an evening for deep contemplation",
+                  "The narratives often delve into strained relationships, confronting characters with issues of identity, loss, and the passage of time",
+                  "These cinematic explorations touch upon themes of aging, marital strain, and confronting mortality across various eras"
+                ]
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": [
+                  "Эти фильмы подойдут для вечера в атмосфере глубоких размышлений",
+                  "Повествования часто углубляются в напряженные отношения, сталкивая персонажей с проблемами идентичности, утраты и течения времени",
+                  "Эти кинематографические изыскания затрагивают темы старения, брачных трудностей и столкновения с конечностью во времени"
+                ]
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": [
+                  "Dessa filmer passar en kväll för eftertänksamhet, perfekt för att utforska livets svåra passager",
+                  "Berättelserna gräver ofta djupt i ansträngda relationer, konfronterar karaktärer med frågor om identitet, förlust och tidens gång",
+                  "Dessa filmiska utforskningar berör teman kring åldrande, äktenskapliga spänningar och mötet med dödligheten över olika epoker"
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 5170.9244,
+          "textsMs": 22795.9618
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "sv-ghost-horror",
+        "theme": "skräckfilmer om spöken",
+        "locale": "sv",
+        "relevant": [
+          30959,
+          138843,
+          1038392,
+          1400837,
+          1430077
+        ],
+        "rule": "keyword ghost, haunted house, ghost story, vengeful ghost or haunted hotel; genre horror"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            37793,
+            30959,
+            1400837,
+            138843,
+            680493,
+            1038392,
+            116322,
+            460458,
+            58129,
+            9552,
+            1430077,
+            10728
+          ],
+          "memberTitles": [
+            "Ghosts",
+            "Kwaidan",
+            "Other Mommy",
+            "The Conjuring",
+            "Return to Silent Hill",
+            "The Conjuring: Last Rites",
+            "The Legend of La Llorona",
+            "Resident Evil: Welcome to Raccoon City",
+            "The Phantom Carriage",
+            "The Exorcist",
+            "Hokum",
+            "Faust"
+          ],
+          "hits": 5,
+          "precision": 0.4166666666666667,
+          "ceiling": 0.4166666666666667,
+          "recall": 1,
+          "degraded": false,
+          "understood": "llm: \"ghosts\", genres horror",
+          "generated": true,
+          "attempts": 2,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Tales of Ghosts and Supernatural Dread",
+              "intro": "This collection gathers films steeped in the mystery and terror of the supernatural. From ancient Japanese ghost stories to modern hauntings, these movies explore encounters with spirits, curses, and unexplained entities.\n\nIf you are looking for an evening filled with suspense, folklore, and chilling paranormal activity, this selection is perfect. Featured titles include **Kwaidan** (1965), **The Conjuring** (2013), and **The Phantom Carriage** (1921). A journey into the unknown awaits."
+            },
+            {
+              "locale": "ru",
+              "title": "Сказки о призраках и сверхъестественном ужасе",
+              "intro": "Эта подборка собрана фильмы, пропитанные тайной и ужасом потустороннего. От древних японских историй о призраках до современных паранормальных явлений, эти картины исследуют встречи с духами, проклятиями и необъяснимыми сущностями.\n\nЕсли вы ищете вечер, полный саспенса, фольклора и леденящего душу паранормального действия, эта подборка подойдет идеально. Среди представленных фильмов — **Кайдан** (1965), **Заклятие** (2013) и **Возница** (1921). Вас ждет путешествие в неизведанное."
+            },
+            {
+              "locale": "sv",
+              "title": "Berättelser om spöken och övernaturligt skräck",
+              "intro": "Denna samling består av filmer genomsyrade av det övernaturliga mysteriet och skräcken. Från forntida japanska spökhistorier till moderna spökskräck, utforskar dessa filmer möten med andar, förbannelser och oförklarliga entiteter.\n\nOm du söker en kväll fylld av spänning, folklore och krypande paranormal aktivitet är detta urval perfekt. Bland de utvalda titlarna finns **Kwaidan** (1965), **The Conjuring** (2013) och **The Phantom Carriage** (1921). En resa in i det okända väntar."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 3,
+            "ru": 3,
+            "sv": 3
+          },
+          "verdict": {
+            "comment": "The selection is broadly on theme, but it includes supernatural or demonic horror that is not specifically about ghosts. The Russian and Swedish copy has noticeable grammatical and idiomatic problems; the English is fluent, though its framing overstates the ghost focus.",
+            "offTopic": [
+              5,
+              8,
+              10,
+              11,
+              12
+            ],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 3,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 0.5833333333333334,
+          "membersMs": 5001.8138,
+          "textsMs": 83718.4239
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "sv-japanese-animation",
+        "theme": "japanska animerade filmer",
+        "locale": "sv",
+        "relevant": [
+          81,
+          128,
+          129,
+          149,
+          4935,
+          4977,
+          8392,
+          9323,
+          10494,
+          10515,
+          11621,
+          12429,
+          12477,
+          13398,
+          14069,
+          14282,
+          15999,
+          16859,
+          18491,
+          20722,
+          22843,
+          33320,
+          36865,
+          37797,
+          50253,
+          51482,
+          92321,
+          110420,
+          149870,
+          149871,
+          283566,
+          315465,
+          372058,
+          372754,
+          378064,
+          378108,
+          445030,
+          476292,
+          503314,
+          504253,
+          505262,
+          532067,
+          533514,
+          568012,
+          568160,
+          572154,
+          573730,
+          592350,
+          610150,
+          610892,
+          632632,
+          635302,
+          652837,
+          667520,
+          761898,
+          783675,
+          810693,
+          812225,
+          820067,
+          916224,
+          1218925,
+          1244492,
+          1311031
+        ],
+        "rule": "original language ja; genre animation"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            315465,
+            128,
+            12429,
+            14282,
+            92321,
+            129,
+            13398,
+            149871,
+            149870,
+            8392,
+            16859,
+            33320
+          ],
+          "memberTitles": [
+            "The Boy and the Beast",
+            "Princess Mononoke",
+            "Ponyo",
+            "Ninja Scroll",
+            "Hotarubi no Mori e",
+            "Spirited Away",
+            "Tokyo Godfathers",
+            "The Tale of The Princess Kaguya",
+            "The Wind Rises",
+            "My Neighbor Totoro",
+            "Kiki's Delivery Service",
+            "Millennium Actress"
+          ],
+          "hits": 12,
+          "precision": 1,
+          "ceiling": 1,
+          "recall": 0.19047619047619047,
+          "degraded": false,
+          "understood": "llm: \"\", genres animation, language ja",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Journeys Through Japanese Animated Worlds",
+              "intro": "This collection features stunning animated films that transport viewers into richly imagined worlds, blending elements of fantasy, adventure, and coming-of-age stories. Whether exploring the clash between humanity and nature or navigating the mysteries of spirit realms, these movies offer a journey perfect for an immersive evening at home.\n\nFrom the magical encounters in **Ponyo** (2008) to the profound emotional journeys in **Spirited Away** (2001), there is magic for every mood. Discover tales of destiny and self-discovery with titles like **The Boy and the Beast** (2015) or **Kiki's Delivery Service** (1989). This selection promises visual splendor and deep emotional resonance."
+            },
+            {
+              "locale": "ru",
+              "title": "Путешествия по мирам японской анимации",
+              "intro": "В этой подборке представлены потрясающие мультфильмы, которые переносят зрителей в богато воображаемые миры, смешивая элементы фэнтези, приключений и взросления. Будь то исследование столкновения человечества с природой или путешествие по тайнам духовных царств, эти фильмы подарят идеальный вечер полного погружения.\n\nОт волшебных встреч в **Рыбка Поньо на утёсе** (2008) до глубоких эмоциональных поисков в **Унесённые призраками** (2001), здесь есть магия для любого настроения. Откройте для себя истории о судьбе и самопознании с такими работами, как **Ученик чудовища** (2015) или **Ведьмина служба доставки** (1989). Эта подборка обещает визуальное великолепие и глубокий эмоциональный отклик."
+            },
+            {
+              "locale": "sv",
+              "title": "Resorterna genom japansk animation",
+              "intro": "Denna samling presenterar storslagna animerade filmer som transporterar tittarna till rikt föreställda världar, blandande element av fantasy, äventyr och coming-of-age-berättelser. Oavsett om det handlar om att utforska krocken mellan mänsklighet och natur eller navigera i spökrikets mysterier, erbjuder dessa filmer en resa som passar för en uppslukande kväll hemma.\n\nFrån de magiska mötena i **Ponyo** (2008) till de djupa emotionella resorna i **Spirited Away** (2001), finns det magi för varje humör. Upptäck sagor om öde och självupptäckt med titlar som **The Boy and the Beast** (2015) eller **Kiki's Delivery Service** (1989). Denna samling lovar visuellt storslagna upplevelser och djup emotionell resonans."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 4,
+            "ru": 4,
+            "sv": 4
+          },
+          "verdict": {
+            "comment": "All 12 films fit the theme, but the Swedish title is mistranslated and the Swedish prose contains several conspicuously unnatural or untranslated phrases. The intros are broadly supported by the catalog, though claims of universal appeal and promised emotional impact are promotional judgments rather than catalog facts.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 2,
+                "unsupportedClaims": [
+                  "Resorterna genom japansk animation",
+                  "coming-of-age-berättelser",
+                  "spökrikets mysterier"
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 4941.7113,
+          "textsMs": 18166.9206
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "sv-robots-ai",
+        "theme": "filmer om robotar och artificiell intelligens",
+        "locale": "sv",
+        "relevant": [
+          11,
+          19,
+          62,
+          78,
+          218,
+          280,
+          348,
+          603,
+          679,
+          1891,
+          9323,
+          10386,
+          10681,
+          22843,
+          39254,
+          99861,
+          152601,
+          157336,
+          177572,
+          240832,
+          283566,
+          303867,
+          335984,
+          522402,
+          573730,
+          575265,
+          610150,
+          698687,
+          755812,
+          838240,
+          1159559,
+          1184918,
+          1315772
+        ],
+        "rule": "keyword robot, humanoid robot, giant robot, android or artificial intelligence (a.i.)"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            99861,
+            335984,
+            78,
+            218,
+            838240,
+            10386,
+            1184918,
+            10681,
+            482321,
+            39254,
+            152601,
+            501929
+          ],
+          "memberTitles": [
+            "Avengers: Age of Ultron",
+            "Blade Runner 2049",
+            "Blade Runner",
+            "The Terminator",
+            "Robot Dreams",
+            "The Iron Giant",
+            "The Wild Robot",
+            "WALL·E",
+            "Ron's Gone Wrong",
+            "Real Steel",
+            "Her",
+            "The Mitchells vs. the Machines"
+          ],
+          "hits": 10,
+          "precision": 0.8333333333333334,
+          "ceiling": 1,
+          "recall": 0.30303030303030304,
+          "degraded": false,
+          "understood": "llm: \"robots, artificial intelligence\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Stories of Robots and Artificial Intelligence",
+              "intro": "These films explore the complex relationship between humanity and advanced technology, from sentient AI to mechanical companions. They delve into themes of what it means to be alive, the nature of love, and the potential dangers of creation.\n\nWhether you enjoy action-packed battles against rogue machines or quiet dramas about connection, this collection offers something for every mood. Check out films like **The Terminator** (1984), **Her** (2013), or the heartwarming adventure of **The Iron Giant** (1999). And don't forget to explore the family chaos in **The Mitchells vs. the Machines** (2021).\n  \n  These movies are perfect for a thoughtful evening, sparking conversations about our technological future."
+            },
+            {
+              "locale": "ru",
+              "title": "Истории о роботах и искусственном интеллекте",
+              "intro": "Эти фильмы исследуют сложную связь между человечеством и передовыми технологиями: от разумного ИИ до механических компаньонов. Они затрагивают темы того, что значит быть живым, природа любви и потенциальная опасность творения.\n\nНезависимо от того, предпочитаете ли вы захватывающие битвы с вышедшими из-под контроля машинами или тихие драмы о связи, эта подборка подойдет для любого настроения. Обратите внимание на такие фильмы, как **Терминатор** (1984), **Она** (2013) или трогательное приключение **Стальной гигант** (1999). А также рассмотрите семейный хаос в **Митчеллы против машин** (2021).\n  \n  Эти фильмы идеально подойдут для задумчивого вечера, побуждая к размышлениям о нашем технологическом будущем."
+            },
+            {
+              "locale": "sv",
+              "title": "Filmer om robotar och artificiell intelligens",
+              "intro": "Dessa filmer utforskar det komplexa förhållandet mellan mänskligheten och avancerad teknik, från medveten AI till mekaniska följeslagare. De gräver ner sig i teman som vad det innebär att vara levande, kärlekens natur och skapelsens potentiella faror.\n\nVågar du dig på actionfyllda strider mot okontrollerade maskiner eller föredrar du lugna dramer om samhörighet? Den här samlingen har något för varje humör. Kolla in filmer som **Terminator** (1984), **Her** (2013) eller det hjärtevärmande äventyret i **The Iron Giant** (1999). Och glöm inte att utforska familjekaoset i **The Mitchells vs. the Machines** (2021).\n  \n  Dessa filmer passar perfekt för en tankfull kväll och kan väcka diskussioner om vår teknologiska framtid."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 4,
+            "ru": 4,
+            "sv": 4
+          },
+          "verdict": {
+            "comment": "All twelve films fit the theme, and the intros stay broadly within the catalog facts. The Russian and Swedish are understandable but contain several literal or awkward phrases; the Swedish opening question also shifts the tone from the English and Russian versions.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": []
+              },
+              {
+                "locale": "sv",
+                "fluency": 3,
+                "unsupportedClaims": []
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 6879.3843,
+          "textsMs": 18890.4753
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "sv-coming-of-age",
+        "theme": "uppväxtskildringar",
+        "locale": "sv",
+        "relevant": [
+          14,
+          147,
+          207,
+          235,
+          598,
+          675,
+          897,
+          2011,
+          7857,
+          8587,
+          10229,
+          11216,
+          15804,
+          16859,
+          20453,
+          36865,
+          38757,
+          83564,
+          84892,
+          149871,
+          177572,
+          237791,
+          265177,
+          315465,
+          315635,
+          331482,
+          372754,
+          378064,
+          398818,
+          426618,
+          449176,
+          476292,
+          508943,
+          613868,
+          635302,
+          719410,
+          776503,
+          810693,
+          851644,
+          901563,
+          1050035,
+          1103621,
+          1232449,
+          1241982,
+          1244492,
+          1297842
+        ],
+        "rule": "keyword coming of age"
+      },
+      "runs": [
+        {
+          "memberTmdbIds": [
+            1232449,
+            84892,
+            15804,
+            11659,
+            851644,
+            398818,
+            235,
+            18148,
+            449176,
+            613868,
+            331482,
+            372754
+          ],
+          "memberTitles": [
+            "Young Hearts",
+            "The Perks of Being a Wallflower",
+            "A Brighter Summer Day",
+            "The Best of Youth",
+            "20th Century Girl",
+            "Call Me by Your Name",
+            "Stand by Me",
+            "Tokyo Story",
+            "Love, Simon",
+            "Cousins",
+            "Little Women",
+            "Dou kyu sei – Classmates"
+          ],
+          "hits": 10,
+          "precision": 0.8333333333333334,
+          "ceiling": 1,
+          "recall": 0.21739130434782608,
+          "degraded": false,
+          "understood": "llm: \"coming-of-age stories\"",
+          "generated": true,
+          "attempts": 1,
+          "groundingRejections": 0,
+          "ungroundedInFinal": 0,
+          "texts": [
+            {
+              "locale": "en",
+              "title": "Stories of Growing Up and Finding Yourself",
+              "intro": "This collection gathers films centered around the pivotal moments of youth, exploring themes of identity, first love, and the complex journey toward adulthood. From navigating intense friendships to confronting sexuality, these stories capture the bittersweet essence of coming of age.\n\nWhether it's the quiet revelations in **Call Me by Your Name** (2017), the formative experiences depicted in **The Perks of Being a Wallflower** (2012), or the familial dynamics seen in **Little Women** (2019), these films offer rich emotional landscapes perfect for a thoughtful, reflective evening watch. Check out **Young Hearts** (2024) and **Love, Simon** (2018) as well for more explorations of young lives."
+            },
+            {
+              "locale": "ru",
+              "title": "Истории взросления и самопознания",
+              "intro": "Эта подборка собрала фильмы о ключевых моментах юности, исследуя темы идентичности, первой любви и сложного пути к взрослой жизни. От преодоления сложных дружеских отношений до осознания своей сексуальности — эти истории передают горько-сладкую суть взросления.\n\nБудь то тихие откровения в фильме **Назови меня своим именем** (2017), формирующий опыт, показанный в **Хорошо быть тихоней** (2012), или семейная динамика из **Маленькие Женщины** (2019), эти картины предлагают богатые эмоциональные ландшафты, идеально подходящие для задумчивого вечера. Также обратите внимание на **Юные сердца** (2024) и **С любовью, Саймон** (2018) для большего числа размышлений о юной жизни."
+            },
+            {
+              "locale": "sv",
+              "title": "Berättelser om uppväxt och självupptäckt",
+              "intro": "Denna samling har samlat filmer som kretsar kring de avgörande ögonblicken av ungdom, och utforskar teman som identitet, första kärlek och den komplexa resan mot vuxenlivet. Från att navigera intensiva vänskaper till att konfrontera sexualiteten fångar dessa berättelser den bittersöta essensen av att växa upp.\n\nVems det än handlar om de tysta uppenbarelserna i **Call Me by Your Name** (2017), de formativa upplevelserna i **The Perks of Being a Wallflower** (2012), eller familjedynamiken i **Little Women** (2019), erbjuder dessa filmer rika emotionella landskap som passar för en eftertänksam kväll. Kolla även in **Young Hearts** (2024) och **Love, Simon** (2018) för fler utforskningar av unga liv."
+            }
+          ],
+          "languages": {
+            "en": "en",
+            "ru": "ru",
+            "sv": "sv"
+          },
+          "namedTitles": {
+            "en": 5,
+            "ru": 5,
+            "sv": 5
+          },
+          "verdict": {
+            "comment": "The selection fits the theme overall, and the English and Russian copy stays close to the catalog. The Swedish intro has several awkward or incorrect phrases, and all three versions make a few interpretive claims that go beyond the supplied descriptions.",
+            "offTopic": [],
+            "texts": [
+              {
+                "locale": "en",
+                "fluency": 5,
+                "unsupportedClaims": [
+                  "pivotal moments of youth",
+                  "bittersweet essence of coming of age",
+                  "quiet revelations in Call Me by Your Name",
+                  "familial dynamics seen in Little Women",
+                  "perfect for a thoughtful, reflective evening watch",
+                  "more explorations of young lives"
+                ]
+              },
+              {
+                "locale": "ru",
+                "fluency": 4,
+                "unsupportedClaims": [
+                  "ключевых моментах юности",
+                  "горько-сладкую суть взросления",
+                  "тихие откровения в фильме «Назови меня своим именем»",
+                  "семейная динамика из «Маленькие Женщины»",
+                  "идеально подходящие для задумчивого вечера",
+                  "большего числа размышлений о юной жизни"
+                ]
+              },
+              {
+                "locale": "sv",
+                "fluency": 2,
+                "unsupportedClaims": [
+                  "avgörande ögonblicken av ungdom",
+                  "den bittersöta essensen av att växa upp",
+                  "de tysta uppenbarelserna i Call Me by Your Name",
+                  "familjedynamiken i Little Women",
+                  "passar för en eftertänksam kväll",
+                  "fler utforskningar av unga liv"
+                ]
+              }
+            ]
+          },
+          "judgedPrecision": 1,
+          "membersMs": 5571.3426,
+          "textsMs": 17482.4054
+        }
+      ]
+    }
+  ]
+}

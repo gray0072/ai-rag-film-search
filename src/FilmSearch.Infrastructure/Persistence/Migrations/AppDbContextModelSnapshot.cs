@@ -958,6 +958,126 @@ namespace FilmSearch.Infrastructure.Persistence.Migrations
                     b.ToTable("payment_events", "commerce");
                 });
 
+            modelBuilder.Entity("FilmSearch.Core.Content.Collection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("FirstPublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_published_at");
+
+                    b.Property<string>("IntroError")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("intro_error");
+
+                    b.Property<string>("IntroPromptId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("intro_prompt_id");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("slug");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("theme");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_collections");
+
+                    b.HasIndex("PublishedAt")
+                        .HasDatabaseName("ix_collections_published")
+                        .HasFilter("status = 'Published'");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_collections_slug");
+
+                    b.ToTable("collections", "content");
+                });
+
+            modelBuilder.Entity("FilmSearch.Core.Content.CollectionItem", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<Guid>("MovieId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("movie_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<double?>("Score")
+                        .HasColumnType("double precision")
+                        .HasColumnName("score");
+
+                    b.HasKey("CollectionId", "MovieId")
+                        .HasName("pk_collection_items");
+
+                    b.HasIndex("MovieId")
+                        .HasDatabaseName("ix_collection_items_movie_id");
+
+                    b.ToTable("collection_items", "content");
+                });
+
+            modelBuilder.Entity("FilmSearch.Core.Content.CollectionTranslation", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<string>("Locale")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("locale");
+
+                    b.Property<string>("Intro")
+                        .IsRequired()
+                        .HasMaxLength(3000)
+                        .HasColumnType("character varying(3000)")
+                        .HasColumnName("intro");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
+                    b.HasKey("CollectionId", "Locale")
+                        .HasName("pk_collection_translations");
+
+                    b.ToTable("collection_translations", "content");
+                });
+
             modelBuilder.Entity("FilmSearch.Infrastructure.Identity.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1612,6 +1732,33 @@ namespace FilmSearch.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_payments_orders_order_id");
                 });
 
+            modelBuilder.Entity("FilmSearch.Core.Content.CollectionItem", b =>
+                {
+                    b.HasOne("FilmSearch.Core.Content.Collection", null)
+                        .WithMany("Items")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_items_collections_collection_id");
+
+                    b.HasOne("FilmSearch.Core.Catalog.Movie", null)
+                        .WithMany()
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_items_movies_movie_id");
+                });
+
+            modelBuilder.Entity("FilmSearch.Core.Content.CollectionTranslation", b =>
+                {
+                    b.HasOne("FilmSearch.Core.Content.Collection", null)
+                        .WithMany("Translations")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_translations_collections_collection_id");
+                });
+
             modelBuilder.Entity("FilmSearch.Infrastructure.Search.Keyword.MovieSearchDocument", b =>
                 {
                     b.HasOne("FilmSearch.Core.Catalog.Movie", null)
@@ -1725,6 +1872,13 @@ namespace FilmSearch.Infrastructure.Persistence.Migrations
                     b.Navigation("Entitlements");
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("FilmSearch.Core.Content.Collection", b =>
+                {
+                    b.Navigation("Items");
+
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }

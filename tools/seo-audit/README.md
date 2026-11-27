@@ -32,13 +32,13 @@ For every URL of the sitemap, in `en`, `ru` and `sv` (the `xhtml:link` alternate
   the same set on every language version (reciprocal);
 - no `noindex` (meta or `X-Robots-Tag`: a stack with `SEO_ALLOW_INDEXING=false` fails here on purpose);
 - JSON-LD that parses: `Movie` with `name`, `url` and `Offer`s (`price`, `priceCurrency`, `availability`) plus a
-  `BreadcrumbList` on movie pages, `CollectionPage` with an `ItemList` on genre pages, `ProfilePage` with a `Person`,
+  `BreadcrumbList` on movie pages, `CollectionPage` with an `ItemList` on genre and collection pages (I27), `ProfilePage` with a `Person`,
   an `ItemList` of movies and a `BreadcrumbList` on person pages (I26), `WebSite` and `Organization` on the catalog; no
   `aggregateRating`;
 - the JSON-LD prices of a movie equal the API's (`GET /api/movies/by-slug/{slug}`).
 
 Spot checks: `noindex` of search, filtered catalog and app pages, and of a thin person page (a person of a movie who is
-not in the sitemap: fewer than two movies); 404 of unknown pages, slugs, genres, people and language prefixes; 308 from the old id URLs, `/en/…` and trailing slashes (one `Location` header); `robots.txt` (private areas
+not in the sitemap: fewer than two movies); 404 of unknown pages, slugs, genres, people, collections and language prefixes; 308 from the old id URLs, `/en/…` and trailing slashes (one `Location` header); `robots.txt` (private areas
 disallowed in every language, `/search` allowed, the sitemap named); the revalidation route is not reachable from
 outside (Caddy answers 404).
 

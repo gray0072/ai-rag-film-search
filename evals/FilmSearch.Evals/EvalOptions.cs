@@ -10,6 +10,7 @@ public sealed record EvalOptions
     public const string ValidateSuite = "validate";
     public const string AssistantSuite = "assistant";
     public const string AdversarialSuite = "adversarial";
+    public const string CollectionsSuite = "collections";
 
     public const string Usage = """
         FilmSearch evaluation runner (spec 09). Runs a suite over a golden dataset and writes
@@ -20,23 +21,29 @@ public sealed record EvalOptions
           dotnet run --project evals/FilmSearch.Evals -- --suite qu --label baseline --repeat 3
           dotnet run --project evals/FilmSearch.Evals -- --suite assistant --label gemma-v2 --judge-profile openrouter --judge-model openai/gpt-6-luna
           dotnet run --project evals/FilmSearch.Evals -- --suite adversarial --label gemma-v2 --no-judge
+          dotnet run --project evals/FilmSearch.Evals -- --suite collections --label gemma-v1 --judge-profile openrouter --judge-model openai/gpt-6-luna
           dotnet run --project evals/FilmSearch.Evals -- --suite validate
 
         Options:
           --suite <name>               search: retrieval metrics per mode; qu: query understanding accuracy;
                                        assistant: scenario conversations through the agent (checks + LLM judge);
                                        adversarial: the same over the adversarial set;
+                                       collections: drafts of collections (I27): member precision, grounding and
+                                       language of the texts (checks + LLM judge);
                                        validate: check the datasets against the seed file (no DB, no models)
           --label <name>               report name, e.g. baseline, rrf-k20 (required except for validate)
           --modes <list>               search modes, comma-separated: keyword, semantic, hybrid, hybrid+qu
                                        (default: all four)
           --profile <name>             embedding profile (AI:ActiveEmbeddingProfile), default from appsettings
           --chat-profile <name>        chat profile of query understanding and the assistant (AI:ActiveChatProfile)
-          --repeat <n>                 runs per case; metrics are averaged (default: 1 for search, 3 otherwise)
-          --judge-profile <name>       assistant suites: chat profile of the LLM judge (default: the chat profile)
-          --judge-model <id>           assistant suites: the judge profile with another model, e.g. openai/gpt-6-luna
-          --no-judge                   assistant suites: deterministic checks only
-          --cases <list>               assistant suites: case ids, comma-separated; a trailing * matches a prefix
+          --repeat <n>                 runs per case; metrics are averaged (default: 1 for search and collections,
+                                       3 otherwise)
+          --judge-profile <name>       assistant and collections suites: chat profile of the LLM judge (default: the
+                                       chat profile)
+          --judge-model <id>           the judge profile with another model, e.g. openai/gpt-6-luna
+          --no-judge                   deterministic checks only
+          --cases <list>               assistant and collections suites: case ids, comma-separated; a trailing *
+                                       matches a prefix
           --parallel <n>               assistant suites: case runs at the same time (default 1; LM Studio runs one
                                        request at a time, cloud providers take more)
           --set <key>=<value>          configuration override, repeatable, e.g. Search:Hybrid:KeywordWeight=0.5
@@ -138,9 +145,9 @@ public sealed record EvalOptions
             }
         }
 
-        if (suite is not (SearchSuite or QuSuite or AssistantSuite or AdversarialSuite or ValidateSuite))
+        if (suite is not (SearchSuite or QuSuite or AssistantSuite or AdversarialSuite or CollectionsSuite or ValidateSuite))
         {
-            throw new ArgumentException("--suite must be search, qu, assistant, adversarial or validate.");
+            throw new ArgumentException("--suite must be search, qu, assistant, adversarial, collections or validate.");
         }
 
         if (suite != ValidateSuite && string.IsNullOrWhiteSpace(label))
@@ -160,7 +167,7 @@ public sealed record EvalOptions
             Modes = modes is null ? SearchModeOption.All : SearchModeOption.ParseList(modes),
             EmbeddingProfile = embedding,
             ChatProfile = chat,
-            Repeat = repeat ?? (suite == SearchSuite ? 1 : 3),
+            Repeat = repeat ?? (suite is SearchSuite or CollectionsSuite ? 1 : 3),
             Overrides = overrides,
             Connection = connection,
             DatasetPath = dataset,

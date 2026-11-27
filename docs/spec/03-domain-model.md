@@ -71,6 +71,15 @@ The commerce tables live in the `commerce` schema: `carts`, `cart_items`, `order
 
 The assistant tables live in the `assistant` schema: `conversations`, `messages`, `message_feedback`, `confirmations`.
 
+### Content (I27, [ADR-0015](../adr/0015-collections-in-a-content-module.md))
+| Entity | Fields |
+|---|---|
+| **Collection** | `Id`, `Slug` (unique; from the English title, fixed from the first publication), `Status` (`Draft` / `Published`), `Theme`, `IntroPromptId?` (prompt that wrote the texts; null after a person's edit), `IntroError?` (last failed generation), `CreatedAt`, `UpdatedAt`, `FirstPublishedAt?`, `PublishedAt?` |
+| **CollectionTranslation** | `CollectionId`, `Locale` (`en`, `ru`, `sv`), `Title` (≤ 100), `Intro` (≤ 3000; paragraphs, movie titles in `**bold**`) |
+| **CollectionItem** | `CollectionId`, `MovieId` (FK to `catalog.movies`, cascade), `Position`, `Score?` (hybrid score that found it) |
+
+Tables in schema `content`. A published collection has at least 3 members, a title and an intro in every locale, and intros that name no movie outside its members (checked on publish and on every edit while published).
+
 ### Ingestion (I16)
 | Entity | Fields |
 |---|---|

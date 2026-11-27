@@ -2,9 +2,10 @@
 
 import { useTransition } from "react";
 import { useTranslation } from "react-i18next";
-import type { MoviePage } from "@/api/types";
+import type { CollectionSummary, MoviePage } from "@/api/types";
 import { useSearchParams } from "@/lib/router";
 import { EmptyState, PageTitle } from "@/components/StatusMessages";
+import { CollectionLinks } from "@/features/collections/CollectionLinks";
 import { FilterChips } from "@/features/filters/FilterChips";
 import {
   catalogSorts,
@@ -32,7 +33,14 @@ const sortKeys = {
  * server (`app/[locale]/page.tsx`): a filter, sort or page change navigates to the new URL, the server renders it, and
  * the old page stays on screen (dimmed) until the new one arrives.
  */
-export function CatalogPage({ movies }: { movies: MoviePage }) {
+export function CatalogPage({
+  movies,
+  collections = [],
+}: {
+  movies: MoviePage;
+  /** Published collections, linked on the first page of the plain catalog (I27). */
+  collections?: CollectionSummary[];
+}) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -89,6 +97,12 @@ export function CatalogPage({ movies }: { movies: MoviePage }) {
             </SelectField>
           </div>
         </div>
+
+        <CollectionLinks
+          collections={collections}
+          title={t("collection.links.catalog")}
+          id="collections-heading"
+        />
 
         <FilterChips
           chips={filterChips(filters)}

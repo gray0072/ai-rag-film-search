@@ -156,7 +156,7 @@ public sealed record RunHeader
 
         if (AssistantParameters.Count > 0)
         {
-            Row("Assistant parameters", string.Join(", ", AssistantParameters.Select(p => $"`{p.Key.Replace("Assistant:", "", StringComparison.Ordinal)}={p.Value}`")));
+            Row("Suite parameters", string.Join(", ", AssistantParameters.Select(p => $"`{p.Key.Replace("Assistant:", "", StringComparison.Ordinal)}={p.Value}`")));
         }
 
         if (Judge is not null)

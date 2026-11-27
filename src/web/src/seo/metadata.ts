@@ -1,6 +1,13 @@
 import type { TFunction } from "i18next";
 import type { Metadata } from "next";
-import type { GenreItem, MovieDetails, MovieSummary, PersonDetails } from "@/api/types";
+import type {
+  CollectionDetails,
+  GenreItem,
+  MovieDetails,
+  MovieSummary,
+  PersonDetails,
+} from "@/api/types";
+import { plainIntro } from "@/features/collections/intro";
 import { supportedLanguages, type SupportedLanguage } from "@/i18n/languages";
 import { genreIntro } from "@/lib/genres";
 import { posterUrl } from "@/lib/tmdb";
@@ -8,6 +15,7 @@ import { publicBaseUrl } from "@/server/config";
 import { describe, fitTitle } from "./text";
 import {
   absoluteUrl,
+  collectionPath,
   genrePath,
   languageAlternates,
   moviePath,
@@ -212,4 +220,30 @@ export function personMetadata(
   return person.movieCount < minIndexedPersonMovies
     ? { ...metadata, robots: { index: false, follow: true } }
     : metadata;
+}
+
+/** The meta description of a collection: its intro without markup (spec 11 §5). */
+export function collectionDescription(t: TFunction, collection: CollectionDetails): string {
+  return describe(plainIntro(collection.intro), t("seo.catalog.description"));
+}
+
+/**
+ * A collection page (I27, FR-SEO-13): title `{title} — movies to buy or rent | FilmSearch` (shorter forms when long), the
+ * intro as the description, the first movie's poster as the image. Only published collections have a page, so it is
+ * always indexable.
+ */
+export function collectionMetadata(
+  t: TFunction,
+  locale: SupportedLanguage,
+  collection: CollectionDetails,
+): Metadata {
+  const name = collection.title;
+  const poster = posterUrl(collection.movies[0]?.posterPath, "w780");
+  return pageMetadata({
+    path: collectionPath(collection.slug),
+    locale,
+    title: fitTitle([t("seo.collection.title", { name }), t("seo.site", { name }), name]),
+    description: collectionDescription(t, collection),
+    image: poster ? { url: poster, width: 780, height: 1170, alt: name } : undefined,
+  });
 }

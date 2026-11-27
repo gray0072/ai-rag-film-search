@@ -8,6 +8,7 @@ using FilmSearch.Api.Modules.AppInfo;
 using FilmSearch.Api.Modules.Assistant;
 using FilmSearch.Api.Modules.Catalog;
 using FilmSearch.Api.Modules.Commerce;
+using FilmSearch.Api.Modules.Content;
 using FilmSearch.Api.Modules.Identity;
 using FilmSearch.Api.Modules.Ingestion;
 using FilmSearch.Api.Modules.Search;
@@ -48,6 +49,7 @@ builder.Services.AddSearchModule(builder.Configuration);
 builder.Services.AddIngestionModule(builder.Configuration);
 builder.AddCommerceModule();
 builder.AddAssistantModule();
+builder.Services.AddContentModule(builder.Configuration);
 
 var app = builder.Build();
 
@@ -87,6 +89,7 @@ app.MapCatalogEndpoints();
 app.MapSearchEndpoints();
 app.MapCommerceEndpoints();
 app.MapAssistantEndpoints();
+app.MapContentEndpoints();
 app.MapAdminEndpoints();
 
 if (app.Configuration.GetValue<bool>(DatabaseSetup.MigrateOnStartupKey))

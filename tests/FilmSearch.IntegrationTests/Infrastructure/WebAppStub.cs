@@ -50,7 +50,12 @@ public sealed class WebAppStub : HttpMessageHandler
             request.Headers.Authorization?.Parameter,
             [.. json.RootElement.GetProperty("movies").EnumerateArray().Select(e => e.GetGuid())],
             json.RootElement.GetProperty("catalog").GetBoolean(),
-            Down);
+            Down)
+        {
+            Collections = json.RootElement.TryGetProperty("collections", out var collections)
+                ? [.. collections.EnumerateArray().Select(e => e.GetString()!)]
+                : [],
+        };
         lock (_calls)
         {
             _calls.Add(call);
@@ -64,6 +69,9 @@ public sealed class WebAppStub : HttpMessageHandler
         return new HttpResponseMessage(HttpStatusCode.OK);
     }
 
-    /// <summary>One revalidation call; <c>Failed</c>: the stub was down for it.</summary>
-    public sealed record RevalidationCall(Uri Url, string? Secret, IReadOnlyList<Guid> Movies, bool Catalog, bool Failed);
+    /// <summary>One revalidation call; <c>Failed</c>: the stub was down for it. <see cref="Collections"/>: slugs of collection pages (I27).</summary>
+    public sealed record RevalidationCall(Uri Url, string? Secret, IReadOnlyList<Guid> Movies, bool Catalog, bool Failed)
+    {
+        public IReadOnlyList<string> Collections { get; init; } = [];
+    }
 }

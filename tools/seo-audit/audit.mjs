@@ -180,8 +180,8 @@ async function readSitemap() {
           error("sitemap alternates", loc, `no xhtml:link for ${hreflang}`);
         }
       }
-      if (!/<lastmod>/.test(url[1]) && /\/(?:movies|people)\//.test(loc)) {
-        warn("sitemap lastmod", loc, "a movie or person URL without lastmod");
+      if (!/<lastmod>/.test(url[1]) && /\/(?:movies|people|collections)\//.test(loc)) {
+        warn("sitemap lastmod", loc, "a movie, person or collection URL without lastmod");
       }
       entries.push({ loc, alternates, file });
     }
@@ -198,12 +198,13 @@ async function readSitemap() {
  */
 const titles = new Map();
 const pages = new Map();
-const kinds = { movie: 0, person: 0, genre: 0, catalog: 0, other: 0 };
+const kinds = { movie: 0, person: 0, collection: 0, genre: 0, catalog: 0, other: 0 };
 
 function kindOf(pathname) {
   if (/^\/(?:(?:ru|sv)\/)?movies\//.test(pathname)) return "movie";
   if (/^\/(?:(?:ru|sv)\/)?genres\//.test(pathname)) return "genre";
   if (/^\/(?:(?:ru|sv)\/)?people\//.test(pathname)) return "person";
+  if (/^\/(?:(?:ru|sv)\/)?collections\//.test(pathname)) return "collection";
   if (/^\/(?:ru|sv)?$/.test(pathname)) return "catalog";
   return "other";
 }
@@ -255,7 +256,7 @@ async function checkPage(url, locale) {
   const items = jsonLdItems(url, page.jsonLd);
   const types = items.map((item) => item["@type"]);
   if (kind === "movie") await checkMovie(url, locale, pathname, items);
-  if (kind === "genre") {
+  if (kind === "genre" || kind === "collection") {
     const collection = items.find((item) => item["@type"] === "CollectionPage");
     if (!collection?.mainEntity?.itemListElement?.length) error("JSON-LD fields", url, "no CollectionPage with an ItemList");
     if (!types.includes("BreadcrumbList")) error("JSON-LD fields", url, "no BreadcrumbList");
@@ -353,6 +354,7 @@ async function spotChecks(entries) {
     "/movies/no-such-movie-0000",
     "/genres/no-such-genre",
     "/people/no-such-person-0000",
+    "/collections/no-such-collection-0000",
     "/de/movies/x",
   ]) {
     const url = `${base}${pathname}`;
@@ -466,7 +468,7 @@ const lines = [
   "| | |",
   "|---|---|",
   `| Sitemap URLs | ${entries.length}${Number.isFinite(limit) ? ` (movies and people limited to ${limit} each)` : ""} |`,
-  `| Pages fetched (all languages) | ${targets.length} (catalog ${kinds.catalog}, genre ${kinds.genre}, movie ${kinds.movie}, person ${kinds.person}, other ${kinds.other}) |`,
+  `| Pages fetched (all languages) | ${targets.length} (catalog ${kinds.catalog}, genre ${kinds.genre}, movie ${kinds.movie}, person ${kinds.person}, collection ${kinds.collection}, other ${kinds.other}) |`,
   `| Spot checks | ${spots.length} (${spots.filter((spot) => spot.ok).length} passed) |`,
   `| **Errors** | **${errors.length}** |`,
   `| Warnings | ${warnings.length} |`,

@@ -1,4 +1,5 @@
 using FilmSearch.AI.Assistant;
+using FilmSearch.AI.Collections;
 using FilmSearch.AI.Providers;
 using FilmSearch.Core.Catalog;
 using FilmSearch.Core.Ingestion;
@@ -129,6 +130,9 @@ public sealed class EvalEnvironment : IAsyncDisposable
         builder.Services.AddCommerceInfrastructure(builder.Configuration);
         builder.Services.AddAssistantInfrastructure();
         builder.Services.AddAssistant(builder.Configuration);
+
+        // Collections (I27): the drafter of the Content module (search, query understanding, the intro prompt).
+        builder.Services.AddCollectionDrafting(builder.Configuration);
 
         var host = builder.Build();
         return new EvalEnvironment(container, host, builder.Configuration, container is not null, judgeProfile);

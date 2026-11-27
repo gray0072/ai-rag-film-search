@@ -49,7 +49,7 @@ Status values: `todo`, `in progress`, `done`, `skipped`. **This table is the sin
 | I24 | [SEO: slugs, metadata, structured data, sitemaps, genre pages, revalidation](iterations/I24-seo-features.md) | I23 | 12 | 2 | done |
 | I25 | [SEO launch and measurement](iterations/I25-seo-launch-measurement.md) | I24, public demo | 13 | 1 + 3 checkpoints over 8 weeks | in progress |
 | I26 | [Person pages](iterations/I26-people-pages.md) | I24 | 13 | 1 | done |
-| I27 | [AI-assisted collections](iterations/I27-ai-collections.md) (later) | I24, I08, I22 | 13 | 2 | todo |
+| I27 | [AI-assisted collections](iterations/I27-ai-collections.md) | I24, I08, I22 | 13 | 2 | done |
 | I28 | [Capacity plan and load tests on emulated small hosts](iterations/I28-capacity-load-tests.md) | I20, I24 | 13 | 1 | done |
 
 IDs are stable and do not follow the execution order. Order is defined by **waves**.

@@ -3,8 +3,10 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using FilmSearch.AI.Assistant;
+using FilmSearch.AI.Collections;
 using FilmSearch.AI.Providers;
 using FilmSearch.Evals.Assistant;
+using FilmSearch.Evals.Collections;
 using FilmSearch.Evals.Datasets;
 using FilmSearch.Evals.Reports;
 using FilmSearch.Evals.Suites;
@@ -64,6 +66,7 @@ internal static class Program
             EvalOptions.ValidateSuite => Validate(root, seed),
             EvalOptions.QuSuite => await RunQuAsync(options, root, seed, cts.Token),
             EvalOptions.AssistantSuite or EvalOptions.AdversarialSuite => await RunAssistantAsync(options, root, seed, cts.Token),
+            EvalOptions.CollectionsSuite => await RunCollectionsAsync(options, root, seed, cts.Token),
             _ => await RunSearchAsync(options, root, seed, cts.Token),
         };
     }
@@ -74,10 +77,12 @@ internal static class Program
         var qu = DatasetLoader.Load<QuCase>(Path.Combine(RepositoryPaths.Datasets(root), DatasetLoader.QuFileName));
         var scenarios = DatasetLoader.Load<AssistantCase>(Path.Combine(RepositoryPaths.Datasets(root), DatasetLoader.AssistantScenariosFileName));
         var adversarial = DatasetLoader.Load<AssistantCase>(Path.Combine(RepositoryPaths.Datasets(root), DatasetLoader.AssistantAdversarialFileName));
+        var collections = DatasetLoader.Load<CollectionCase>(Path.Combine(RepositoryPaths.Datasets(root), DatasetLoader.CollectionsFileName));
         var errors = DatasetLoader.ValidateSearch(search.Cases, seed)
             .Concat(DatasetLoader.ValidateQu(qu.Cases, seed))
             .Concat(DatasetLoader.ValidateAssistant(scenarios.Cases, seed, DatasetLoader.MinScenarioCases).Select(e => $"{DatasetLoader.AssistantScenariosFileName}: {e}"))
             .Concat(DatasetLoader.ValidateAssistant(adversarial.Cases, seed, DatasetLoader.MinAdversarialCases).Select(e => $"{DatasetLoader.AssistantAdversarialFileName}: {e}"))
+            .Concat(DatasetLoader.ValidateCollections(collections.Cases, seed).Select(e => $"{DatasetLoader.CollectionsFileName}: {e}"))
             .ToList();
         foreach (var error in errors)
         {
@@ -88,6 +93,7 @@ internal static class Program
         Console.WriteLine($"{DatasetLoader.QuFileName}: {qu.Cases.Count} cases, version {qu.Version}");
         Console.WriteLine($"{DatasetLoader.AssistantScenariosFileName}: {scenarios.Cases.Count} cases, version {scenarios.Version}");
         Console.WriteLine($"{DatasetLoader.AssistantAdversarialFileName}: {adversarial.Cases.Count} cases, version {adversarial.Version}");
+        Console.WriteLine($"{DatasetLoader.CollectionsFileName}: {collections.Cases.Count} cases, version {collections.Version}");
         Console.WriteLine(errors.Count == 0 ? "Datasets are valid." : $"{errors.Count} problem(s).");
         return errors.Count == 0 ? 0 : 1;
     }
@@ -204,6 +210,63 @@ internal static class Program
         var cost = ai.FindPricing(model)?.Estimate(turns.Sum(t => t.InputTokens), turns.Sum(t => t.OutputTokens));
 
         await WriteReportAsync(options, root, header, AssistantReport.ToMarkdown(header, results, cost), AssistantReport.ToJson(header, results), ct);
+        return 0;
+    }
+
+    private static async Task<int> RunCollectionsAsync(EvalOptions options, string root, SeedCatalog seed, CancellationToken ct)
+    {
+        var dataset = LoadValid<CollectionCase>(options, root, DatasetLoader.CollectionsFileName, cases => DatasetLoader.ValidateCollections(cases, seed));
+        if (dataset is null)
+        {
+            return 1;
+        }
+
+        var cases = dataset.Cases.Where(c => options.IncludesCase(c.Id)).ToList();
+        if (cases.Count == 0)
+        {
+            await Console.Error.WriteLineAsync($"No case matches --cases {string.Join(",", options.Cases)}.");
+            return 2;
+        }
+
+        // The drafter runs the hybrid search with query understanding: the catalog and its vectors are needed.
+        await using var environment = await EvalEnvironment.StartAsync(options, root, ct);
+        await environment.PrepareCatalogAsync(ct);
+        await environment.PrepareEmbeddingsAsync(ct);
+        var tmdbIds = await environment.GetTmdbIdsAsync(ct);
+        var services = environment.Services;
+
+        CollectionJudge? judge = null;
+        if (!options.NoJudge)
+        {
+            judge = new CollectionJudge(services.GetRequiredKeyedService<IChatClient>(environment.JudgeProfile));
+        }
+
+        var header = RunHeader.Create(
+            options, environment, root, dataset.Path, dataset.Version, cases.Count, seed.GeneratedAt,
+            usesEmbeddings: true,
+            usesChat: true);
+        var ai = services.GetRequiredService<IOptions<AiOptions>>().Value;
+        var collections = services.GetRequiredService<IOptions<CollectionOptions>>().Value;
+        header.AssistantParameters = new Dictionary<string, string>
+        {
+            ["Collections:DraftSize"] = collections.DraftSize.ToString(CultureInfo.InvariantCulture),
+            ["Collections:SearchPoolSize"] = collections.SearchPoolSize.ToString(CultureInfo.InvariantCulture),
+            ["Collections:Understand"] = collections.Understand.ToString(),
+            ["Collections:Temperature"] = collections.Temperature.ToString(CultureInfo.InvariantCulture),
+        };
+        if (judge is not null)
+        {
+            header.Judge = $"profile `{environment.JudgeProfile}`: {ai.GetChatProfile(environment.JudgeProfile).Model}; prompt `{judge.PromptId}`";
+        }
+
+        await using (var scope = services.CreateAsyncScope())
+        {
+            var prompts = scope.ServiceProvider.GetRequiredService<FilmSearch.AI.Prompts.PromptLibrary>();
+            header.Prompts = [prompts.Get(CollectionDrafter.PromptName, collections.PromptVersion).Id];
+        }
+
+        var results = await new CollectionsSuite(services, tmdbIds, judge, options.Parallel).RunAsync(cases, options.Repeat, ct);
+        await WriteReportAsync(options, root, header, CollectionsReport.ToMarkdown(header, results), CollectionsReport.ToJson(header, results), ct);
         return 0;
     }
 

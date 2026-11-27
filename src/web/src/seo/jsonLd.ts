@@ -161,6 +161,17 @@ export function genreJsonLd(options: {
   };
 }
 
+/** A collection page (I27, spec 11 §6): `CollectionPage` with an `ItemList` of all its movies, like a genre page. */
+export function collectionJsonLd(options: {
+  name: string;
+  description: string;
+  url: string;
+  locale: SupportedLanguage;
+  movies: readonly MovieSummary[];
+}): JsonLd {
+  return genreJsonLd({ ...options, firstPosition: 1 });
+}
+
 /**
  * A person page (I26, spec 11 §6): `ProfilePage` whose `mainEntity` is the `Person` (with the TMDB profile as `sameAs`),
  * and an `ItemList` of the person's movies on the page.

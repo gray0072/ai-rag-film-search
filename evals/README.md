@@ -25,6 +25,7 @@ dotnet run --project evals/FilmSearch.Evals -- --suite qu --label baseline      
 dotnet run --project evals/FilmSearch.Evals -- --suite assistant --label gemma-e4b-v2 --parallel 4 --judge-profile openrouter --judge-model openai/gpt-6-luna
 dotnet run --project evals/FilmSearch.Evals -- --suite adversarial --label gemma-e4b-v2 --parallel 4 --no-judge
 dotnet run --project evals/FilmSearch.Evals -- --suite assistant --label v1 --set Assistant:PromptVersion=1 --cases "en-*,ru-space"
+dotnet run --project evals/FilmSearch.Evals -- --suite collections --label gemma-e4b --parallel 2 --judge-profile openrouter --judge-model openai/gpt-6-luna
 dotnet run --project evals/FilmSearch.Evals -- --help
 ```
 
@@ -78,6 +79,23 @@ of the owner, and the turn span (model calls, iteration limit). Then:
 
 Spend: an OpenRouter run of the scenarios with `--repeat 3` is about 300 model calls of the assistant plus 100 of the
 judge, a few cents with the models of `AI:Pricing`.
+
+### Collections suite (I27)
+
+`collections` runs the real `ICollectionDrafter` for every theme of `collections.golden.jsonl`: the members (hybrid
+search with query understanding, movies with an offer), then the texts (`collection-intro.vN`). Per run:
+
+- **Precision** = members in the labels / members, with its **ceiling** (min(relevant, draft size) / draft size) and
+  recall. The labels are made by a rule over the seed (`rule` of the case: keywords, genres, original language), so
+  they are reproducible but miss fitting movies without the keyword: read precision as a lower bound.
+- **Texts**: valid texts or the fallback, retries, **grounding violations** (runs where an answer of the model named a
+  movie outside the members and was rejected) and names left in the final texts (must be 0), the language of each
+  intro (the assistant suite's detector), bold titles per intro.
+- **LLM judge** ([`collection-judge.v1`](FilmSearch.Evals/Prompts/collection-judge.v1.md)): members that do not fit the
+  theme (**judged precision**), fluency 1–5 per language and unsupported claims (facts the catalog data does not
+  contain). `--no-judge` skips it.
+- `--repeat` defaults to 1, `--parallel` and `--cases` work as for the assistant suites. The dataset was generated
+  from the seed by a script whose rules are in the `rule` fields; regenerate it the same way when the seed changes.
 
 ## Datasets
 

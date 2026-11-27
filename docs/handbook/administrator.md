@@ -27,6 +27,7 @@ shown but not changed here: that is the [operator's](operator.md) job.
 | **Catalog** (`/admin`) | Load the seed file (the result shows created, updated and unchanged movies); queue a TMDB import of a list (popular or top rated, N pages) or of exact TMDB ids. When an import is already queued or running, the page links to that job |
 | **Jobs** (`/admin/jobs`) | All background jobs, newest first, filtered by kind; progress while a job runs (refreshed every 2 s), counters when it succeeded, the error when it failed; **Cancel** for a queued or running job; **Details** for parameters, progress, result, attempts, worker and heartbeat |
 | **Search index** (`/admin/embeddings`) | The active embedding profile and model, stored vectors per model and locale, the current or last reindex; queue a reindex (profile, only changed texts or all, locales); delete the vectors of a model that is not active |
+| **Collections** (`/admin/collections`) | Draft a themed collection from a theme, review it (members with search scores, texts in three languages), publish or unpublish it: [Collections](#collections) |
 | **AI models** (`/admin/ai`) | Chat and embedding profiles: model, whether a key is set, tools, which one is active or the fallback; send one message to a chat profile and see the answer, tokens and estimated cost (also a trace in the Aspire dashboard) |
 
 <img src="../images/screenshots/admin-catalog.png" alt="Admin catalog page: seed load result and the TMDB import form" width="900">
@@ -181,6 +182,32 @@ Russian titles are written in Latin letters (`stalker-1979`), accents are droppe
 with the same title and year gets `-2`. The address **never changes**, also when TMDB renames the movie: links that
 people shared and search engines keep working. Old addresses with the movie id (`/movies/01a2…`, in chat histories)
 redirect to the readable one. There is nothing to manage; the slug is shown in the API as `slug`.
+
+## Collections
+
+A collection is a public page for one kind of movie (`/collections/time-travel-without-the-action`, I27,
+[ADR-0015](../adr/0015-collections-in-a-content-module.md)): a title, a short intro and a list of movies with prices,
+in English, Russian and Swedish. The AI drafts it; **you** decide what goes public.
+
+1. **Draft.** In **Admin › Collections** type a theme in any language ("time travel without action", "svenska dramer")
+   and press **Draft a collection**. The store's search picks the twelve best movies that are for sale and the AI
+   model writes the texts; this takes up to a minute with the local model. You land on the draft.
+2. **Review the movies.** They are listed in page order with the search score that found them. Move a movie up or
+   down, remove the ones that do not fit, **Save**.
+3. **Review the texts.** Read the title and intro of every language (a preview shows the bold titles as the page will).
+   Fix what is wrong: the model may only use the catalog data of the movies, but it can still get a nuance wrong.
+   Movie titles in `**bold**` must be movies of the collection. If the texts are empty, the model failed (the error is
+   shown in red): press **Write the texts again**, or write them yourself. Writing them again replaces your edits, so
+   save first and do it before you edit by hand.
+4. **Publish.** The store checks that there are at least three movies, a title and an intro in every language, and
+   that the intros name no movie outside the collection; problems are listed next to the fields. A published
+   collection appears on the first page of the catalog, on the pages of its movies and in the sitemap within a
+   minute.
+
+The address (slug) comes from the English title and can be edited until the first publication; then it is fixed.
+**Unpublish** makes the page disappear (404) but keeps the collection and its address; edits of a published
+collection must pass the same checks and go live at once. Texts of a published collection are never rewritten by the
+model: unpublish first. Over the API: `/api/admin/collections` ([spec 04](../spec/04-api.md#admin-role-admin-401-without-a-user-403-without-the-role)).
 
 ## Switch the embedding model
 

@@ -41,6 +41,25 @@ describe("revalidation endpoint (spec 11 §4, FR-SEO-10)", () => {
     ]);
   });
 
+  it("expires the pages of changed collections at once and marks their lists stale", async () => {
+    vi.stubEnv("WEB_REVALIDATE_SECRET", secret);
+
+    const response = await revalidate({
+      movies: [],
+      catalog: false,
+      collections: ["swedish-dramas", "swedish-dramas", "old-slug"],
+    });
+
+    expect(response.status).toBe(200);
+    expect(revalidateTag.mock.calls).toEqual([
+      ["collections", "max"],
+      ["collection:swedish-dramas", { expire: 0 }],
+      ["collection:old-slug", { expire: 0 }],
+    ]);
+    expect(tagsToRevalidate({ collections: ["Not A Slug"] })).toBeUndefined();
+    expect(tagsToRevalidate({ collections: "swedish-dramas" })).toBeUndefined();
+  });
+
   it("expires everything for a catalog change", async () => {
     vi.stubEnv("WEB_REVALIDATE_SECRET", secret);
 

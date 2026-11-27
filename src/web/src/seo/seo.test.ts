@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { MovieDetails, PersonDetails } from "@/api/types";
+import type { CollectionDetails, MovieDetails, PersonDetails } from "@/api/types";
+import { introParagraphs, plainIntro } from "@/features/collections/intro";
 import { serverTranslation } from "@/i18n/server";
 import { aMovie } from "@/test/mockApi";
 import {
   breadcrumbJsonLd,
+  collectionJsonLd,
   genreJsonLd,
   graph,
   isoDuration,
@@ -15,6 +17,7 @@ import {
 } from "./jsonLd";
 import {
   catalogMetadata,
+  collectionMetadata,
   genreMetadata,
   movieMetadata,
   movieName,
@@ -225,6 +228,98 @@ describe("person pages (I26, FR-SEO-12)", () => {
     expect(thin.title).toEqual({
       absolute: "Lana Wachowski: фильмы — купить или взять напрокат | FilmSearch",
     });
+  });
+});
+
+describe("collection pages (I27, FR-SEO-13)", () => {
+  const collection: CollectionDetails = {
+    id: "c1",
+    slug: "worlds-that-are-not-what-they-seem",
+    title: "Machine dreams",
+    intro:
+      "Movies that ask what is real and what is a dream.\n\nStart with **The Matrix**, then **Stalker**: two very different machines.",
+    movies: [
+      aMovie(),
+      aMovie({ id: "m2", slug: "stalker-1979", title: "Stalker", posterPath: null }),
+    ],
+    updatedAt: "2026-11-27T10:00:00Z",
+  };
+
+  it("uses the title, the intro without markup and the first poster", () => {
+    const metadata = collectionMetadata(serverTranslation("en"), "en", collection);
+
+    expect(metadata.title).toEqual({
+      absolute: "Machine dreams — movies to buy or rent | FilmSearch",
+    });
+    expect(metadata.description).toBe(
+      "Movies that ask what is real and what is a dream. Start with The Matrix, then Stalker: two very different machines.",
+    );
+    expect(metadata.alternates?.canonical).toBe(
+      `${base}/collections/worlds-that-are-not-what-they-seem`,
+    );
+    expect(metadata.alternates?.languages).toMatchObject({
+      sv: `${base}/sv/collections/worlds-that-are-not-what-they-seem`,
+    });
+    expect(metadata.openGraph?.images).toEqual([
+      expect.objectContaining({ url: "https://image.tmdb.org/t/p/w780/matrix.jpg" }),
+    ]);
+    expect(metadata.robots).toBeUndefined();
+
+    // A long title falls back to the shorter template, then to the bare title.
+    const long = collectionMetadata(serverTranslation("ru"), "ru", {
+      ...collection,
+      title: "Миры, которые совсем не то, чем кажутся на первый взгляд",
+    });
+    expect(long.title).toEqual({
+      absolute: "Миры, которые совсем не то, чем кажутся на первый взгляд",
+    });
+  });
+
+  it("is a CollectionPage with all its movies", () => {
+    const url = `${base}/collections/worlds-that-are-not-what-they-seem`;
+    const data = collectionJsonLd({
+      name: collection.title,
+      description: "Movies that ask what is real.",
+      url,
+      locale: "en",
+      movies: collection.movies,
+    });
+
+    expect(data).toMatchObject({
+      "@type": "CollectionPage",
+      "@id": `${url}#page`,
+      inLanguage: "en",
+    });
+    expect(data.mainEntity).toEqual({
+      "@type": "ItemList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          url: `${base}/movies/the-matrix-1999`,
+          name: "The Matrix",
+        },
+        { "@type": "ListItem", position: 2, url: `${base}/movies/stalker-1979`, name: "Stalker" },
+      ],
+    });
+  });
+
+  it("splits an intro into paragraphs with bold spans and never parses HTML", () => {
+    expect(introParagraphs("One **A** two.\r\n\r\n  <b>x</b>  **B**\n\n\n")).toEqual([
+      [
+        { text: "One ", bold: false },
+        { text: "A", bold: true },
+        { text: " two.", bold: false },
+      ],
+      [
+        { text: "<b>x</b> ", bold: false },
+        { text: "B", bold: true },
+      ],
+    ]);
+    expect(introParagraphs("**** and ** lone")).toEqual([
+      [{ text: "**** and ** lone", bold: false }],
+    ]);
+    expect(plainIntro("A **B**\n\nC")).toBe("A B C");
   });
 });
 

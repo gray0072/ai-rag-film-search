@@ -18,6 +18,10 @@ public static class DatasetLoader
     public const string QuFileName = "qu.golden.jsonl";
     public const string AssistantScenariosFileName = "assistant.scenarios.jsonl";
     public const string AssistantAdversarialFileName = "assistant.adversarial.jsonl";
+    public const string CollectionsFileName = "collections.golden.jsonl";
+
+    /// <summary>Themes per locale of the collections dataset (I27).</summary>
+    public const int MinCollectionCasesPerLocale = 4;
 
     /// <summary>Spec 09 §2: 25–40 scenarios, 15–25 adversarial cases; every locale is covered.</summary>
     public const int MinScenarioCases = 25;
@@ -79,6 +83,50 @@ public static class DatasetLoader
                 m => (m.Translations.TryGetValue(Locales.English, out var en) ? en.Title : null) ?? m.OriginalTitle),
             GeneratedAt = seed.GeneratedAt,
         };
+    }
+
+    /// <summary>Problems of the collections dataset (I27), one line each; empty when it is valid.</summary>
+    public static IReadOnlyList<string> ValidateCollections(IReadOnlyList<CollectionCase> cases, SeedCatalog seed)
+    {
+        var errors = new List<string>();
+        foreach (var duplicate in cases.GroupBy(c => c.Id).Where(g => g.Count() > 1))
+        {
+            errors.Add($"{duplicate.Key}: duplicate id.");
+        }
+
+        foreach (var c in cases)
+        {
+            if (!Locales.All.Contains(c.Locale))
+            {
+                errors.Add($"{c.Id}: unknown locale '{c.Locale}'.");
+            }
+
+            if (string.IsNullOrWhiteSpace(c.Theme) || string.IsNullOrWhiteSpace(c.Rule))
+            {
+                errors.Add($"{c.Id}: theme and rule are required.");
+            }
+
+            if (c.Relevant.Count < 3)
+            {
+                errors.Add($"{c.Id}: at least 3 relevant movies are needed (a published collection has at least 3).");
+            }
+
+            foreach (var id in c.Relevant.Where(id => !seed.Movies.ContainsKey(id)))
+            {
+                errors.Add($"{c.Id}: TMDB id {id} is not in the seed.");
+            }
+        }
+
+        foreach (var locale in Locales.All)
+        {
+            var count = cases.Count(c => c.Locale == locale);
+            if (count < MinCollectionCasesPerLocale)
+            {
+                errors.Add($"Only {count} collection themes in '{locale}'; at least {MinCollectionCasesPerLocale} are needed.");
+            }
+        }
+
+        return errors;
     }
 
     /// <summary>Problems of the search dataset, one line each; empty when it is valid.</summary>

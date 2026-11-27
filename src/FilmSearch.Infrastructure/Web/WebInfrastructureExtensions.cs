@@ -1,4 +1,5 @@
 using FilmSearch.Core.Catalog;
+using FilmSearch.Core.Content;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -11,7 +12,7 @@ namespace FilmSearch.Infrastructure.Web;
 
 public static class WebInfrastructureExtensions
 {
-    /// <summary>The revalidation of the web app's cached pages after catalog changes (I24): <see cref="ICatalogChangeNotifier"/>.</summary>
+    /// <summary>The revalidation of the web app's cached pages after catalog changes (I24) and collection changes (I27): <see cref="ICatalogChangeNotifier"/>, <see cref="IContentChangeNotifier"/>.</summary>
     public static IServiceCollection AddWebRevalidation(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<WebOptions>()
@@ -28,6 +29,7 @@ public static class WebInfrastructureExtensions
         services.TryAddSingleton<WebMetrics>();
         services.TryAddSingleton<IWebHostResolver, DnsWebHostResolver>();
         services.TryAddScoped<ICatalogChangeNotifier, WebRevalidationNotifier>();
+        services.TryAddScoped<IContentChangeNotifier, WebRevalidationNotifier>();
         return services;
     }
 }

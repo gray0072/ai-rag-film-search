@@ -321,7 +321,8 @@
       "catalog": "Katalog",
       "jobs": "Jobb",
       "embeddings": "Sökindex",
-      "ai": "AI-modeller"
+      "ai": "AI-modeller",
+      "collections": "Samlingar"
     },
     "forbidden": {
       "title": "Ingen åtkomst",
@@ -477,6 +478,65 @@
         "unavailable": "Leverantören svarade inte.",
         "noKey": "Profilen har ingen API-nyckel."
       }
+    },
+    "collections": {
+      "description": "En samling är en temasida med filmer. Butikens egen hybridsökning väljer filmer till ett tema och AI-modellen skriver ett utkast till rubrik och inledning på engelska, ryska och svenska enbart utifrån katalogens uppgifter om de filmerna. Inget blir publikt förrän du har läst det och tryckt på Publicera.",
+      "list": "Samlingar",
+      "empty": "Inga samlingar ännu.",
+      "new": {
+        "title": "Ny samling",
+        "description": "Skriv ett tema på valfritt språk. Utkastet tas fram av sökningen och AI-modellen och kan ta upp till en minut.",
+        "theme": "Tema",
+        "placeholder": "tidsresor utan action",
+        "submit": "Gör ett utkast",
+        "drafting": "Gör utkast…",
+        "wait": "Sökningen hittar filmerna, sedan skriver modellen texterna.",
+        "failed": "Utkastet kunde inte göras. Kontrollera temat och försök igen."
+      },
+      "columns": {
+        "title": "Rubrik",
+        "status": "Status",
+        "movies": "Filmer",
+        "updated": "Ändrad"
+      },
+      "status": {
+        "draft": "Utkast",
+        "published": "Publicerad"
+      },
+      "back": "Alla samlingar",
+      "notFound": "Samlingen finns inte.",
+      "open": "Öppna den publika sidan",
+      "theme": "Tema",
+      "prompt": "Texterna skrevs av",
+      "editedByHand": "en person (redigerat)",
+      "introError": "Modellen kunde inte skriva texterna",
+      "actionFailed": "Åtgärden misslyckades. Försök igen.",
+      "problems": "Samlingen kan inte sparas eller publiceras så här",
+      "save": "Spara",
+      "saveFirst": "Spara ändringarna innan du publicerar eller låter modellen skriva texterna igen.",
+      "publish": "Publicera",
+      "unpublish": "Avpublicera",
+      "rewrite": "Skriv texterna igen",
+      "rewriting": "Skriver…",
+      "delete": "Ta bort",
+      "deleteConfirm": "Ta bort samlingen? Dess publika sida försvinner.",
+      "texts": "Texter",
+      "textsHint": "Filmtitlar i **fetstil** måste vara filmer i den här samlingen: det kontrolleras vid publicering.",
+      "members": "Filmer ({{count}})",
+      "membersHint": "I sidans ordning, med poängen från hybridsökningen som hittade varje film.",
+      "moveUp": "Flytta upp {{title}}",
+      "moveDown": "Flytta ned {{title}}",
+      "remove": "Ta bort {{title}}",
+      "slug": "URL-slug",
+      "slugHint": "Låses vid första publiceringen: publicerade adresser ändras aldrig.",
+      "slugLocked": "Låst sedan första publiceringen.",
+      "title": "Rubrik",
+      "intro": "Inledning",
+      "locale": {
+        "en": "Engelska",
+        "ru": "Ryska",
+        "sv": "Svenska"
+      }
     }
   },
   "genres": {
@@ -527,6 +587,9 @@
       "name": "{{name}}: filmer",
       "title": "{{name}} – köp eller hyr online | FilmSearch",
       "description": "{{name}} i FilmSearchs katalog: {{movies}}. Köp eller hyr dem online."
+    },
+    "collection": {
+      "title": "{{name}} – filmer att köpa eller hyra | FilmSearch"
     }
   },
   "person": {
@@ -537,5 +600,14 @@
     "cast": "Skådespelare",
     "character": "som {{character}}",
     "link": "Filmer med {{name}}"
+  },
+  "collection": {
+    "total": "Filmer i samlingen: {{total}}",
+    "movies": "Samlingens filmer",
+    "count": "{{count}} filmer",
+    "links": {
+      "catalog": "Samlingar",
+      "movie": "Ingår i samlingar"
+    }
   }
 }

@@ -8,6 +8,7 @@ import { JsonLdScript } from "@/seo/JsonLdScript";
 import { movieMetadata } from "@/seo/metadata";
 import { absoluteUrl, genrePath } from "@/seo/urls";
 import { isMovieId, loadMovie, loadMovieBySlug, loadSimilarMovies } from "@/server/catalog";
+import { loadCollectionLinks } from "@/server/content";
 import { pageLocale } from "@/server/locale";
 import type { SupportedLanguage } from "@/i18n/languages";
 import { MovieDetailsPage } from "@/views/MovieDetailsPage";
@@ -56,7 +57,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function MovieRoute({ params }: Props) {
   const locale = await pageLocale(params);
   const movie = await movieOf(locale, (await params).slug);
-  const similar = await loadSimilarMovies(locale, movie.id);
+  const [similar, collections] = await Promise.all([
+    loadSimilarMovies(locale, movie.id),
+    loadCollectionLinks(locale, movie.id),
+  ]);
   const t = serverTranslation(locale);
   const genre = movie.genres[0];
   const crumbs = [
@@ -75,7 +79,7 @@ export default async function MovieRoute({ params }: Props) {
           breadcrumbJsonLd(crumbs),
         )}
       />
-      <MovieDetailsPage movie={movie} similar={similar} />
+      <MovieDetailsPage movie={movie} similar={similar} collections={collections} />
     </>
   );
 }

@@ -17,6 +17,10 @@ import {
   loadPerson,
   loadSimilarMovies,
 } from "@/server/catalog";
+import { loadCollection, loadCollectionLinks } from "@/server/content";
+import { AdminCollectionPage } from "@/views/admin/AdminCollectionPage";
+import { AdminCollectionsPage } from "@/views/admin/AdminCollectionsPage";
+import { CollectionPage } from "@/views/CollectionPage";
 import { AdminAiPage } from "@/views/admin/AdminAiPage";
 import { AdminCatalogPage } from "@/views/admin/AdminCatalogPage";
 import { AdminEmbeddingsPage } from "@/views/admin/AdminEmbeddingsPage";
@@ -68,6 +72,7 @@ const routes: Route[] = [
   route("/movies/:slug", ({ slug = "" }) => <MovieRoute slug={slug} />),
   route("/genres/:slug", ({ slug = "" }) => <GenreRoute slug={slug} />),
   route("/people/:slug", ({ slug = "" }) => <PersonRoute slug={slug} />),
+  route("/collections/:slug", ({ slug = "" }) => <CollectionRoute slug={slug} />),
   route("/search", () => <SearchPage />),
   route("/cart", () => <CartPage />),
   route("/checkout/success", () => <CheckoutSuccessPage />),
@@ -86,6 +91,8 @@ const routes: Route[] = [
   route("/admin/jobs/:id", () => admin(<AdminJobPage />), "admin"),
   route("/admin/embeddings", () => admin(<AdminEmbeddingsPage />), "admin"),
   route("/admin/ai", () => admin(<AdminAiPage />), "admin"),
+  route("/admin/collections", () => admin(<AdminCollectionsPage />), "admin"),
+  route("/admin/collections/:id", () => admin(<AdminCollectionPage />), "admin"),
 ];
 
 function match(path: string) {
@@ -144,19 +151,21 @@ function ServerRoute<T>({
 function CatalogRoute() {
   const { search } = useLocation();
   const query = new URLSearchParams(search);
+  const page = parsePage(query.get("page"));
+  // Like app/[locale]/page.tsx: collections on the first page of the plain catalog.
+  const plain = [...query.keys()].every((key) => key === "page") && page === 1;
   return (
     <ServerRoute
-      load={(locale) =>
-        loadMovieList(
+      load={async (locale) => ({
+        movies: await loadMovieList(
           locale,
-          toListQuery(
-            parseFilters(query),
-            parseSort(query.get("sort")),
-            parsePage(query.get("page")),
-          ),
-        )
-      }
-      render={(movies) => <CatalogPage movies={movies} />}
+          toListQuery(parseFilters(query), parseSort(query.get("sort")), page),
+        ),
+        collections: plain ? await loadCollectionLinks(locale) : [],
+      })}
+      render={({ movies, collections }) => (
+        <CatalogPage movies={movies} collections={collections} />
+      )}
     />
   );
 }
@@ -170,11 +179,16 @@ function MovieRoute({ slug }: { slug: string }) {
           ? await loadMovie(locale, slug)
           : await loadMovieBySlug(locale, slug);
         const similar = movie ? await loadSimilarMovies(locale, movie.id) : [];
-        return { movie, similar };
+        const collections = movie ? await loadCollectionLinks(locale, movie.id) : [];
+        return { movie, similar, collections };
       }}
-      render={({ movie, similar }) =>
+      render={({ movie, similar, collections }) =>
         // notFound() in app/[locale]/movies/[slug]/page.tsx
-        movie ? <MovieDetailsPage movie={movie} similar={similar} /> : <NotFoundPage />
+        movie ? (
+          <MovieDetailsPage movie={movie} similar={similar} collections={collections} />
+        ) : (
+          <NotFoundPage />
+        )
       }
     />
   );
@@ -211,6 +225,18 @@ function PersonRoute({ slug }: { slug: string }) {
       load={async (locale) => ({ person: await loadPerson(locale, slug) })}
       // notFound() in app/[locale]/people/[slug]/page.tsx
       render={({ person }) => (person ? <PersonPage person={person} /> : <NotFoundPage />)}
+    />
+  );
+}
+
+function CollectionRoute({ slug }: { slug: string }) {
+  return (
+    <ServerRoute
+      load={async (locale) => ({ collection: await loadCollection(locale, slug) })}
+      // notFound() in app/[locale]/collections/[slug]/page.tsx
+      render={({ collection }) =>
+        collection ? <CollectionPage collection={collection} /> : <NotFoundPage />
+      }
     />
   );
 }

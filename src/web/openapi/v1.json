@@ -159,6 +159,27 @@
         }
       }
     },
+    "/api/catalog/sitemap/collections": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Published collections for the web app's sitemap (I27): slugs and when they last changed.",
+        "operationId": "GetCollectionsSitemap",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionsSitemap"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/info": {
       "get": {
         "tags": [
@@ -1210,6 +1231,84 @@
         }
       }
     },
+    "/api/collections": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Published collections, most recently published first; with movieId only those that contain the movie. Texts in the Accept-Language locale.",
+        "operationId": "ListCollections",
+        "parameters": [
+          {
+            "name": "movieId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CollectionSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/collections/{slug}": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "A published collection page (I27): title, intro and the member movies with prices. Drafts and unknown slugs: 404.",
+        "operationId": "GetCollection",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
     "/api/admin/ingestion/seed": {
       "post": {
         "tags": [
@@ -1779,6 +1878,488 @@
           }
         }
       }
+    },
+    "/api/admin/collections": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "All collections, drafts and published, most recently changed first.",
+        "operationId": "AdminListCollections",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminCollectionListItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Drafts a collection from a theme: members from hybrid search with query understanding, title and intro in en, ru, sv by the chat model (empty when it failed, see introError).",
+        "operationId": "AdminCreateCollection",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/collections/{id}": {
+      "get": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "A collection with its texts in every locale and its members with search scores (movies in the Accept-Language locale).",
+        "operationId": "AdminGetCollection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Saves the texts, the members in page order and, before the first publication, the slug. A published collection must stay publishable.",
+        "operationId": "AdminUpdateCollection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCollectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Deletes the collection.",
+        "operationId": "AdminDeleteCollection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/api/admin/collections/{id}/texts": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Writes the title and intro again from the current members (drafts only: 409 for a published collection). A failed generation keeps the texts and sets introError.",
+        "operationId": "AdminRegenerateCollectionTexts",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/collections/{id}/publish": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Publishes the collection: needs at least 3 movies, a title and an intro in every locale, and intros that name no movie outside the members (400 with the problems).",
+        "operationId": "AdminPublishCollection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/collections/{id}/unpublish": {
+      "post": {
+        "tags": [
+          "Admin"
+        ],
+        "summary": "Makes the collection a draft again: its page answers 404. The slug stays.",
+        "operationId": "AdminUnpublishCollection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCollection"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1938,6 +2519,160 @@
           }
         },
         "description": "A chat profile: name, model, whether its API key is set and whether it supports tools."
+      },
+      "AdminCollection": {
+        "required": [
+          "id",
+          "slug",
+          "slugLocked",
+          "status",
+          "theme",
+          "texts",
+          "items",
+          "introPromptId",
+          "introError",
+          "createdAt",
+          "updatedAt",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Collection id.",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL slug of the public page."
+          },
+          "slugLocked": {
+            "type": "boolean",
+            "description": "True from the first publication: published URLs never change."
+          },
+          "status": {
+            "description": "Draft or published.",
+            "$ref": "#/components/schemas/CollectionStatus"
+          },
+          "theme": {
+            "type": "string",
+            "description": "The theme the draft was made from."
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionText"
+            },
+            "description": "Title and intro per locale (en, ru, sv), always all three."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCollectionItem"
+            },
+            "description": "Members in page order."
+          },
+          "introPromptId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Prompt that wrote the texts; null when a person edited them."
+          },
+          "introError": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why the last generation failed; null after a success."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation time.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Last change.",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Current publication; null for a draft.",
+            "format": "date-time"
+          }
+        },
+        "description": "A collection on the admin page (I27): status, theme, texts in every locale, members with scores, and how the texts were written."
+      },
+      "AdminCollectionItem": {
+        "required": [
+          "movie",
+          "score"
+        ],
+        "type": "object",
+        "properties": {
+          "movie": {
+            "$ref": "#/components/schemas/MovieSummary"
+          },
+          "score": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "A member of a collection on the admin page: the movie in the requested locale and the hybrid search score that found it (null when added by hand)."
+      },
+      "AdminCollectionListItem": {
+        "required": [
+          "id",
+          "slug",
+          "status",
+          "title",
+          "theme",
+          "movieCount",
+          "updatedAt",
+          "publishedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CollectionStatus"
+          },
+          "title": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "movieCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "A collection in the admin list: English title (the theme while there is none), status and number of members."
       },
       "AdminEmbeddingProfile": {
         "required": [
@@ -2515,6 +3250,153 @@
           }
         }
       },
+      "CollectionDetails": {
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "intro",
+          "movies",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "movies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovieSummary"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A published collection page (I27, FR-SEO-13): title, intro (paragraphs, movie titles in **bold**) and the member movies with prices, in the requested locale."
+      },
+      "CollectionsSitemap": {
+        "required": [
+          "collections"
+        ],
+        "type": "object",
+        "properties": {
+          "collections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitemapCollection"
+            }
+          }
+        },
+        "description": "The published collections for the web app's sitemap (I27), in order of first publication."
+      },
+      "CollectionStatus": {
+        "enum": [
+          "draft",
+          "published"
+        ]
+      },
+      "CollectionSummary": {
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "movieCount",
+          "posterPaths",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "movieCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "posterPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A published collection in a list (I27): title and the posters of its first movies in the requested locale."
+      },
+      "CollectionText": {
+        "required": [
+          "locale",
+          "title",
+          "intro"
+        ],
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          }
+        },
+        "description": "Title and intro of a collection in one locale (en, ru, sv); the intro is plain text with movie titles in **bold**."
+      },
+      "CollectionTextRequest": {
+        "required": [
+          "locale"
+        ],
+        "type": "object",
+        "properties": {
+          "locale": {
+            "maxLength": 8,
+            "minLength": 0,
+            "type": "string",
+            "description": "`en`, `ru` or `sv`."
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "intro": {
+            "maxLength": 3000,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Title and intro of one locale in an edit."
+      },
       "ConfirmationAnswerRequest": {
         "required": [
           "approved"
@@ -2744,6 +3626,21 @@
           }
         },
         "description": "A conversation with its visible messages (user messages and answers; tool rounds are left out)."
+      },
+      "CreateCollectionRequest": {
+        "required": [
+          "theme"
+        ],
+        "type": "object",
+        "properties": {
+          "theme": {
+            "maxLength": 200,
+            "minLength": 3,
+            "type": "string",
+            "description": "What the collection is about, in any supported language (\"time travel without action\")."
+          }
+        },
+        "description": "Body of `POST /api/admin/collections`."
       },
       "CreateConversationRequest": {
         "type": "object",
@@ -4551,6 +5448,23 @@
         },
         "description": "Body of `POST /api/chat/conversations/{id}/messages`."
       },
+      "SitemapCollection": {
+        "required": [
+          "slug",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A published collection in the sitemap: its slug and when it was last published or edited."
+      },
       "SitemapMovie": {
         "required": [
           "slug",
@@ -4740,6 +5654,42 @@
         },
         "description": "Result of query understanding: the text to search for, the filters found in the query and the titles of movies the user wants something similar to."
       },
+      "UpdateCollectionRequest": {
+        "required": [
+          "texts",
+          "movieIds"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "New slug; null keeps it. Fixed since the first publication."
+          },
+          "texts": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionTextRequest"
+            },
+            "description": "Title and intro per locale; a locale left out keeps its texts."
+          },
+          "movieIds": {
+            "maxItems": 48,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Member movies in page order."
+          }
+        },
+        "description": "Body of `PUT /api/admin/collections/{id}`: the whole editable state."
+      },
       "UsageView": {
         "required": [
           "inputTokens",
@@ -4774,6 +5724,9 @@
     },
     {
       "name": "Library"
+    },
+    {
+      "name": "Content"
     },
     {
       "name": "AppInfo"

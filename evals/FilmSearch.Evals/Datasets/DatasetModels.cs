@@ -74,3 +74,16 @@ public sealed record QuExpected
     /// <summary>Titles of "movies like X"; a predicted title matches when one contains the other, ignoring case.</summary>
     public IReadOnlyList<string> SimilarToTitles { get; init; } = [];
 }
+
+/// <summary>
+/// One line of <c>evals/datasets/collections.golden.jsonl</c> (I27): a theme an admin could type and the seed movies that
+/// belong to it. The labels come from an explicit rule over the seed (keywords, genres, original language, see
+/// <paramref name="Rule"/>), so they are reproducible but not complete: a fitting movie without the keyword counts as a
+/// miss. The LLM judge's relevance of each member is the second view.
+/// </summary>
+/// <param name="Id">Unique case id, e.g. <c>sv-ghost-horror</c>.</param>
+/// <param name="Theme">The theme as typed.</param>
+/// <param name="Locale">Language of the theme.</param>
+/// <param name="Relevant">TMDB ids of the movies the rule selects.</param>
+/// <param name="Rule">How <paramref name="Relevant"/> was made, in words.</param>
+public sealed record CollectionCase(string Id, string Theme, string Locale, IReadOnlyList<int> Relevant, string Rule);

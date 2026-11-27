@@ -2,7 +2,7 @@
 
 > [Docs](../README.md) › [Spec](00-overview.md) › 11 — SEO
 
-Status: milestone M7. **I23 done** (server rendering, locale URLs, `noindex` of app pages, indexing guard); **I24 done** (slugs, metadata, JSON-LD, sitemaps, genre pages, caching with revalidation, audit tool); I25–I27 planned. Decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
+Status: milestone M7. **I23 done** (server rendering, locale URLs, `noindex` of app pages, indexing guard); **I24 done** (slugs, metadata, JSON-LD, sitemaps, genre pages, caching with revalidation, audit tool); I26 done (person pages); **I27 done** (collections, [ADR-0015](../adr/0015-collections-in-a-content-module.md)); I25 in progress. Decision: [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md).
 Why the store needs it: [guide ch. 15](../guide/15-seo-and-server-rendering.md). Requirements: `FR-SEO-*` and `NFR-12`
 in [spec 01](01-requirements.md#seo-seo).
 
@@ -27,7 +27,7 @@ Not goals: paid search, link building, a blog, AMP.
 | Movie | `/movies/{slug}`; `/movies/{id}` answers 308 to it | yes; a movie without an active offer keeps its page (without offers) but leaves the sitemap | I23 (rendering), I24 (slug, metadata, JSON-LD) |
 | Genre | `/genres/{slug}`, `?page=N` (a page past the last one: 404) | yes | I24 |
 | Person (director, writer, actor) | `/people/{slug}` (unknown: 404) | yes when the person has at least 2 movies in the catalog (counted once per movie), else `noindex, follow` (thin content) and not in the sitemap | I26 |
-| Collection | `/collections/{slug}` | yes when published | I27 |
+| Collection | `/collections/{slug}` (a draft or unknown slug: 404) | yes when published (only a person publishes, ADR-0015); linked from the first page of the catalog and from its movies' pages | I27 |
 | Search | `/search?q=…` | `noindex, follow` (search engines do not want internal search results) | I23 |
 | Cart, checkout, library, chat, sign-in, registration, admin | `/cart`, `/checkout/*`, `/library`, `/chat/*`, `/login`, `/register`, `/admin/*` | `noindex`, disallowed in `robots.txt` | I23 |
 | Not found | any unknown URL | HTTP 404 | I23 |
@@ -67,7 +67,7 @@ real links (`<a href="?page=2" rel="next">`), so crawlers find the later pages w
 | `/movies/{slug}` | server, ISR (rendered on the first request, then cached) | page and API responses | tags `movie:{id}`, `catalog` (details), `movies` (slug lookup, similar movies); at most 1 h old |
 | `/genres/{slug}` | server, dynamic (`?page`) | API responses | tags `catalog`, `movies`, `genres`; at most 1 h old |
 | `/people/{slug}` | server, ISR | page and API response | tags `movies`, `catalog` (a person changes only with an import of their movies, which marks `movies` stale; no `person:{id}` tag); at most 1 h old |
-| `/collections/{slug}` | server | yes | tags `collection:{id}`, `catalog` |
+| `/collections/{slug}` | server, ISR | page and API response | tags `collection:{slug}` (a published slug never changes), `collections`, `movies` (members and prices), `catalog`; at most 1 h old |
 | Search, cart, checkout, library, chat, auth, admin | client components in a server-rendered layout | no | — |
 
 Rules:
@@ -82,7 +82,9 @@ Rules:
   are stored. In development (`next dev`) pages are rendered per request anyway.
 - **Freshness** (`FR-SEO-10`): after a TMDB import, a seed load or a reindex the Worker (or the API, for the seed) calls
   `POST /internal/revalidate` of the web app with `{ movies: [ids] }` (tags `movies` and `movie:{id}`) or
-  `{ catalog: true }` (tag `catalog`); the endpoint needs the shared secret `Web:RevalidateSecret` as a bearer token
+  `{ catalog: true }` (tag `catalog`); after a collection is published, edited while published, unpublished or deleted
+  the API sends `{ collections: [slugs] }` (tags `collection:{slug}`, expired at once, and `collections`, stale: the
+  links on catalog and movie pages and the sitemap) (I27); the endpoint needs the shared secret `Web:RevalidateSecret` as a bearer token
   and expires the tags at once (`revalidateTag(tag, { expire: 0 })`), so the next request renders fresh data. A failed
   call is logged and counted and does not fail the job; the 1-hour limit catches it. Caddy answers 404 for
   `/internal/*` from outside.
@@ -111,7 +113,9 @@ then the name alone (cut at a word); a movie whose slug has a collision suffix a
 (`The Odyssey (2026, Marcel Walz)`), so titles stay unique per language. Person pages (I26): title
 `{name} movies — buy or rent online | FilmSearch`, description "{name} in the FilmSearch catalog: {three newest movies
 with years}. Buy or rent them online.", Open Graph image = poster of the newest movie; a person whose slug has a
-collision suffix adds their newest movie to the name (`Karl Berg (Beta)`). A description shorter than 50 characters gets
+collision suffix adds their newest movie to the name (`Karl Berg (Beta)`). Collection pages (I27): title
+`{title} — movies to buy or rent | FilmSearch`, description = the intro without markup, Open Graph image = poster of the
+first movie. A description shorter than 50 characters gets
 a localized tail ("Buy or rent it online at FilmSearch."). Later pages of a list say "page N" in the title. The site
 image is `/og-image.png` (1200 × 630) and the logo `/logo.png`, both drawn by `next/og` at build time. Metadata is
 always in `<head>` (`htmlLimitedBots: /.*/`: Next.js would stream it into `<body>` for clients it does not know as
@@ -131,6 +135,8 @@ bots). `noindex` pages get `<meta name="robots" content="noindex, follow">` (`no
 - **Person page** (I26): `ProfilePage` whose `mainEntity` is the `Person` (`name`, `url`, `sameAs` = the TMDB profile
   when the TMDB id is known), `hasPart` an `ItemList` of the person's movies (each once), and `BreadcrumbList`
   (Catalog › person). The `director` and `actor` of a movie page's `Movie` carry the `url` of their person page.
+- **Collection page** (I27): `CollectionPage` with an `ItemList` of all its movies, `BreadcrumbList` (Catalog ›
+  collection).
 - **Escaping:** JSON-LD is serialized with `<` written as `<`, so a `</script>` in movie data cannot end the tag.
   Movie data is untrusted text (AGENTS.md security rules).
 
@@ -141,8 +147,9 @@ bots). `noindex` pages get `<meta name="robots" content="noindex, follow">` (`no
   Next.js's `sitemap.ts` convention has no sitemap index with named parts. `robots.txt` is `app/robots.ts`.
 - `/sitemap.xml` is an index: `/sitemaps/pages.xml` (the catalog), `/sitemaps/genres.xml`, `/sitemaps/movies-{n}.xml`
   (≤ 10 000 URLs each), `/sitemaps/people-{n}.xml` (I26, from `GET /api/catalog/sitemap/people`: people with at least
-  2 movies, ≤ 10 000 each, `lastmod` = the newest change of their movies; not listed while there are none); later
-  `collections.xml`. Each entry is the English URL with `xhtml:link rel="alternate"` for `en`, `ru`, `sv` and
+  2 movies, ≤ 10 000 each, `lastmod` = the newest change of their movies; not listed while there are none),
+  `/sitemaps/collections.xml` (I27, from `GET /api/catalog/sitemap/collections`: published collections, `lastmod` = the
+  last publication or edit; not listed while there are none). Each entry is the English URL with `xhtml:link rel="alternate"` for `en`, `ru`, `sv` and
   `x-default`; `lastmod` from the data.
 - `robots.txt` allows everything except `/api/`, `/cart`, `/checkout/`, `/library`, `/chat`, `/login`, `/register`,
   `/admin` (with and without the `/ru`, `/sv` prefixes) and names the sitemap. `/search` is not disallowed, so its

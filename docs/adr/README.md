@@ -22,6 +22,7 @@ Template: [0000-template.md](0000-template.md).
 | [0012](0012-deployment-docker-compose-vps.md) | Deployment: Docker Compose on one host, Caddy in front, images from CI, migrations by the Worker | Accepted |
 | [0013](0013-admin-pages-in-the-store-app.md) | Admin pages in the store web app, over the admin API | Accepted |
 | [0014](0014-nextjs-web-app-for-seo.md) | Web app on Next.js: server-rendered public pages for SEO, a client app for the rest | Accepted |
+| [0015](0015-collections-in-a-content-module.md) | Collections in a Content module, drafted by AI and published by a person | Accepted |
 
 ---
 

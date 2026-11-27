@@ -25,11 +25,18 @@ Rate limits (I19, spec 10 §4): `POST /api/search` 60 per minute per client IP; 
 | GET | `/api/movies/{id}/similar` | Similar movies (from I06): nearest neighbours of the movie's vector of the active embedding model, best first, without the movie itself. Query: `limit` (1–50, default 10). Response `[{ movie: MovieSummary, score }]` (`score` = cosine similarity). Empty while the movie has no vector; 404 for an unknown id. |
 | GET | `/api/genres` | Genres `{ id, slug, name }` with localized names, sorted by name. |
 | GET | `/api/movies/by-slug/{slug}` | I24 ([spec 11](11-seo.md)): the movie details of `/api/movies/{id}` found by slug; 404 Problem Details for an unknown or malformed slug. Since I24 `MovieSummary`, the details, the assistant's movie cards and the cart lines carry `slug`; library items carry `slug` (null when the movie left the catalog). |
-| GET | `/api/catalog/sitemap` | I24: data for the web app's sitemaps. Query `page` (default 1), `pageSize` (default and maximum 10 000). Response `{ movies: [{ slug, updatedAt }], genres: [slug], page, pageSize, total }`; only movies with an active offer, in creation order; `genres` are the slugs of genres that have such movies, sorted, on every page. Later also published collections (I27). |
+| GET | `/api/catalog/sitemap` | I24: data for the web app's sitemaps. Query `page` (default 1), `pageSize` (default and maximum 10 000). Response `{ movies: [{ slug, updatedAt }], genres: [slug], page, pageSize, total }`; only movies with an active offer, in creation order; `genres` are the slugs of genres that have such movies, sorted, on every page. Published collections: `GET /api/catalog/sitemap/collections` (I27). |
 | GET | `/api/catalog/sitemap/people` | I26: people for the sitemaps. Query `page`, `pageSize` as above. Response `{ people: [{ slug, updatedAt }], page, pageSize, total }`: people with at least 2 movies, in creation order; `updatedAt` is the newest `updatedAt` of their movies. |
 | GET | `/api/people/{slug}` | I26: a person page. `{ id, slug, tmdbId, name, movieCount, directed, written, cast }`; each list holds `{ movie: MovieSummary, character }` (texts in the `Accept-Language` locale; `character` for cast credits), newest first (movies without a year last); `movieCount` counts each movie once. Unknown or malformed slug: 404. |
 
 Locale: from `Accept-Language` (`en`, `ru`, `sv`; `sv-SE` → `sv`; anything else → `en`), echoed in `Content-Language`. Missing texts fall back to English per field. JSON enums are camelCase strings (`buy`, `rent`). Posters are TMDB paths (`posterPath`); the UI builds the image URL.
+
+## Content (I27, [ADR-0015](../adr/0015-collections-in-a-content-module.md))
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/collections` | Published collections, most recently published first: `[{ id, slug, title, movieCount, posterPaths, updatedAt }]` (the first four posters). Query `movieId` (only those with the movie: the links of a movie page), `limit` (1–50, default 20). Texts in the `Accept-Language` locale. |
+| GET | `/api/collections/{slug}` | A published collection: `{ id, slug, title, intro, movies: [MovieSummary], updatedAt }`, movies in the editor's order with current offers. A draft, an unknown or a malformed slug: 404. |
+| GET | `/api/catalog/sitemap/collections` | `{ collections: [{ slug, updatedAt }] }`: published collections in order of first publication. |
 
 ## Search
 | Method | Path | Description |
@@ -107,6 +114,14 @@ Merge (FR-USR-2): when an anonymous request registers or logs in, the anonymous 
 | GET | `/api/admin/embeddings` | Active profile, model and dimension; vector counts per model and locale; the current or last job (state, progress, result, error). |
 | DELETE | `/api/admin/embeddings?model=` | Deletes all vectors of a model; 400 for the active model. |
 | GET | `/api/admin/ai/profiles` | Configured AI profiles (I22): `{ activeChatProfile, fallbackChatProfile?, chatProfiles: [{ name, model, hasApiKey, supportsTools }], activeEmbeddingProfile, embeddingProfiles: [{ name, model, dimensions, hasApiKey }] }`. Endpoints and keys are never returned. |
+| GET | `/api/admin/collections` | I27: all collections `[{ id, slug, status, title, theme, movieCount, updatedAt, publishedAt }]`, most recently changed first. |
+| POST | `/api/admin/collections` | `{ theme (3–200) }`: a draft → 201 `AdminCollection` (`{ id, slug, slugLocked, status, theme, texts: [{ locale, title, intro }], items: [{ movie, score }], introPromptId, introError, createdAt, updatedAt, publishedAt }`). Members: hybrid search with query understanding, the best `Collections:DraftSize` (12) movies with an active offer; texts by prompt `collection-intro.vN`, empty with `introError` when the model failed. Synchronous: takes as long as the search and one or two model calls. |
+| GET | `/api/admin/collections/{id}` | The collection (movies in the `Accept-Language` locale); 404 for an unknown id. |
+| PUT | `/api/admin/collections/{id}` | `{ texts: [{ locale, title, intro }], movieIds: [ids in page order], slug? }`: a locale left out keeps its texts; `slug` only before the first publication. 400 (`errors` by field: `texts`, `texts.{locale}.title`, `texts.{locale}.intro`, `movieIds`, `slug`) for unknown locales or movies, duplicates, a fixed or taken slug, and, for a published collection, anything that breaks the publication rules. |
+| POST | `/api/admin/collections/{id}/texts` | Writes the texts again from the current members (drafts only; 409 for a published collection). A failed generation keeps the texts and sets `introError`. |
+| POST | `/api/admin/collections/{id}/publish` | Publishes: at least 3 members, a title and an intro in every locale, intros that name no movie outside the members (bold or quoted titles; members' titles in every locale, their people and the collection's titles are allowed). 400 with the problems by field. Refreshes the web pages. |
+| POST | `/api/admin/collections/{id}/unpublish` | Back to draft (the page answers 404, the slug stays); refreshes the web pages. |
+| DELETE | `/api/admin/collections/{id}` | 204; 404 for an unknown id. |
 | POST | `/api/admin/ai/chat` | `{ message (1–4000), profile? }`: one chat call through a profile (the active one when empty) → `{ profile, model, text, inputTokens, outputTokens, estimatedCostUsd? }`; 400 for an unknown profile or one without a key, 503 when the provider is down. |
 
 ## Health

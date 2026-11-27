@@ -17,6 +17,7 @@ const sections = [
   { to: "/admin/jobs", key: "admin.nav.jobs", end: false },
   { to: "/admin/embeddings", key: "admin.nav.embeddings", end: false },
   { to: "/admin/ai", key: "admin.nav.ai", end: false },
+  { to: "/admin/collections", key: "admin.nav.collections", end: false },
 ] as const;
 
 /**

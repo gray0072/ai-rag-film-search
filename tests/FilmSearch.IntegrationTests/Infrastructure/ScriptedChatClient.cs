@@ -19,6 +19,8 @@ public sealed class ScriptedChatClient : IChatClient
 
     private readonly ConcurrentDictionary<string, ConcurrentQueue<AIContent[]>> _streams = new(StringComparer.Ordinal);
 
+    private readonly ConcurrentDictionary<string, ConcurrentQueue<string>> _fragments = new(StringComparer.Ordinal);
+
     public ConcurrentBag<string> Requests { get; } = [];
 
     /// <summary>Messages and options of every streaming call.</summary>
@@ -26,6 +28,12 @@ public sealed class ScriptedChatClient : IChatClient
 
     /// <summary>Answers for a user message, in order; the last one repeats.</summary>
     public void Script(string userMessage, params string[] answers) => _answers[userMessage] = new ConcurrentQueue<string>(answers);
+
+    /// <summary>
+    /// Answers for a first user message that contains <paramref name="fragment"/> (a JSON message such as the data of a
+    /// collection, I27, keyed by a unique part of it), in order; the last one repeats. Exact scripts win.
+    /// </summary>
+    public void ScriptContaining(string fragment, params string[] answers) => _fragments[fragment] = new ConcurrentQueue<string>(answers);
 
     /// <summary>Answers of the streaming calls of a turn whose last user message is <paramref name="userMessage"/>, in order; the last one repeats.</summary>
     public void ScriptStream(string userMessage, params AIContent[][] calls) => _streams[userMessage] = new ConcurrentQueue<AIContent[]>(calls);
@@ -36,7 +44,12 @@ public sealed class ScriptedChatClient : IChatClient
         Requests.Add(first);
 
         var answer = Unscripted;
-        if (_answers.TryGetValue(first, out var queue))
+        if (!_answers.TryGetValue(first, out var queue))
+        {
+            queue = _fragments.FirstOrDefault(f => first.Contains(f.Key, StringComparison.Ordinal)).Value;
+        }
+
+        if (queue is not null)
         {
             answer = queue.Count > 1 && queue.TryDequeue(out var next) ? next : queue.TryPeek(out var last) ? last : Unscripted;
         }

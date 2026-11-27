@@ -231,6 +231,60 @@ test.describe("catalog", () => {
   });
 });
 
+test.describe("collection page", () => {
+  test("has an H1, the intro and the movies with links, CollectionPage JSON-LD and no noindex", async ({
+    page,
+  }) => {
+    await page.goto("/sv/collections/the-stub-collection");
+
+    await expect(page.getByRole("heading", { name: "Testsamlingen", level: 1 })).toBeVisible();
+    await expect(page.getByText(/^Tre filmer ur den inspelade katalogen/)).toBeVisible();
+    await expect(page.locator("main strong").first()).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Samlingens filmer" }).getByRole("link"),
+    ).toHaveCount(3);
+
+    await expect(page).toHaveTitle("Testsamlingen – filmer att köpa eller hyra | FilmSearch");
+    expect(await head(page, 'link[rel="canonical"]', "href")).toBe(
+      `${base}/sv/collections/the-stub-collection`,
+    );
+    expect(await page.locator('head meta[name="robots"]').count()).toBe(0);
+    const [collection, breadcrumbs] = await jsonLd(page);
+    expect(collection).toMatchObject({
+      "@type": "CollectionPage",
+      name: "Testsamlingen",
+      url: `${base}/sv/collections/the-stub-collection`,
+      mainEntity: { "@type": "ItemList" },
+    });
+    expect(breadcrumbs).toMatchObject({ "@type": "BreadcrumbList" });
+  });
+
+  test("the catalog and the movie pages link the collection", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page
+        .getByRole("region", { name: "Collections" })
+        .getByRole("link", { name: /The stub collection/ }),
+    ).toHaveAttribute("href", "/collections/the-stub-collection");
+
+    await page.goto(`/movies/${heart.slug}`);
+    const links = page.getByRole("region", { name: "In collections" });
+    await links.getByRole("link", { name: /The stub collection/ }).click();
+    await expect(
+      page.getByRole("heading", { name: "The stub collection", level: 1 }),
+    ).toBeVisible();
+  });
+
+  test("a draft or unknown collection is a 404 and an API error is a server error", async ({
+    request,
+  }) => {
+    expect((await request.get("/collections/a-draft")).status()).toBe(404);
+    expect(
+      (await request.get("/collections/api-error-collection")).status(),
+    ).toBeGreaterThanOrEqual(500);
+  });
+});
+
 test.describe("sitemaps and robots", () => {
   test("the sitemap index lists the parts; the parts list English URLs with alternates", async ({
     request,
@@ -260,6 +314,11 @@ test.describe("sitemaps and robots", () => {
     expect(people).toContain("<urlset");
     expect(people).not.toContain("<url>");
     expect((await request.get("/sitemaps/people-2.xml")).status()).toBe(404);
+
+    // I27: the published collections.
+    expect(xml).toContain(`<loc>${base}/sitemaps/collections.xml</loc>`);
+    const collections = await (await request.get("/sitemaps/collections.xml")).text();
+    expect(collections).toContain(`<loc>${base}/collections/the-stub-collection</loc>`);
     expect((await request.get("/sitemaps/other.xml")).status()).toBe(404);
   });
 

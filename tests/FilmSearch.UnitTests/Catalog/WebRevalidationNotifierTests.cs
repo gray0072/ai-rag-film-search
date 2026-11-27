@@ -2,6 +2,7 @@ using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text.Json;
 using FilmSearch.Core.Catalog;
+using FilmSearch.Core.Content;
 using FilmSearch.Infrastructure.Web;
 using FilmSearch.UnitTests.AI;
 using FilmSearch.UnitTests.Assistant;
@@ -51,6 +52,22 @@ public sealed class WebRevalidationNotifierTests : IDisposable
 
         _handler.Requests.Count.ShouldBe(2);
         _handler.Requests.ShouldAllBe(r => r.Body.Contains("\"catalog\":true") && r.Body.Contains("\"movies\":[]"));
+    }
+
+    [Fact]
+    public async Task Changed_collections_are_posted_by_slug()
+    {
+        using var services = Create();
+        var notifier = services.CreateScope().ServiceProvider.GetRequiredService<IContentChangeNotifier>();
+
+        await notifier.CollectionsChangedAsync(["swedish-dramas", "old-slug", "swedish-dramas"], Ct);
+        await notifier.CollectionsChangedAsync([], Ct);
+
+        var request = _handler.Requests.ShouldHaveSingleItem();
+        using var body = JsonDocument.Parse(request.Body);
+        body.RootElement.GetProperty("collections").EnumerateArray().Select(e => e.GetString()).ShouldBe(["swedish-dramas", "old-slug"]);
+        body.RootElement.GetProperty("movies").GetArrayLength().ShouldBe(0);
+        body.RootElement.GetProperty("catalog").GetBoolean().ShouldBeFalse();
     }
 
     [Fact]

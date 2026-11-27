@@ -6,14 +6,15 @@
 a URL per language, metadata, structured data and sitemaps, then numbers from the search consoles
 ([roadmap](../plan/roadmap.md#milestones), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md),
 [spec 11](../spec/11-seo.md), [guide ch. 15](../guide/15-seo-and-server-rendering.md)). Planned in session S29.
-**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I26 on 2026-11-26 (S33); I25 waits for
-the public demo, I27 to do.
+**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I26 on 2026-11-26 (S33); I27 on
+2026-11-27 (S34); I25 waits for the public demo.
 
 | Iteration | Planned sessions | Fact | Key number |
 |---|---|---|---|
 | [I23 Next.js web app](#i23--nextjs-web-app) | 2–3 | S30 | 50 movie pages without cookies: 0 `Set-Cookie`, 0 new owners |
 | [I24 SEO features](#i24--seo-features) | 2 | S31 | Audit of 3057 pages: 0 errors; Lighthouse SEO 100 |
 | [I26 Person pages](#i26--person-pages) | 1 | S33 | Audit of 8580 pages (5523 person pages): 0 errors |
+| [I27 AI-assisted collections](#i27--ai-assisted-collections) | 2 | S34 | 15 drafts: 0 movies outside the members in final texts; precision 85% |
 
 ---
 
@@ -121,6 +122,29 @@ A person with fewer than two movies keeps the page but is `noindex` and not in t
 
 **Plan vs fact:** one session as planned. Deviations: people come from their own sitemap endpoint, no `person:{id}`
 cache tag (a person only changes with their movies, cached under `movies`), `ProfilePage` around the `Person`.
+
+## I27 — AI-assisted collections
+
+[Plan](../plan/iterations/I27-ai-collections.md) · [Session S34](../prompts/sessions/2026-11-27_S34_ai-collections.md) ·
+[ADR-0015](../adr/0015-collections-in-a-content-module.md) ·
+[Gemma report](../../evals/reports/2026-11-27_collections_gemma-4-e4b.md) ·
+[DeepSeek report](../../evals/reports/2026-11-27_collections_deepseek-v4.1-flash.md)
+
+**Built:** themed collection pages (`/collections/{slug}`) in a new Content module. An admin types a theme; the store's
+hybrid search with query understanding picks 12 movies; the chat model writes a title and an intro in three languages
+from those movies' data only, checked for grounding; a person reorders, edits and publishes. Publish checks members,
+texts and grounding; changes refresh the web pages by slug. A new evaluation suite measures the drafts.
+
+| Check | Gemma 4 E4B (local) | DeepSeek V4.1 Flash |
+|---|---|---|
+| Member precision (rule labels, ceiling 93%) / judged | 85% / 85% | 85% / 86% |
+| Movies outside the members in final texts | 0 | 0 |
+| Fluency en / ru / sv | 5.00 / 3.93 / 2.80 | 5.00 / 4.47 / 4.07 |
+| Unsupported claims per draft | 3.3 | 1.2 |
+
+**Plan vs fact:** one session instead of two. Deviations: tag `collection:{slug}` instead of `collection:{id}`, texts
+are rewritten by the model only in drafts, publishing needs 3 movies and all three languages. The local model is good
+enough to draft but not to publish Swedish text without heavy editing; a stronger model costs cents per collection.
 
 ---
 

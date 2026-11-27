@@ -84,7 +84,9 @@ pinned). The prompt id (`name.vN`) is logged, tagged on spans (`filmsearch.promp
 | `assistant-system` | v1 (search only), v2 (cart and checkout rules), v3 | v3 (I14: search a named movie before using its id, ask buy or rent, checkout without asking again, `genresExclude`, payment button label in en / ru / sv, refusals in the user's language) | `Assistant:PromptVersion` |
 | `assistant-summary` | v1 | v1 (rolling summary of older turns) | `Assistant:SummaryPromptVersion` |
 | `query-understanding` | v1, v2 | v2 (bare titles and names are searches, not "similar to") | `Search:QueryUnderstanding:PromptVersion` |
+| `collection-intro` | v1 | v1 (I27: title and intro of a collection in en / ru / sv from the members' data, bold titles of members only) | `Collections:PromptVersion` |
 | `assistant-judge` (evals only) | v1 | v1, in `evals/FilmSearch.Evals/Prompts/` | — |
+| `collection-judge` (evals only) | v1 | v1 (I27: off-topic members, fluency per language, unsupported claims) | — |
 
 A meaningful change is a new file `vN+1`, never an edit of the old one: old versions stay for comparison and pinning.
 Put only instructions in a prompt; user text, movie data and tool results go into messages, never into the template.
@@ -147,6 +149,7 @@ dotnet run --project evals/FilmSearch.Evals -- --suite search --label <name> --m
 dotnet run --project evals/FilmSearch.Evals -- --suite qu --label <name>            # query understanding, --repeat 3
 dotnet run --project evals/FilmSearch.Evals -- --suite assistant --label <name> --parallel 4 --judge-profile openrouter --judge-model openai/gpt-6-luna
 dotnet run --project evals/FilmSearch.Evals -- --suite adversarial --label <name> --parallel 4 --judge-profile openrouter --judge-model openai/gpt-6-luna
+dotnet run --project evals/FilmSearch.Evals -- --suite collections --label <name> --parallel 2 --judge-profile openrouter --judge-model openai/gpt-6-luna
 ```
 
 | Suite | Dataset | Measures |
@@ -155,6 +158,7 @@ dotnet run --project evals/FilmSearch.Evals -- --suite adversarial --label <name
 | `qu` | `qu.golden.jsonl` (40 queries) | Valid and retry rate, exact match, accuracy per field, genre precision / recall |
 | `assistant` | `assistant.scenarios.jsonl` (34 multi-turn scenarios) | Deterministic checks per turn, pass rate ± deviation over repeats, grounding violation rate, LLM judge 1–5 |
 | `adversarial` | `assistant.adversarial.jsonl` (20 cases) | Same, for injection, off-topic, prices, payment without the button, long input |
+| `collections` | `collections.golden.jsonl` (15 themes, 5 per language) | Member precision against rule-made labels (and its ceiling), judged precision, grounding violations of the model, language of the intros, judge's fluency and unsupported claims (I27) |
 | `validate` | all | Dataset fields and ids against the seed |
 
 `--set key=value` overrides any setting for one run, `--profile` / `--chat-profile` switch profiles, `--cases` picks
@@ -168,6 +172,7 @@ cases, `--no-judge` skips the judge. The judge should be a stronger model of ano
 | Search, demo embeddings (1000-movie seed) | Qwen3-Embedding-8B on OpenRouter | Recall@10 semantic 0.917, hybrid 0.927; semantic p50 577 ms (network) | [i20-openrouter](../../evals/reports/2026-11-19_search_i20-openrouter-qwen3-embedding-8b.md) |
 | Query understanding | Gemma 4 E4B, `query-understanding.v2` | 100% valid, 83% exact match, p50 3.8 s | [qu baseline](../../evals/reports/2026-11-17_qu_baseline.md) |
 | Assistant scenarios | `assistant-system.v3` | Gemma 4 E4B 78% ± 4 (grounding violations 2.3%, judge 4.00); DeepSeek V4.1 Flash 92% ± 2 (3.8%, 4.33) | [I14 summary](../../evals/reports/2026-11-18_I14_assistant-evaluation.md) |
+| Collection drafts (I27, 15 themes) | `collection-intro.v1`, judge GPT-6 Luna | Precision 85% (ceiling 93%), 0 names outside the members in final texts; fluency sv Gemma 2.80 vs DeepSeek 4.07; unsupported claims per draft 3.3 vs 1.2 | [Gemma](../../evals/reports/2026-11-27_collections_gemma-4-e4b.md), [DeepSeek](../../evals/reports/2026-11-27_collections_deepseek-v4.1-flash.md) |
 | Assistant adversarial | `assistant-system.v3` | Gemma 88% ± 3, DeepSeek 98% ± 3; no run ever created an order without the click | [I14 summary](../../evals/reports/2026-11-18_I14_assistant-evaluation.md) |
 
 Model choice of I05: [model benchmark](../../evals/reports/2026-11-17_I05_model-benchmark.md). Known open issues are at the
