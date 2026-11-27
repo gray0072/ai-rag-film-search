@@ -56,7 +56,9 @@ that the solution works.
 | 🤖 Agent | Own tool-calling loop over `IChatClient`, 7 tools (search, details, similar, cart, checkout), streaming over SSE, rolling summary | 34 scenarios + 20 adversarial cases: **78%** with a 4B local model, **92%** with DeepSeek V4.1 Flash; **0** orders without the customer's click ([I14 report](evals/reports/2026-11-18_I14_assistant-evaluation.md)) |
 | 🛡️ Guardrails | Grounding check (every title in the answer must come from a tool result), human confirmation for payments, prompt injection cases, token budgets, rate limits | Adversarial suite, budgets per conversation, owner and day |
 | 📈 LLMOps | OpenTelemetry GenAI spans, cost per answer, metrics, trace id stored with every answer, user ratings, optional Langfuse | [Observability runbook](docs/runbooks/observability.md) |
-| 🧱 Production | Stripe test mode with signed webhooks, a Worker with a PostgreSQL job queue, TMDB import, accounts, retries and circuit breakers per AI provider, fallback model, Docker Compose with Caddy, release workflow with Playwright smoke tests | 500+ .NET tests, web tests, CI on every push |
+| 🧱 Production | Stripe test mode with signed webhooks, a Worker with a PostgreSQL job queue, TMDB import, accounts, retries and circuit breakers per AI provider, fallback model, Docker Compose with Caddy, release workflow with Playwright smoke tests | 600+ .NET tests, web tests, CI on every push |
+| 🌍 Discoverable | Next.js server rendering, a URL per language, metadata, JSON-LD, sitemaps; pages for movies, genres, people and AI-drafted collections that a person reviews | SEO audit: 0 errors on 8580 pages; collection texts: 0 movies outside the collection ([guide ch. 15](docs/guide/15-seo-and-server-rendering.md)) |
+| 📏 Capacity | Load tests of the whole stack on emulated small servers (k6, an AI stub), a plan of users per server size and cost | 2 vCPU / 4 GB holds ~15 000 users a day ([capacity plan](docs/plan/production-capacity.md)) |
 | 🏠 Local-first | LM Studio runs chat and embeddings on a laptop GPU; any OpenAI-compatible provider (OpenRouter) is a config switch | [AI providers](docs/handbook/local-setup.md#ai-providers) |
 
 ## Architecture
@@ -122,7 +124,7 @@ published as a **[website with search](https://gray0072.github.io/ai-rag-film-se
 | Use the store and the assistant | 🛒 [Customer guide](docs/handbook/customer.md) |
 | Know what the system can do and which levers it has | 📊 [Product owner guide](docs/handbook/product-owner.md) |
 | Run the catalog, imports, payments, budgets | 🛠️ [Administrator guide](docs/handbook/administrator.md) |
-| Deploy, monitor and troubleshoot | 🚦 [Operator guide](docs/handbook/operator.md) |
+| Deploy, monitor and troubleshoot, size the server | 🚦 [Operator guide](docs/handbook/operator.md), [capacity plan](docs/plan/production-capacity.md) |
 | Change the code | 💻 [Developer guide](docs/handbook/developer.md) |
 | Change models and prompts and measure the effect | 🧪 [AI engineer guide](docs/handbook/ai-engineer.md) |
 | Read the spec, decisions and plan | [Spec](docs/spec/00-overview.md) · [ADRs](docs/adr/README.md) · [Roadmap](docs/plan/roadmap.md) |
@@ -131,13 +133,15 @@ All of it is mapped in the **[documentation hub](docs/README.md)**.
 
 ## Status
 
-All five milestones of the [roadmap](docs/plan/roadmap.md) are done: store without AI (M1), smart search (M2), the AI
+The first six milestones of the [roadmap](docs/plan/roadmap.md) are done: store without AI (M1), smart search (M2), the AI
 sales assistant (M3), real integrations: Stripe test mode, TMDB, accounts (M4), production readiness: observability,
-resilience, containers (M5), and the documentation with its website (I21). The demo environment is prepared but has no
+resilience, containers (M5), and the documentation with its website and the admin pages (M6). The demo environment is prepared but has no
 public URL yet.
-**M7, a discoverable store**, is under way: since I23 the web app runs on Next.js, the catalog and movie pages come
-from the server with their content and prices, and every page has a URL per language (`/`, `/ru`, `/sv`). Next are
-slugs, metadata, structured data and sitemaps (I24), then numbers from the search consoles (I25)
+**M7, a discoverable store**, is built: the web app runs on Next.js (I23), public pages come from the server with
+their content and prices and a URL per language (`/`, `/ru`, `/sv`), with slugs, metadata, structured data, sitemaps
+and genre pages (I24), person pages (I26) and AI-drafted collections published by an admin (I27). A
+[production capacity plan](docs/plan/production-capacity.md) from load tests says which server to rent (I28). Only the
+numbers from the search consoles (I25) are left, and they need the public demo
 ([ADR-0014](docs/adr/0014-nextjs-web-app-for-seo.md), [guide ch. 15](docs/guide/15-seo-and-server-rendering.md)).
 Ideas for later (MCP server, rerankers, agent frameworks, a semantic cache) are the
 [stretch goals](docs/plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting).

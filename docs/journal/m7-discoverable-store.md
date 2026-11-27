@@ -6,8 +6,8 @@
 a URL per language, metadata, structured data and sitemaps, then numbers from the search consoles
 ([roadmap](../plan/roadmap.md#milestones), [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md),
 [spec 11](../spec/11-seo.md), [guide ch. 15](../guide/15-seo-and-server-rendering.md)). Planned in session S29.
-**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I26 on 2026-11-26 (S33); I27 on
-2026-11-27 (S34); I25 waits for the public demo.
+**Fact so far:** I23 and I24 done on 2026-11-24, one session each (S30, S31); I28 and the local part of I25 on
+2026-11-26 (S32); I26 on 2026-11-26 (S33); I27 on 2026-11-27 (S34); I25 waits for the public demo.
 
 | Iteration | Planned sessions | Fact | Key number |
 |---|---|---|---|
@@ -15,6 +15,7 @@ a URL per language, metadata, structured data and sitemaps, then numbers from th
 | [I24 SEO features](#i24--seo-features) | 2 | S31 | Audit of 3057 pages: 0 errors; Lighthouse SEO 100 |
 | [I26 Person pages](#i26--person-pages) | 1 | S33 | Audit of 8580 pages (5523 person pages): 0 errors |
 | [I27 AI-assisted collections](#i27--ai-assisted-collections) | 2 | S34 | 15 drafts: 0 movies outside the members in final texts; precision 85% |
+| [I28 Capacity plan and load tests](#i28--capacity-plan-and-load-tests) | 1 | S32 | 2 vCPU / 4 GB holds ~15 000 users a day; the Next.js process is the first limit |
 
 ---
 
@@ -146,8 +147,34 @@ texts and grounding; changes refresh the web pages by slug. A new evaluation sui
 are rewritten by the model only in drafts, publishing needs 3 movies and all three languages. The local model is good
 enough to draft but not to publish Swedish text without heavy editing; a stronger model costs cents per collection.
 
+## I28 — Capacity plan and load tests
+
+[Plan](../plan/iterations/I28-capacity-load-tests.md) · [Session S32](../prompts/sessions/2026-11-26_S32_seo-launch-prep-capacity.md) ·
+[Capacity plan](../plan/production-capacity.md) · [Load test report](../../evals/reports/2026-11-26_I28_load-test.md) ·
+[Runbook](../runbooks/load-testing.md)
+
+**Built:** load tests of the whole compose stack squeezed into the CPU and memory of small servers (one shared
+`cpuset` and memory limits per service, profiles `xs` to `l`), an AI stub with a provider's latency instead of a paid
+model, a k6 script with a store's mix of actions (pages, search, chat, purchases) and the service levels as
+thresholds; then a capacity plan for the owner: users per server size, five steps of growth with cost on AWS and
+Azure and three AI model tiers, alerts and capacity signals.
+
+| Check | Result |
+|---|---|
+| Holds (actions/s on the laptop), xs · s · s ×2 web · m · m ×3 · l ×4 | 10 · 20 · 40 · 60 · 80 · 160 |
+| First bottleneck | The Next.js process (~2.5 % of a core per action/s, cached pages included); API, PostgreSQL and the AI path far from their limits |
+| The launch server | 2 vCPU / 4 GB: ~15 000 users a day with headroom, 30 000 with two web processes |
+| Tests | .NET 579 (+3: revalidation of every web replica) |
+
+**Plan vs fact:** one session, as planned, next to the local part of I25. The plan had no scaling work: the first
+runs showed one Node process as the limit on every size, so `WEB_REPLICAS`, Caddy balancing over every replica and a
+revalidation call to each replica (each has its own page cache) were added. A run on battery power gave wrong numbers
+and was repeated (the runner warns now). The access log was the container's stdout, lost on every deploy: it goes to a
+volume now, which I25 needs for 8 weeks of crawler counts.
+
 ---
 
 **Previous:** [M5 Production ready](m5-production-ready.md) · **Back to:** [Journal](README.md) ·
 **See also:** [Spec 11 SEO](../spec/11-seo.md) · [ADR-0014](../adr/0014-nextjs-web-app-for-seo.md) ·
+[Production capacity plan](../plan/production-capacity.md) ·
 [Guide ch. 15](../guide/15-seo-and-server-rendering.md)

@@ -86,6 +86,7 @@ Rules:
 | [S32](sessions/2026-11-26_S32_seo-launch-prep-capacity.md) | 2026-11-26 | I25, I28 | SEO launch preparation (local), production capacity plan, load tests on limited resources |
 | [S33](sessions/2026-11-26_S33_people-pages.md) | 2026-11-26 | I26 | Person pages: directors and actors |
 | [S34](sessions/2026-11-27_S34_ai-collections.md) | 2026-11-27 | I27 | AI-assisted collections: themed pages drafted by AI, published by an admin |
+| [S35](sessions/2026-11-27_S35_plan-review-docs-links.md) | 2026-11-27 | — | What is left without deployment; docs links to I26–I28 |
 
 ---
 

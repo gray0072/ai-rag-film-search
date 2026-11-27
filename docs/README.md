@@ -32,8 +32,8 @@ flowchart LR
 |---|---|---|---|
 | 🛒 **Customer** (or demoing the app) | How to search, ask the assistant, buy and watch | [Handbook: customer](handbook/customer.md) | — |
 | 📊 **Product owner / manager** | What the system can do, its limits, quality and cost numbers, the levers | [Handbook: product owner](handbook/product-owner.md) | [Guide ch. 1: the business problem](guide/01-business-problem.md), [Journal](journal/README.md) |
-| 🛠️ **Administrator** | Admin pages: catalog, TMDB import, embeddings, jobs, AI profiles; payment provider, budgets | [Handbook: administrator](handbook/administrator.md) | [Local setup](handbook/local-setup.md) |
-| 🚦 **Operator / DevOps** | Environments, deploy, monitoring, incidents, backup, rollback | [Handbook: operator](handbook/operator.md) | [Deploy runbook](../deploy/README.md), [Observability runbook](runbooks/observability.md) |
+| 🛠️ **Administrator** | Admin pages: catalog, TMDB import, embeddings, jobs, AI profiles, collections; payment provider, budgets | [Handbook: administrator](handbook/administrator.md) | [Local setup](handbook/local-setup.md) |
+| 🚦 **Operator / DevOps** | Environments, deploy, monitoring, capacity, incidents, backup, rollback | [Handbook: operator](handbook/operator.md) | [Deploy runbook](../deploy/README.md), [Observability runbook](runbooks/observability.md), [Capacity plan](plan/production-capacity.md) |
 | 💻 **Developer** | Setup, architecture, code map, conventions, tests | [Handbook: developer](handbook/developer.md) | [Local setup](handbook/local-setup.md), [Architecture](spec/02-architecture.md), [AGENTS.md](../AGENTS.md) |
 | 🧪 **AI engineer** | Models, prompts, search parameters, evaluation suites | [Handbook: AI engineer](handbook/ai-engineer.md) | [Guide](guide/README.md), [Evaluations](../evals/README.md), [reports](../evals/reports/) |
 | 🎓 **Learner** (the main audience of a pet project) | RAG and AI engineering on a complete example | [Guide](guide/README.md) | [Learning path](learning-path.md), [Journal](journal/README.md) |
@@ -53,8 +53,10 @@ flowchart LR
 | How do I deploy or roll back? | [Handbook: operator](handbook/operator.md), [deploy runbook](../deploy/README.md) |
 | Which problems came up while building it? | [Journal: problems and solutions](journal/README.md#problems-and-solutions) |
 | How will people find the store from Google or an AI assistant, and why Next.js? | [Guide ch. 15: being found](guide/15-seo-and-server-rendering.md), [ADR-0014](adr/0014-nextjs-web-app-for-seo.md), [spec 11 SEO](spec/11-seo.md) |
+| How does the AI write content pages without inventing movies? | [Guide ch. 15](guide/15-seo-and-server-rendering.md), [ADR-0015 collections](adr/0015-collections-in-a-content-module.md), [administrator: collections](handbook/administrator.md#collections), [collections evaluation](../evals/reports/2026-11-27_collections_deepseek-v4.1-flash.md) |
+| Which pages does the store show to search engines? | [Spec 11 §2 pages](spec/11-seo.md#2-pages) (movies, genres, people, collections), [product owner: what search engines see](handbook/product-owner.md#what-search-engines-see-i24i27), [journal M7](journal/m7-discoverable-store.md) |
 | How many users does one server hold, and what does growth cost? | [Production capacity plan](plan/production-capacity.md), [load testing runbook](runbooks/load-testing.md), [I28 report](../evals/reports/2026-11-26_I28_load-test.md) |
-| What is planned next? | [Roadmap: M7 Discoverable store](plan/roadmap.md#milestones) (SEO, I23–I27), [stretch goals](plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting) |
+| What is planned next? | [Roadmap: M7 Discoverable store](plan/roadmap.md#milestones) (I23–I28 built; I25, the launch in search engines, waits for the public demo: [launch day checklist](plan/iterations/I25-seo-launch-measurement.md#launch-day-checklist)), [stretch goals](plan/roadmap.md#stretch-goals-after-m5-or-when-a-topic-is-interesting) |
 
 ## Reference
 
@@ -69,7 +71,7 @@ flowchart LR
 | [Learning path](learning-path.md) | AI-engineering skills mapped to iterations |
 | [Prompt history](prompts/README.md) | Every prompt used to build the project, by session |
 | [AGENTS.md](../AGENTS.md) | Rules for AI coding agents working in the repository |
-| [Seed data](../data/seed/README.md), [AI playground](../tools/ai-playground/README.md), [SEO audit](../tools/seo-audit/README.md) | Tools around the app |
+| [Seed data](../data/seed/README.md), [AI playground](../tools/ai-playground/README.md), [SEO audit](../tools/seo-audit/README.md), [load tests](../deploy/loadtest/README.md) | Tools around the app |
 
 ## How these pages are written
 

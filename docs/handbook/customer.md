@@ -7,7 +7,7 @@ ask an AI assistant about. It explains every page of the store, what the assista
 in the demo (no real money is ever charged), and what the messages you may see mean. No technical knowledge is needed.
 
 **Contents:** [The store at a glance](#the-store-at-a-glance) · [Catalog](#catalog-browse-filter-sort) ·
-[Languages](#languages) · [Search](#search) · [Movie page](#movie-page) · [Assistant](#the-assistant) ·
+[Languages](#languages) · [Search](#search) · [Movie page](#movie-page) · [Collections](#collections) · [Assistant](#the-assistant) ·
 [Cart and payment](#cart-and-payment) · [Library and account](#my-library-and-your-account) ·
 [Limits and messages](#limits-and-messages-you-may-see)
 
@@ -71,6 +71,14 @@ closest in meaning to this one.
 
 A person's page (`/people/christopher-nolan`) lists their movies in the catalog, newest first, under **Director**,
 **Writer** and **Actor** (with the character they played); each card opens the movie.
+
+## Collections
+
+A collection is a themed list chosen by the store, for example "Time travel without action" or "Swedish crime"
+(`/collections/time-travel-without-the-action`): a title, a short introduction and the movies with their prices. The first
+page of the catalog shows the store's collections, and a movie page links to the collections the movie is in. The
+store's AI drafts a collection from its own catalog, and a person checks and edits it before it is published, so every
+movie named in the text is one of the movies on the page.
 
 ## The assistant
 

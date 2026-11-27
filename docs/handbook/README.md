@@ -10,10 +10,10 @@ per role, from non-technical to technical. The [guide](../guide/README.md) expla
 
 | Role | Technical level | Page | Covers |
 |---|---|---|---|
-| 🛒 Customer | none | [Customer guide](customer.md) | Catalog, filters, search modes, languages, the assistant, cart, payment, library, account |
+| 🛒 Customer | none | [Customer guide](customer.md) | Catalog, filters, search modes, languages, movie, genre, person and collection pages, the assistant, cart, payment, library, account |
 | 📊 Product owner / manager | low | [Product owner guide](product-owner.md) | Capabilities and limits, quality and cost numbers, levers that need no code, what to watch |
-| 🛠️ Administrator | medium | [Administrator guide](administrator.md) | Admin account, seed and TMDB import, embeddings and reindex, jobs, payment provider, budgets and rate limits |
-| 🚦 Operator / DevOps | high | [Operator guide](operator.md); runbooks: [deploy](../../deploy/README.md), [observability](../runbooks/observability.md) | Environments, deploy and rollback, health, telemetry, incidents, backup |
+| 🛠️ Administrator | medium | [Administrator guide](administrator.md) | Admin account, seed and TMDB import, embeddings and reindex, jobs, collections (draft, review, publish), payment provider, budgets and rate limits |
+| 🚦 Operator / DevOps | high | [Operator guide](operator.md); runbooks: [deploy](../../deploy/README.md), [observability](../runbooks/observability.md), [load testing](../runbooks/load-testing.md); [capacity plan](../plan/production-capacity.md) | Environments, deploy and rollback, health, telemetry, capacity and alerts, search engines, incidents, backup |
 | 💻 Developer | high | [Developer guide](developer.md); [Local setup](local-setup.md) | Setup, architecture, code map, conventions, tests, adding a feature |
 | 🧪 AI engineer | high | [AI engineer guide](ai-engineer.md); [evaluations](../../evals/README.md) | Models and profiles, prompts, search parameters, evaluation suites, safe change process |
 | — | reference | [Configuration reference](configuration.md); [local setup](local-setup.md) | Every setting, its default, where to set it, who changes it |
@@ -43,7 +43,10 @@ containers.
 | Rate limits on search and chat | Operator | — | Config `RateLimiting:*` |
 | Cost per answer, metrics, traces | Operator, Product owner | — | Aspire dashboard, Langfuse, table `assistant.messages` |
 | Quality measurement | AI engineer | — | `evals/` runner and reports |
+| Pages for search engines: movies, genres, people, collections; sitemaps, indexing switch | Customer, search engines | Operator (indexing), Product owner (texts) | Web: `/movies/{slug}`, `/genres/{slug}`, `/people/{slug}`, `/collections/{slug}`; `SEO_ALLOW_INDEXING`, `PUBLIC_URL` ([spec 11](../spec/11-seo.md)) |
+| Collections: draft from a theme with AI, review, publish | Administrator | AI engineer (prompt, profile) | Admin: Collections; `/api/admin/collections`; config `Collections:*` |
 | Deploy, rollback, backup | Operator | — | `deploy/` scripts, release workflow |
+| Capacity: users per server size, load tests, alerts | Operator, Product owner | — | [Capacity plan](../plan/production-capacity.md), `deploy/loadtest` ([runbook](../runbooks/load-testing.md)) |
 
 Each role page explains its rows in detail. Every setting named here, with its default and who changes it, is in the
 [configuration reference](configuration.md); every command to run the system locally is on the

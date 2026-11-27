@@ -193,6 +193,23 @@ evaluation run.
 | `Assistant:PromptVersion` | null (code) = latest | Pins `assistant-system.vN` | AI engineer | no |
 | `Assistant:SummaryPromptVersion` | null (code) = latest | Pins `assistant-summary.vN` | AI engineer | no |
 
+## Collections
+
+`CollectionOptions` (I27, [ADR-0015](../adr/0015-collections-in-a-content-module.md)): how an admin's draft of a
+collection is made. Not in `appsettings.json`: the defaults are in code. A change of the prompt, the profile or the
+sizes needs a run of the `collections` evaluation suite ([AI engineer](ai-engineer.md#evaluation-suites)).
+
+| Key | Default (code) | Meaning | Who | Secret |
+|---|---|---|---|---|
+| `Collections:DraftSize` | `12` | Members of a new draft: the best movies with an active offer for the theme (1–the member limit) | AI engineer | no |
+| `Collections:SearchPoolSize` | `30` | Search results read for a draft; movies without an offer are skipped (`DraftSize`–100) | AI engineer | no |
+| `Collections:Understand` | `true` | Run query understanding on the theme ("Swedish crime" → language and genre filters) | AI engineer | no |
+| `Collections:PromptVersion` | null = latest | Pins `collection-intro.vN` | AI engineer | no |
+| `Collections:ChatProfile` | null = `AI:ActiveChatProfile` | Chat profile that writes the texts; `openrouter` for texts to publish (Swedish fluency of the local model is weak) | AI engineer, Product owner | no |
+| `Collections:Temperature` | `0.3` | Temperature of the text call (0–2) | AI engineer | no |
+| `Collections:MaxOutputTokens` | `2500` | Output limit of one call: three titles and intros (500–8000) | AI engineer | no |
+| `Collections:MaxOverviewLength` | `400` | Overviews passed to the model are cut to this many characters (50–2000) | AI engineer | no |
+
 ## AI
 
 `AiOptions` ([AI engineer guide](ai-engineer.md#chat-and-embedding-profiles), [ADR-0011](../adr/0011-ai-resilience-and-fallback.md)).

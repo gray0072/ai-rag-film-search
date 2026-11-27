@@ -23,10 +23,10 @@ What an AI engineer does: builds products on top of foundation models. That mean
 | 13 | LLMOps / observability | I05, I18 | GenAI telemetry conventions, tracing agent turns, token and cost tracking, feedback loops. |
 | 14 | Cost and latency engineering | I18, I19, S11 | Caching (exact, semantic, prompt caching), smaller models for sub-tasks, budgets, fallbacks. |
 | 15 | Data pipelines for AI | I03, I16 | Ingestion, change detection, re-embedding, data quality effects on retrieval. |
-| 16 | Shipping | I20 | Configuration and secrets per environment, hosted model limits, demo deployment. |
+| 16 | Shipping | I20, I28 | Configuration and secrets per environment, hosted model limits, demo deployment; load tests on emulated small hosts (an AI stub instead of a paid model, open arrival rate, service levels as thresholds) and a capacity plan from them. |
 | 17 | Model Context Protocol | S01 | Exposing your system as tools for other agents. |
 | 18 | Python ecosystem (light) | S05 | Reading and running notebooks, basic numpy / pandas / sklearn for analysis. Most AI material uses Python. |
-| 19 | Web rendering and SEO | I23, I24, I25 | CSR vs SSR vs SSG vs cached SSR with revalidation; the server/client component boundary; how crawlers (and AI crawlers that run no JavaScript) read a page; locale URLs and `hreflang`; structured data; Core Web Vitals; lab vs field metrics. |
+| 19 | Web rendering and SEO | I23, I24, I25, I26 | CSR vs SSR vs SSG vs cached SSR with revalidation; the server/client component boundary; how crawlers (and AI crawlers that run no JavaScript) read a page; locale URLs and `hreflang`; structured data; Core Web Vitals; lab vs field metrics. |
 | 20 | AI-generated content with human review | I27 | Using your own retrieval to create pages, grounded generation of marketing text, review as a guardrail against scaled low-quality content, evaluating a content pipeline. |
 
 ## Habits to build in every AI iteration

@@ -101,6 +101,14 @@ not a cluster. What shipping an AI app added on top of a normal web app:
 
 Steps and rollback: [deploy runbook](../../deploy/README.md).
 
+**How big a server?** I28 answered it by measurement, not by guess: the whole compose stack ran under the CPU and
+memory of small servers, with an AI stub that answers with a provider's latency (a real model would measure the
+provider's capacity and cost money), and k6 sent a store's mix of page views, searches, chat turns and purchases at
+rising rates. The surprise was where the limit sat: not the model, not pgvector, but the one Node process that renders
+the pages. The [production capacity plan](../plan/production-capacity.md) turns the numbers into users per day,
+steps of growth and their cost, and the AI model tier turns out to decide the bill
+([load testing runbook](../runbooks/load-testing.md)).
+
 ## Evidence
 
 - **Outage drill** with LM Studio stopped ([I19](../journal/m5-production-ready.md#i19--resilience-caching-rate-limiting)):
@@ -113,6 +121,8 @@ Steps and rollback: [deploy runbook](../../deploy/README.md).
   Qwen3-Embedding-8B on OpenRouter, semantic Recall@10 0.865 → 0.917, but p50 577 ms / p95 4.6 s per new query (60 ms
   locally). The query vector cache hides most of it for repeated queries.
 - **Release workflow** runs six Playwright smoke tests against the composed stack before an image is pushed.
+- **Load tests** ([I28 report](../../evals/reports/2026-11-26_I28_load-test.md)): a 2 vCPU / 4 GB server holds
+  ~15 000 users a day with headroom; a second web process doubles it on the same host.
 
 ## Pitfalls
 

@@ -11,13 +11,14 @@ session's prompts, the commit and the evaluation reports. It is written from the
 
 | | |
 |---|---|
-| Calendar time | 3 days, 2026-11-17 to 2026-11-19, for M1–M6; M7 from 2026-11-24 |
-| Sessions with a coding agent | 30 (Claude Code), some of them in parallel worktrees |
-| Iterations | I00–I24 done (I21 is this documentation and its [website](https://gray0072.github.io/ai-rag-film-search/); I22 added the admin pages; I23 moved the web app to Next.js; I24 added the SEO features) |
-| Architecture decisions | 14 [ADRs](../adr/README.md) |
+| Calendar time | 3 days, 2026-11-17 to 2026-11-19, for M1–M6; M7 from 2026-11-24 (built by 2026-11-27, measurement waits for the public demo) |
+| Sessions with a coding agent | 35 (Claude Code), some of them in parallel worktrees |
+| Iterations | I00–I24 done (I21 is this documentation and its [website](https://gray0072.github.io/ai-rag-film-search/); I22 added the admin pages; I23 moved the web app to Next.js; I24 added the SEO features; I26 person pages; I27 AI-assisted collections; I28 the capacity plan); I25 in progress |
+| Architecture decisions | 15 [ADRs](../adr/README.md) |
 | Evaluation reports | 30 in [evals/reports](../../evals/reports/) |
 | Tests at the end of M5 | 524 .NET (375 unit, 149 integration with real PostgreSQL), 66 web, 6 Playwright smoke tests |
 | Tests after I24 | 576 .NET, 120 web, 25 Playwright server rendering tests (stub API, in CI), 7 smoke tests |
+| Tests after I27 | 617 .NET, 138 web, 31 Playwright server rendering tests, 7 smoke tests |
 | Search quality, Recall@10 | keyword 0.30 → hybrid 0.87 (local model) → 0.93 (Qwen3 embeddings) |
 | Assistant pass rate | 78% (Gemma 4 E4B, local), 92% (DeepSeek V4.1 Flash); 0 orders without the customer's click |
 
@@ -27,7 +28,9 @@ timeline
     2026-11-17 : S01 spec and plan : S02 skeleton : S03 web : S04 catalog : S05 keyword search : S06 AI providers : S07 embeddings : S08 hybrid and QU : S09 search evals
     2026-11-18 : S10 cart and payment : S11 store UI : S12 linear history : S13 chat : S14 agent tools : S15 chat UI : S16 assistant evals : S17 Stripe : S18 Worker and TMDB : S19 accounts
     2026-11-19 : S20 observability : S21 resilience : S22 deployment : S23 remove Ollama : S24 documentation : S25 guide : S26 handbook : S27 docs website : S28 admin pages
-    2026-11-24 : S29 SEO plan : S30 Next.js web app
+    2026-11-24 : S29 SEO plan : S30 Next.js web app : S31 SEO features
+    2026-11-26 : S32 launch preparation and load tests : S33 person pages
+    2026-11-27 : S34 AI collections : S35 docs review
 ```
 
 ## Plan vs fact
@@ -60,17 +63,21 @@ timeline
 
 | [M7](m7-discoverable-store.md) | [I23 Next.js web app](m7-discoverable-store.md#i23--nextjs-web-app) | 2–3 | S30 | Page caching moved to I24; the 404 page is drawn by the browser |
 | | [I24 SEO features](m7-discoverable-store.md#i24--seo-features) | 2 | S31 | Sitemaps as route handlers; 308 in the proxy; genre page performance 82–83 (target 90) |
+| | [I25 SEO launch](../plan/iterations/I25-seo-launch-measurement.md) | 1 + 3 checkpoints | S32 (local part) | No public demo yet: the crawler log count, the `noindex` check and the launch checklist were prepared; the measurement waits |
+| | [I26 Person pages](m7-discoverable-store.md#i26--person-pages) | 1 | S33 | People from their own sitemap endpoint; no `person:{id}` cache tag |
+| | [I27 AI collections](m7-discoverable-store.md#i27--ai-assisted-collections) | 2 | S34 | One session; cache tag by slug; publishing needs 3 movies and all three languages |
+| | [I28 Capacity plan](m7-discoverable-store.md#i28--capacity-plan-and-load-tests) | 1 | S32 | Scaling work added: web replicas, Caddy balancing, revalidation of every replica |
 
-M7 (SEO; [roadmap](../plan/roadmap.md#milestones), I23–I27) is under way; its rows are added here as its iterations finish.
+M7 (SEO and launch capacity; [roadmap](../plan/roadmap.md#milestones), I23–I28) is built; I25, the measurement in the search consoles, waits for the public demo.
 
 Every iteration of M1–M5 took one session (I20 had a short follow-up), at the low end of the estimate; I21, documentation only, took the planned four. The estimate assumed a person; the agents
 wrote, tested and documented an iteration in a few hours. The time went into decisions, reviews and manual checks.
 
 ## Tests over time
 
-| After | I01 | I03 | I04 | I06 | I07 | I09 | I11 | I12 | I14 | I16 | I17 | I18 | I19 | I20 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| .NET tests | 10 | 81 | 123 | 189 | 231 | 321 | 349 | 374 | 402 | 459 | 469 | 483 | 516 | 524 |
+| After | I01 | I03 | I04 | I06 | I07 | I09 | I11 | I12 | I14 | I16 | I17 | I18 | I19 | I20 | I24 | I28 | I26 | I27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| .NET tests | 10 | 81 | 123 | 189 | 231 | 321 | 349 | 374 | 402 | 459 | 469 | 483 | 516 | 524 | 576 | 579 | 597 | 617 |
 
 ## Problems and solutions
 
@@ -114,6 +121,7 @@ can be found together.
 - EF migration bundle failed in the container → `migrate` command of the Worker ([I20](m5-production-ready.md#i20--containers-and-deployment))
 - Client IP and `Secure` cookies behind the proxy; sign-outs on every redeploy → forwarded headers, keys in a volume ([I20](m5-production-ready.md#i20--containers-and-deployment))
 - Unlimited anonymous owners in a public demo → service-wide budget and a capped API key ([I20](m5-production-ready.md#i20--containers-and-deployment))
+- One Node process limited every server size; per-replica page caches; an access log lost on every deploy → web replicas with Caddy balancing and revalidation of every replica, the log in a volume ([I28](m7-discoverable-store.md#i28--capacity-plan-and-load-tests))
 
 ### Platform and tooling (.NET, Windows, CI)
 - xUnit v3 and the .NET 10 test runner; EF Core version conflicts ([I01](m1-store-without-ai.md#i01--solution-skeleton-aspire-db-ci))

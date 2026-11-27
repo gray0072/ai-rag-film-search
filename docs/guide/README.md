@@ -65,12 +65,13 @@ is needed. The examples are in C# and SQL, but the ideas carry over to any stack
 12. **[Guardrails.](12-guardrails.md)** Prompt injection, grounding checks, budgets, abuse limits. *(I14, I19)*
 13. **[Observability and cost.](13-observability-and-cost.md)** GenAI traces, token and cost accounting, feedback, Langfuse. *(I18)*
 14. **[Resilience and shipping.](14-resilience-and-shipping.md)** Retries, circuit breakers, fallback models, degraded modes, caching, containers,
-    spending limits. *(I19, I20)*
+    spending limits, sizing the server by load tests. *(I19, I20, I28)*
 
 ### Part 5. Being found
 15. **[SEO and server rendering.](15-seo-and-server-rendering.md)** Why a store needs organic search and AI answer
     engines, how crawlers read pages, rendering strategies, locale URLs, structured data; Next.js and what it changes.
-    *(M7: I23–I27, ADR-0014, spec 11; planned, evidence after I25)*
+    The AI part: collection pages drafted from the store's own retrieval and reviewed by a person.
+    *(M7: I23, I24, I26, I27, ADR-0014, ADR-0015, spec 11; built, lab evidence in the chapter, search console numbers after I25)*
 
 ### Advanced
 Deep dives for after the core chapters ([overview](advanced/README.md)):

@@ -4,7 +4,7 @@
 
 ## 1. Style
 
-**Modular monolith** on ASP.NET Core with feature modules: Catalog, Search, Assistant, Commerce (cart, orders, payments), Ingestion, Identity. One PostgreSQL database, one schema per module where practical. A separate **Worker** process runs background jobs (ingestion, embeddings, order expiry).
+**Modular monolith** on ASP.NET Core with feature modules: Catalog, Search, Assistant, Commerce (cart, orders, payments), Ingestion, Identity, Content (editorial collections, I27). One PostgreSQL database, one schema per module where practical. A separate **Worker** process runs background jobs (ingestion, embeddings, order expiry).
 
 Why not microservices: for a single developer they add cost without new learning about AI. Module boundaries still matter: modules talk through interfaces from `FilmSearch.Core`, not through each other's DbContext tables.
 
@@ -81,10 +81,10 @@ Exact package versions are fixed in iteration I01 and recorded in `Directory.Pac
 │   ├── FilmSearch.AppHost/          # Aspire orchestration
 │   ├── FilmSearch.ServiceDefaults/  # OpenTelemetry, health checks, resilience defaults
 │   ├── FilmSearch.Api/              # HTTP host: endpoints per module, auth, SSE
-│   │   └── Modules/{Catalog,Search,Assistant,Commerce,Identity,Admin}/
+│   │   └── Modules/{Catalog,Search,Assistant,Commerce,Content,Identity,Ingestion,Admin}/
 │   ├── FilmSearch.Worker/           # background jobs (from I16)
 │   ├── FilmSearch.Core/             # domain entities, module contracts, use cases
-│   │   └── {Catalog,Search,Assistant,Commerce,Ingestion}/
+│   │   └── {Catalog,Search,Assistant,Commerce,Content,Ingestion}/
 │   ├── FilmSearch.Infrastructure/   # EF Core, migrations, Stripe, TMDB clients
 │   ├── FilmSearch.AI/               # providers, embeddings, search ranking, agent loop, prompts
 │   │   └── Prompts/                 # prompt templates as versioned files
@@ -98,7 +98,7 @@ Exact package versions are fixed in iteration I01 and recorded in `Directory.Pac
 │   └── reports/                     # committed evaluation reports (markdown)
 ├── data/
 │   └── seed/movies.seed.json
-├── deploy/                          # Dockerfiles, compose, Caddyfile, deploy scripts (I20)
+├── deploy/                          # Dockerfiles, compose, Caddyfile, deploy scripts (I20); loadtest/ (I28)
 └── docs/                            # spec, plan, ADRs, prompts
 ```
 
@@ -114,6 +114,7 @@ Project references: `Api → Core, Infrastructure, AI, ServiceDefaults`; `Worker
 | Commerce | Carts, orders, payments, webhook events, entitlements | `ICartService`, `ICheckoutService`, `ILibraryService`; `IPaymentGateway` for providers (the Fake gateway lives in the API host, Stripe in Infrastructure) |
 | Ingestion | Import jobs, source sync state | Writes to Catalog through `ICatalogWriter` |
 | Identity | Users, roles (ASP.NET Core Identity) | Current user accessor |
+| Content | Editorial collections: theme, texts per locale, members (references to catalog movies), publication ([ADR-0015](../adr/0015-collections-in-a-content-module.md)) | `ICollectionReader` (published collections); drafts through `ICollectionDrafter` (AI), edits through `ICollectionEditor` (admin) |
 
 Rule: the Assistant calls the same services as the HTTP endpoints. A tool is a thin adapter over a module service, with no own business logic.
 

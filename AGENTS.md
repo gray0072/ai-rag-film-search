@@ -27,6 +27,8 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, …) working in t
 | Documentation hub, guide, journal, handbook | [docs/README.md](docs/README.md) (I21) |
 | SEO: indexable pages, URLs per language, rendering per route, structured data (M7, Next.js from I23) | [docs/spec/11-seo.md](docs/spec/11-seo.md), [ADR-0014](docs/adr/0014-nextjs-web-app-for-seo.md) |
 | SEO code (I24): metadata, JSON-LD, sitemaps (`src/web/src/seo`), cache tags and revalidation (`src/web/src/server/cache.ts`, `app/internal/revalidate`), slugs (`MovieSlug`), audit crawler | [tools/seo-audit/](tools/seo-audit/README.md) |
+| Person pages (I26): `PersonSlug`, `GET /api/people/{slug}`, people sitemap, web route `people/[slug]` | [I26 plan](docs/plan/iterations/I26-people-pages.md), [spec 11 §2](docs/spec/11-seo.md#2-pages) |
+| Collections (I27): Content module (`Core/Content`, `Infrastructure/Content`, `FilmSearch.AI/Collections`, `Api/Modules/Content`), admin pages `src/web/src/views/admin`, web route `collections/[slug]`, eval suite `collections` | [ADR-0015](docs/adr/0015-collections-in-a-content-module.md), [I27 plan](docs/plan/iterations/I27-ai-collections.md), [administrator guide](docs/handbook/administrator.md#collections) |
 | Web app: routes (`src/web/src/app/[locale]`), page views (`src/views`), server loaders (`src/server`), locale proxy (`src/proxy.ts`) | [docs/handbook/developer.md](docs/handbook/developer.md) (I23) |
 | Next.js docs of the installed version (read them, not memory: Next 16 renamed APIs) | `src/web/node_modules/next/dist/docs` |
 | Documentation website (VitePress, GitHub Pages) and link checker | [tools/docs-site/](tools/docs-site/README.md) (I21) |
@@ -80,7 +82,7 @@ Every prompt from the owner is saved to the prompt history, **in English first, 
 - Structured output: JSON Schema from C# types, validate, retry once with the error, then fallback. Never let invalid LLM output crash a request.
 - Tools are thin adapters over module services. The owner id comes from the request context, never from tool arguments. Side effects with money need user confirmation.
 - Prices, availability and movie facts shown to the user come from the DB, never from LLM text.
-- Changes to AI behavior (prompts, models, embedding text, search parameters) need an evaluation run when the evaluation harness for that area exists (I08 search, I14 assistant). Put the report in `evals/reports/` and the before/after numbers in the iteration Result.
+- Changes to AI behavior (prompts, models, embedding text, search parameters) need an evaluation run when the evaluation harness for that area exists (I08 search, I14 assistant, I27 collections). Put the report in `evals/reports/` and the before/after numbers in the iteration Result.
 - Tests must not need LM Studio or network: use fake `IChatClient` / fake embedding generators. Real-model checks belong in evaluation suites and manual checks.
 
 ### Frontend
@@ -155,6 +157,9 @@ SKIP_PULL=1 ./deploy.sh local                                 # backup, migrate,
 docker compose down -v                                        # stop and delete the local stack with its data
 dotnet run --project src/FilmSearch.Worker -- migrate         # apply migrations and exit (the deploy's migration step)
 node tools/seo-audit/audit.mjs --base https://localhost --insecure   # SEO audit of a running stack (I24; SEO_ALLOW_INDEXING=true)
+node tools/seo-audit/bots.mjs <access-log-dir> --since <date>         # crawler visits from the Caddy access log (I25)
+./run.sh s                                                    # in deploy/loadtest: load test on an emulated small host (I28; build the images first, mains power)
+./run.sh down                                                 # in deploy/loadtest: delete the load test stack and its volumes
 ```
 
 Documentation (I21; `tools/docs-site`, Node 24, see [tools/docs-site/README.md](tools/docs-site/README.md)):

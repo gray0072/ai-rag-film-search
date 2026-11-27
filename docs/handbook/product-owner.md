@@ -8,7 +8,7 @@ reports), which levers you can pull without a code change and who pulls them, wh
 known limitations. Technical terms are explained where they first appear.
 
 **Contents:** [Capabilities](#what-the-product-can-do) · [Quality](#quality-in-numbers) · [Speed](#speed) ·
-[Cost](#cost) · [Levers without code](#levers-that-need-no-code) · [Changes that need code](#changes-that-need-code) ·
+[Cost](#cost) · [Capacity](#capacity-how-many-users-one-server-holds) · [Levers without code](#levers-that-need-no-code) · [Changes that need code](#changes-that-need-code) ·
 [What to watch](#what-to-watch) · [Known limitations](#known-limitations-and-open-follow-ups)
 
 ## What the product can do
@@ -20,7 +20,9 @@ known limitations. Technical terms are explained where they first appear.
 | Assistant | A chat that searches the catalog, explains its picks, shows movie cards with real prices, edits the cart and prepares the order; the customer must press **Go to payment** | [Customer guide: assistant](customer.md#the-assistant) |
 | Commerce | Cart, orders, buy or rent (48 h), library; a simulated payment page or Stripe in test mode; no real money | [Customer guide: payment](customer.md#cart-and-payment) |
 | Accounts | Email and password; a guest's cart, purchases and chats move to the account on sign-in; one admin account | [Customer guide: account](customer.md#my-library-and-your-account) |
-| Operations | Admin pages (and API) for imports, jobs, the search index and AI profiles; budgets and rate limits, telemetry, Docker deployment | [Administrator](administrator.md), [Operator](operator.md) |
+| Pages for search engines | Every movie, genre, person (director, writer, actor) and published collection has a page in three languages with its content and prices in the HTML, structured data and a sitemap entry (I23–I27) | [Customer guide: movie page](customer.md#movie-page), [what search engines see](#what-search-engines-see-i24i27) |
+| Collections | Themed lists ("Swedish crime"): the AI drafts the movies and an intro in three languages from the catalog, a person edits and publishes (I27) | [Customer guide: collections](customer.md#collections), [administrator](administrator.md#collections) |
+| Operations | Admin pages (and API) for imports, jobs, the search index, AI profiles and collections; budgets and rate limits, telemetry, Docker deployment, a capacity plan from load tests | [Administrator](administrator.md), [Operator](operator.md) |
 
 Out of scope by design ([spec 00 §4](../spec/00-overview.md#4-scope)): real money, video streaming, editing single
 movies or prices by hand, mobile apps.
@@ -63,6 +65,13 @@ The recommendation from I14: DeepSeek V4.1 Flash for real users, Gemma 4 E4B for
 (`appsettings.Demo.json`) uses the `openrouter` profile, which is DeepSeek V4.1 Flash. No later assistant evaluation
 exists yet. Background: [guide ch. 11 Evaluation](../guide/11-evaluation.md).
 
+**Collection drafts** (I27) are measured on 15 themes, 5 per language: 85% of the drafted movies fit the theme (the
+labels allow 93% at most), and no published text can name a movie outside the collection (checked on publish). The
+local model writes good English but weak Swedish (fluency 2.8 of 5, DeepSeek 4.1) and more claims the data does not
+support (3.3 per draft, DeepSeek 1.2): draft locally, write texts to publish with the stronger model, which costs
+cents per collection ([Gemma report](../../evals/reports/2026-11-27_collections_gemma-4-e4b.md),
+[DeepSeek report](../../evals/reports/2026-11-27_collections_deepseek-v4.1-flash.md)).
+
 ## Speed
 
 | What | Typical (p50) | Slow (p95) | Source |
@@ -102,6 +111,20 @@ Budgets stop spending before a model is called ([guide ch. 12](../guide/12-guard
 Query understanding in search is not counted in these budgets (cached and rate limited instead). The demo's OpenRouter
 key also has its own credit limit as a hard cap.
 
+## Capacity: how many users one server holds
+
+From load tests of the whole stack squeezed into the CPU and memory of small servers (I28), written up in the
+[production capacity plan](../plan/production-capacity.md):
+
+| Step | Users a day | Server | Servers per month (AWS) | AI per month, budget / mid-tier model |
+|---|---|---|---|---|
+| Demo | ≤ 2 000 | 2 vCPU / 4 GB | $30 | $15 / $310 |
+| Small store | ≤ 20 000 | 2 vCPU / 8 GB, 2 web processes | $80 | $150 / $3 100 |
+| Growing | ≤ 50 000 | 4 vCPU / 16 GB, CDN | $200 | $370 / $7 700 |
+
+The first limit is the web server that renders the pages, not the database or the AI; the model tier decides the
+bill. The plan has the larger steps, Azure prices, the alerts and the signals that call for the next step.
+
 ## Levers that need no code
 
 All of these are settings: the operator changes them in `appsettings.{Environment}.json`, user secrets or `deploy/.env`
@@ -124,8 +147,11 @@ and restarts the service. Defaults and the exact place of each one are in the [c
 | Default search mode and "Understand the query" | `Search:Defaults:Mode`, `Search:Defaults:Understand` | `Hybrid`, on | Product owner | Operator |
 | Being found by search engines | `SEO_ALLOW_INDEXING` (only the public demo) | off | Product owner | Operator |
 | Genre page intros (2–3 sentences per genre and language) | the i18n resources `genres.intro.*` (a text change, no code) | drafted with AI in I24, to review | Product owner | Developer |
+| Collections: which themes, which movies, the texts | Admin: Collections (draft from a theme, edit, publish, unpublish) | none published | Product owner | [Administrator](administrator.md#collections) |
+| Model that writes collection texts | `Collections:ChatProfile` | the active chat profile | Product owner, with an evaluation by the AI engineer | Operator |
+| Web processes per server | `WEB_REPLICAS` in `deploy/.env` | 1 | Operator, by the [capacity plan](../plan/production-capacity.md) | Operator |
 
-## What search engines see (I24)
+## What search engines see (I24–I27)
 
 Every movie, every genre and the catalog have a page of their own in English, Russian and Swedish, with the
 content and the prices in the HTML, a readable address (`/movies/the-godfather-1972`, `/ru/genres/drama`), a
@@ -133,7 +159,10 @@ localized title and description, links between the language versions, structured
 their prices from the database, breadcrumbs; no star ratings, because they are TMDB's and not the store's) and a
 place in the sitemap. Genre pages (`/genres/{slug}`) are landing pages for searches like "horror movies to rent":
 their intro text is the main lever without code. Cart, checkout, library, chat, sign-in, admin and search results
-stay out of the index. A TMDB import shows on the pages without a deploy. The lab numbers (audit: 0 errors,
+stay out of the index. A TMDB import shows on the pages without a deploy. Since I26 every director, writer and
+actor has a page with their movies (`/people/christopher-nolan`; indexed when they have two movies or more), and
+since I27 published collections are landing pages for "kind of movie" searches (`/collections/{slug}`), the
+second lever without code next to the genre intros. The lab numbers (audit: 0 errors,
 Lighthouse SEO 100) are in the [I24 result](../plan/iterations/I24-seo-features.md#result); traffic from search
 engines is measured from [I25](../plan/iterations/I25-seo-launch-measurement.md) on, with the public demo.
 
@@ -163,9 +192,10 @@ dashboard or alerting yet. How to read a single turn: [observability runbook](..
 
 ## Known limitations and open follow-ups
 
-- **Not findable from outside yet.** The web app is a single-page app: search engines and AI assistants see almost
-  empty pages in English only. Planned as milestone M7 (SEO: [guide ch. 15](../guide/15-seo-and-server-rendering.md),
-  [roadmap](../plan/roadmap.md#milestones)); its numbers need the public demo.
+- **Not measured in search engines yet.** The public pages are ready for search engines (M7: server rendering, URLs
+  per language, structured data, sitemaps; [guide ch. 15](../guide/15-seo-and-server-rendering.md)), but nothing is
+  indexed until the public demo is open; the numbers come from I25
+  ([launch day checklist](../plan/iterations/I25-seo-launch-measurement.md#launch-day-checklist)).
 - **No public demo yet.** Everything up to a server is built and was run production-like locally; renting the server was
   postponed ([journal M5](../journal/m5-production-ready.md)).
 - **Assistant weak spots** ([I14](../../evals/reports/2026-11-18_I14_assistant-evaluation.md#follow-ups)): Gemma cannot
@@ -180,7 +210,8 @@ dashboard or alerting yet. How to read a single turn: [observability runbook](..
   ([I17](../plan/iterations/I17-authentication.md)).
 - **Spend:** query understanding is outside the token budgets ([I20](../plan/iterations/I20-deployment.md)).
 - **Catalog sync:** the daily import re-reads list pages instead of TMDB's change feed; the job table is never cleaned.
-- **Operations:** no alerts; backups are not copied off the server yet.
+- **Operations:** no alerts; backups are not copied off the server yet (both are on the launch list of the
+  [capacity plan](../plan/production-capacity.md#7-monitoring-what-to-react-to-and-what-to-watch)).
 
 ---
 
